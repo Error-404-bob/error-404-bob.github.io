@@ -120,10 +120,43 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 #info .region{display:inline-block;margin-top:6px;font-size:12px;color:#7fe3d0;letter-spacing:.04em}
 #info .res li[data-k]:hover b{color:#7fe3d0}
 @media (max-width:560px){#card{left:10px;right:10px;width:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px);max-height:58%}#card .pic{height:120px}#card h3{font-size:28px}}
+#loader{position:fixed;inset:0;z-index:60;display:none;place-items:center;overflow:hidden;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));background:radial-gradient(130% 90% at 50% -10%,#0d5a74 0%,#063049 45%,#020d15 100%);text-align:center;opacity:0;transition:opacity .8s ease}
+#loader.on,#loader.done{display:grid}
+#loader.on{opacity:1}
+#loader .no{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
+#loader h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,7vw,84px);line-height:.95;margin:.2em 0 .22em;letter-spacing:-.005em}
+#loader p{color:var(--mute);font-size:15px;max-width:44ch;margin:0 auto;line-height:1.5}
+#ldCast{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 8px;max-width:780px;margin:34px auto 30px}
+#ldCast figure{margin:0;width:140px;opacity:0;transform:translateY(10px);animation:castIn .7s cubic-bezier(.2,.8,.2,1) forwards}
+#ldCast canvas{width:128px;height:76px;display:block;margin:0 auto}
+#ldCast figcaption{font-size:12.5px;color:var(--ink);opacity:.85;margin-top:5px;line-height:1.3}
+#ldCast figcaption i{display:block;font-style:normal;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#7fe3d0;opacity:.85;margin-top:3px}
+@keyframes castIn{to{opacity:1;transform:none}}
+#loader .bar{width:140px;height:2px;margin:0 auto;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+#loader .bar i{display:block;height:100%;width:40%;background:#7fe3d0;border-radius:2px;animation:ldBar 1.1s ease-in-out infinite}
+@keyframes ldBar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+#loader.ready .bar i{animation:none;width:100%;transform:none;transition:width .4s}
+#loader .go{margin-top:14px;font-size:12.5px;color:var(--mute);opacity:0;transition:opacity .5s}
+#loader.ready{cursor:pointer}
+#loader.ready .go{opacity:1}
+@media (max-width:560px){#ldCast{gap:12px 2px;margin:26px auto 24px}#ldCast figure{width:32%}#ldCast canvas{width:100px;height:59px}#ldCast figure:nth-child(n+7){display:none}#loader p{font-size:14px}}
+@media (max-height:540px){#loader p{display:none}#ldCast{margin:14px auto}#ldCast canvas{width:92px;height:54px}#ldCast figure{width:108px}}
+@media (prefers-reduced-motion:reduce){#ldCast figure{animation:none;opacity:1;transform:none}#loader .bar i{animation:none;width:100%;transform:none}}
 </style>
 </head>
 <body>
 <div id="frame"><canvas id="scene" role="img" aria-label="An animated reef aquarium with tropical fish. Click or tap to feed them."></canvas></div>
+
+<div id="loader" class="on" aria-live="polite" aria-label="Loading">
+  <div class="lw">
+    <div class="no" id="ldKick">Stocking your reef</div>
+    <h2 id="ldName"></h2>
+    <p id="ldSub"></p>
+    <div id="ldCast"></div>
+    <div class="bar"><i></i></div>
+    <div class="go">Tap to dive in</div>
+  </div>
+</div>
 
 <a id="brand" class="ui auto" href="../"><b>Dailies</b><span>No. 001 — Reef</span></a>
 
@@ -2696,8 +2729,11 @@ function applyRegion(id, boot) {
   closeCard(); renderInfoLists();
   $('#bWhere').dataset.tip = `${REGION.name} · L`;
   if (boot) return;
+  const lo = !document.body.classList.contains('clean') && !rec;
+  if (lo) showLoader('Moving the tank to');
   visitors.length = 0; nextVisit = 20;
   buildReef(); buildScenery(); populate(); makeSnow();
+  if (lo) loaderDone(2300);
 }
 
 // creature guide: open on the last creature you looked at, swipe the portrait to flip
@@ -2733,6 +2769,59 @@ function drawBeams() {
   ctx.restore();
 }
 
+// ───────────────────────────────────────────── loading: meet the locals while the reef grows
+const loaderEl = $('#loader'), castEl = $('#ldCast');
+let cast = [], castRAF = 0, castT = 0, loaderAt = 0, loaderHideT = 0;
+const loaderOn = () => loaderEl.classList.contains('on');
+function showLoader(kicker) {
+  clearTimeout(loaderHideT); cancelAnimationFrame(castRAF);
+  $('#ldKick').textContent = kicker; $('#ldName').textContent = REGION.name; $('#ldSub').textContent = REGION.sub;
+  const keys = ORDER.filter(k => (SPECIES[k] && !isAnem(k)) || k === 'turtle' || isRay(k));
+  castEl.innerHTML = keys.map((k, i) => `<figure style="animation-delay:${(.12 + i * .09).toFixed(2)}s"><canvas></canvas><figcaption>${nameOf(k)[0]}${isVisitor(k) ? '<i>Visitor</i>' : ''}</figcaption></figure>`).join('');
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  cast = keys.map((k, i) => {
+    const cv = castEl.children[i].firstChild; cv.width = 128 * dpr; cv.height = 76 * dpr;
+    let o = null; try { o = specimen(k); } catch (e) {}
+    return { k, cv, c: cv.getContext('2d'), o, dpr, box: null, i };
+  });
+  loaderEl.classList.remove('done', 'ready'); loaderEl.classList.add('on'); loaderEl.setAttribute('aria-hidden', 'false');
+  loaderAt = performance.now(); castT = 0;
+  let lt = performance.now();
+  const tick = now => { const dt = Math.min(.05, (now - lt) / 1000); lt = now; castT += dt; drawCast(dt); if (cast.length) castRAF = requestAnimationFrame(tick); };
+  drawCast(0); castRAF = requestAnimationFrame(tick);
+}
+function drawCast(dt) {
+  for (const t of cast) {
+    const src = t.o; if (!src) continue;
+    try {
+      if (src.sp) { src.phase += dt * src.sp.beatF * .9; src.pecPh += dt * (src.sp.pecF || 6); } else src.ph += dt * (t.k === 'turtle' ? 1.35 : 1.6);
+      const o = stand(src);
+      if (!t.box) { t.box = measure(t.k, stand(src)); if (isRay(t.k)) { const b = t.box, nw = b[2] * .5; b[0] += (b[2] - nw) / 2; b[2] = nw; } }
+      if (o.sp) o.yaw = .3 * Math.sin(castT * .6 + t.i * 1.3);
+      const [cx, cy, bw, bh] = t.box, w = 128, h = 76, sc = Math.min(w * .86 / bw, h * .8 / bh);
+      const m = o.sp ? 1 : sc; if (o.sp) o.size *= sc;
+      t.c.setTransform(1, 0, 0, 1, 0, 0); t.c.clearRect(0, 0, t.cv.width, t.cv.height);
+      t.c.setTransform(m * t.dpr, 0, 0, m * t.dpr, (w / 2 - cx * sc) * t.dpr, (h / 2 + Math.sin(castT * 1.1 + t.i) * 1.5 - cy * sc) * t.dpr);
+      ctx = t.c; PORTRAIT = true; o.draw();
+    } catch (e) { t.o = null; } finally { ctx = mainCtx; PORTRAIT = false; }
+  }
+}
+// the reef is built: let the line-up finish its entrance, then fade into the tank
+function loaderDone(minMs) {
+  if (!loaderOn()) return;
+  loaderEl.classList.add('ready');
+  loaderHideT = setTimeout(hideLoader, Math.max(0, minMs - (performance.now() - loaderAt)));
+}
+function hideLoader() {
+  if (!loaderOn()) return;
+  clearTimeout(loaderHideT);
+  loaderEl.classList.add('done'); loaderEl.classList.remove('on'); loaderEl.setAttribute('aria-hidden', 'true');
+  setTimeout(() => { if (loaderOn()) return; loaderEl.classList.remove('done'); cancelAnimationFrame(castRAF); cast = []; castEl.innerHTML = ''; }, 850);
+  wake();
+}
+loaderEl.addEventListener('pointerdown', e => { e.stopPropagation(); if (loaderEl.classList.contains('ready')) hideLoader(); });
+window.addEventListener('keydown', e => { if (loaderOn() && loaderEl.classList.contains('ready') && !e.metaKey && !e.ctrlKey) hideLoader(); }, true);
+
 // ───────────────────────────────────────────── boot
 glOK = initGL();
 // if the GPU drops the context, paint with the 2D fallback and pick the shader back up when it returns
@@ -2753,12 +2842,22 @@ window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTi
 const hr = new Date().getHours();
 if (params.get('night') === '1' || (params.get('night') !== '0' && (hr >= 21 || hr < 6))) { nightTarget = NIGHT = 1; $('#bNight').setAttribute('aria-pressed', 'true'); }
 applyRegion(params.get('region') || store.get('reef.region') || 'aquarium', true);
-rebuild(true);
-if (params.has('visitor')) setTimeout(() => spawnVisitor(params.get('visitor') || undefined), 600);
 if (params.has('clean')) document.body.classList.add('clean', 'started');
-wake();
-requestAnimationFrame(t => { last = t; frame(t); });
-window.__reef = { applyRegion, nearestRegion, openWhere, REGIONS, region: () => REGION_ID, select, meet, drawPortrait, closeCard, hitTest, sel, anemone: () => anemone, perf, fish, visitors, spawnVisitor, feed, startleAt, get W() { return W; }, get H() { return H; }, canvas };
+// show the region's line-up first, then grow the reef once that has painted (capture modes skip it)
+const useLoader = !params.has('clean') && !params.has('frame');
+if (useLoader) { layout(); showLoader('Stocking your reef'); } else loaderEl.classList.remove('on');
+function boot() {
+  rebuild(true);
+  if (params.has('visitor')) setTimeout(() => spawnVisitor(params.get('visitor') || undefined), 600);
+  wake();
+  requestAnimationFrame(t => { last = t; frame(t); });
+  if (useLoader) {
+    const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).then(() => loaderDone(2600));
+  }
+}
+if (useLoader) requestAnimationFrame(() => setTimeout(boot, 30)); else boot();
+window.__reef = { hideLoader, loaderOn, applyRegion, nearestRegion, openWhere, REGIONS, region: () => REGION_ID, select, meet, drawPortrait, closeCard, hitTest, sel, anemone: () => anemone, perf, fish, visitors, spawnVisitor, feed, startleAt, get W() { return W; }, get H() { return H; }, canvas };
 })();
 </script>
 </body>

@@ -4,7 +4,7 @@ A new web artwork every day. Each piece is a single page built around one techni
 
 | No. | Piece | Techniques |
 | --- | --- | --- |
-| 001 | [Reef](001-reef/) — a living reef aquarium, stocked from your nearest reef | Procedural fish on flexing 3D spines, boids, steering behaviours, WebGL caustics and sun shafts, generative reef, on-device geolocation → reef region, field-guide cards with live portraits, Web Audio |
+| 001 | [Reef](001-reef/) — a living reef aquarium, stocked from your nearest reef | Procedural fish on flexing 3D spines, boids, steering behaviours, WebGL caustics and sun shafts, generative reef with a habitat per region (water colour, clarity, sand, rock and coral types), on-device geolocation → reef region, field-guide cards with live portraits, Web Audio |
 
 ## Running locally
 

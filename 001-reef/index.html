@@ -195,7 +195,8 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
     <li><b>Caustics.</b> A WebGL fragment shader layers animated Voronoi cells with a slight chromatic split to paint sunlight on the sand and rock.</li>
     <li><b>Your local reef.</b> If you allow it, the browser's location is matched in the page to the nearest of five coral-reef regions, each with its own fish, visitors and coral mix. Nothing is sent anywhere, and only the region is remembered.</li>
     <li><b>Light.</b> Sun shafts radiate from a drifting sun, pool on the sand and catch the fish as soft volumetric beams drawn over the scene.</li>
-    <li><b>A generative reef.</b> Rocks, corals, sponges and sea fans are grown once per visit from a seeded random number generator.</li>
+    <li><b>A generative reef.</b> Rocks, corals, sponges and sea fans are grown once per visit from a seeded random number generator. Each region gets its own habitat: Red Sea table corals in clear blue water, Caribbean sea rods and barrel sponges, Hawaiian cauliflower coral on dark basalt, green Eastern Pacific water with urchins and algae.</li>
+    <li><b>Living colour.</b> Fish are shaded for volume and lose red with depth and distance, the way water absorbs it, while their fins stay translucent.</li>
     <li><b>Synthesised sound.</b> Water and bubbles are generated live with the Web Audio API. No recordings are used.</li>
   </ul>
   <h3>Controls</h3>
@@ -250,8 +251,8 @@ const DEPTH = 600;
 let surfaceY = 0, floorBack = 0, floorFront = 0, horizonY = 0;
 const depthScale = z => 1 - 0.5 * z / DEPTH;
 const floorY = z => lerp(floorFront, floorBack, clamp(z / DEPTH, 0, 1));
-const fogOf = z => 0.03 + 0.36 * clamp(z / DEPTH, -0.2, 1);
-let NIGHT = 0, nightTarget = 0, time = 0, current = 0, SUN = .42;
+const fogOf = z => (0.03 + 0.36 * clamp(z / DEPTH, -0.2, 1)) * TURB;
+let NIGHT = 0, nightTarget = 0, time = 0, current = 0, SUN = .42, TURB = 1, CLEAR = 1;
 
 const DAY = [[84, 189, 224], [18, 107, 158], [8, 51, 84]];
 const NIT = [[16, 42, 78], [5, 18, 42], [2, 7, 19]];
@@ -271,7 +272,9 @@ function setFog(z, y, dark = 0) {
   const w = waterAt(y); FR = w[0]; FG = w[1]; FB = w[2];
   FA = fogOf(z);
   LK = (1 - .42 * clamp(y / H, 0, 1)) * lerp(1, .36, NIGHT) * (1 - dark);
-  TR = lerp(1, .6, NIGHT); TG = lerp(1, .8, NIGHT); TB = lerp(1, 1.15, NIGHT);
+  // water soaks up red first: deeper and farther things lose warmth
+  const dep = clamp(y / H, 0, 1) * .6 + clamp(z / DEPTH, 0, 1) * .4;
+  TR = lerp(1 - .16 * dep, .6, NIGHT); TG = lerp(1 - .03 * dep, .8, NIGHT); TB = lerp(1 + .05 * dep, 1.15, NIGHT);
 }
 function C(c, a = 1) {
   const g = 1 - FA, k = LK;
@@ -636,23 +639,23 @@ const REGIONS = {
     fish: { chromis: 22, clown: 2, bluetang: 2, yellowtang: 3, gramma: 2, idol: 1, copperband: 1, puffer: 1 }, school: 'chromis', anem: 'anemone', shark: 'shark', ray: 'ray' },
   indopacific: { name: 'Coral Triangle & Indo-Pacific', sub: 'The richest reefs on Earth: clownfish, tangs and clouds of chromis.',
     fish: { chromis: 22, clown: 2, bluetang: 2, anthias: 5, idol: 1, copperband: 1, puffer: 1 }, school: 'chromis', anem: 'anemone', shark: 'shark', ray: 'rayO',
-    reef: ['branch', 'branch', 'fan', 'brain', 'tube', 'polyp', 'polyp', 'leather', 'branch', 'leather'],
+    reef: ['branch', 'branch', 'table', 'soft', 'fan', 'brain', 'leather', 'polyp', 'soft', 'branch'],
     at: [[0, 125], [-8, 115], [10, 124], [-18, 147], [26, 128], [8, 100], [-17, -150], [-18, 178], [7, 134]] },
   redsea: { name: 'Red Sea & W. Indian Ocean', sub: 'Clear water, glowing anthias and fish found nowhere else.',
     fish: { anthias: 22, redclown: 2, purpletang: 2, masked: 2, idol: 1, puffer: 1 }, school: 'anthias', anem: 'anemone', shark: 'shark', ray: 'rayO',
-    reef: ['branch', 'branch', 'branch', 'brain', 'polyp', 'leather', 'fan', 'tube'],
+    reef: ['table', 'table', 'branch', 'soft', 'soft', 'brain', 'fan', 'branch', 'leather'],
     at: [[22, 38], [27, 34], [12, 44], [-5, 40], [4, 73], [-20, 57], [-27, 33], [-12, 49]] },
   hawaii: { name: 'Hawaiʻi', sub: 'Remote islands with many fish found nowhere else, and no clownfish at all.',
     fish: { convict: 16, yellowtang: 3, achilles: 2, milletseed: 3, idol: 1, puffer: 1 }, school: 'convict', anem: null, shark: 'whitetip', ray: 'rayO',
-    reef: ['brain', 'brain', 'polyp', 'polyp', 'branch', 'tube', 'brain'],
+    reef: ['lobe', 'lobe', 'cauli', 'cauli', 'branch', 'pencil', 'lobe', 'urchin'],
     at: [[21, -157], [19.6, -155.9], [22, -159.5], [23, -164]] },
   caribbean: { name: 'Caribbean & W. Atlantic', sub: 'Sea fans and sponges, sergeant majors overhead, and no clownfish.',
     fish: { sergeant: 16, gramma: 2, queen: 1, atlblue: 2, foureye: 2, puffer: 1 }, school: 'sergeant', anem: 'condy', shark: 'reefshark', ray: 'ray',
-    reef: ['fan', 'fan', 'fan', 'tube', 'tube', 'brain', 'branch', 'polyp', 'leather'],
+    reef: ['fan', 'fan', 'rod', 'rod', 'barrel', 'tube', 'brain', 'elkhorn', 'fan', 'tube'],
     at: [[18, -77], [25, -80], [12, -68], [21, -87], [17, -62], [24, -76], [32, -64], [-17, -38], [27, -95]] },
   eastpacific: { name: 'Eastern Pacific', sub: 'Rocky reefs from the Gulf of California to the Galápagos.',
     fish: { sergeantP: 16, king: 1, yellowtail: 3, barber: 2, idol: 1, puffer: 1 }, school: 'sergeantP', anem: null, shark: 'whitetip', ray: 'rayP',
-    reef: ['brain', 'polyp', 'polyp', 'fan', 'leather', 'branch', 'brain'],
+    reef: ['algae', 'algae', 'urchin', 'urchin', 'fan', 'cauli', 'polyp', 'algae', 'urchin'],
     at: [[24, -110], [20, -105], [9, -84], [5, -87], [0, -90], [27, -112]] },
 };
 const REGION_ORDER = ['indopacific', 'redsea', 'hawaii', 'caribbean', 'eastpacific', 'aquarium'];
@@ -741,14 +744,14 @@ function drawFin(f, fin, L, amp, ph, k) {
   // gradient across fin: either base→tip, or front→back (two-tone fins)
   let g;
   if (fin._c2) { g = ctx.createLinearGradient(XS[0], YS[0], XS[n], YS[n]); g.addColorStop(.15, C(fin._c, fin.a)); g.addColorStop(.75, C(fin._c2, fin.a)); }
-  else { g = ctx.createLinearGradient(bx, by, tx, ty); g.addColorStop(0, C(fin._c, fin.a)); if (fin._tip) { g.addColorStop(.5, C(fin._c, fin.a)); g.addColorStop(.72, C(fin._tip, fin.a)); } else g.addColorStop(1, C(fin._c, fin.a * .7)); }
+  else { g = ctx.createLinearGradient(bx, by, tx, ty); g.addColorStop(0, C(fin._c, fin.a)); if (fin._tip) { g.addColorStop(.5, C(fin._c, fin.a)); g.addColorStop(.72, C(fin._tip, fin.a)); } else { g.addColorStop(.55, C(fin._c, fin.a * .85)); g.addColorStop(1, C(fin._c, fin.a * .45)); } }
   ctx.fillStyle = g; ctx.beginPath(); smoothPath(ctx, cnt); ctx.fill();
   // fin rays
-  ctx.strokeStyle = C(DARK, .14); ctx.lineWidth = .6; ctx.beginPath();
+  ctx.strokeStyle = C(DARK, .2); ctx.lineWidth = .5; ctx.beginPath();
   for (let j = 1; j < n; j += 1) { ctx.moveTo(XS[j], YS[j]); ctx.lineTo(XS[cnt - 1 - j], YS[cnt - 1 - j]); }
   ctx.stroke();
   if (fin._edge) {
-    ctx.strokeStyle = C(fin._edge, .9); ctx.lineWidth = Math.max(.6, L * depthScale(f.z) * .018); ctx.beginPath();
+    ctx.strokeStyle = C(fin._edge, .75); ctx.lineWidth = Math.max(.6, L * depthScale(f.z) * .018); ctx.beginPath();
     ctx.moveTo(XS[n + 1], YS[n + 1]); for (let j = n + 2; j < cnt; j++) ctx.lineTo(XS[j], YS[j]); ctx.stroke();
   }
   if (fin.dot) { ctx.fillStyle = C(BLACK, .9); dot(lerp(XS[1], XS[cnt - 2], .55), lerp(YS[1], YS[cnt - 2], .55), L * depthScale(f.z) * .035); }
@@ -806,14 +809,14 @@ function drawFish(f) {
     const n = shp.length, bx = px(SA[N], tb0, SC[N]), by = py(SA[N], tb0);
     const ea = SA[N] + tda * TL, ec = SC[N] + tdc * TL, tx = px(ea, tb0, ec), ty = py(ea, tb0);
     const g = ctx.createLinearGradient(bx, by, tx, ty);
-    g.addColorStop(0, C(sp._tail, sp.tailA)); g.addColorStop(1, C(sp._tail, sp.tailA * .75));
+    g.addColorStop(0, C(sp._tail, sp.tailA)); g.addColorStop(1, C(sp._tail, sp.tailA * .58));
     if (sp._tailTip) { g.addColorStop(.55, C(sp._tail, sp.tailA)); g.addColorStop(.8, C(sp._tailTip, sp.tailA)); }
     ctx.fillStyle = g; ctx.beginPath(); smoothPath(ctx, n); ctx.fill();
     ctx.strokeStyle = C(DARK, .13); ctx.lineWidth = .6; ctx.beginPath();
     for (let i = 1; i < n - 1; i++) { ctx.moveTo(bx, by); ctx.lineTo(XS[i], YS[i]); }
     ctx.stroke();
     if (sp._tailEdge) {
-      ctx.strokeStyle = C(sp._tailEdge, .95); ctx.lineWidth = Math.max(.7, L * sc * .02 * (sp.tailEdgeW || 1)); ctx.lineJoin = 'round';
+      ctx.strokeStyle = C(sp._tailEdge, .82); ctx.lineWidth = Math.max(.7, L * sc * .02 * (sp.tailEdgeW || 1)); ctx.lineJoin = 'round';
       ctx.beginPath(); smoothPath(ctx, n); ctx.stroke();
     }
   }
@@ -846,20 +849,31 @@ function drawFish(f) {
     if (p.night) { if (NIGHT < .02 || PORTRAIT) continue; pa *= NIGHT; }
     ctx.fillStyle = C(p._c, pa); svPath(p.p); ctx.fill();
   }
-  if (sp.scales && L * sc > 34 && scalePat && scalePat.setTransform) {
+  if (!sp.isShark && L * sc > 24 && scalePat && scalePat.setTransform) {
     const ks = clamp(L / 80, .5, 1.4);
-    try { scalePat.setTransform(new DOMMatrix([FX * ks, FY * ks, UX * ks, UY * ks, OX, OY])); ctx.globalAlpha = .16 * o; ctx.fillStyle = scalePat; ctx.fill(body); ctx.globalAlpha = 1; } catch (e) { scalePat = null; }
+    try { scalePat.setTransform(new DOMMatrix([FX * ks, FY * ks, UX * ks, UY * ks, OX, OY])); ctx.globalAlpha = (sp.scales ? .16 : .1) * o; ctx.fillStyle = scalePat; ctx.fill(body); ctx.globalAlpha = 1; } catch (e) { scalePat = null; }
   }
   // cylindrical shading + sheen
   const sh = ctx.createLinearGradient(gx0, gy0, gx1, gy1);
   sh.addColorStop(0, `rgba(0,0,0,${.34 * o})`); sh.addColorStop(.15, 'rgba(0,0,0,0)');
-  sh.addColorStop(.27, `rgba(255,255,255,${(sp.sheen || .15) * o * LK})`); sh.addColorStop(.44, 'rgba(255,255,255,0)');
+  sh.addColorStop(.27, `rgba(255,255,255,${(sp.sheen || .11) * o * LK})`); sh.addColorStop(.44, 'rgba(255,255,255,0)');
   sh.addColorStop(.8, 'rgba(0,0,0,0)'); sh.addColorStop(1, `rgba(0,0,0,${.3 * o})`);
   ctx.fillStyle = sh; ctx.fill(body);
   const hx0 = px(SA[0], 0, SC[0]), hy0 = py(SA[0], 0), hx1 = px(SA[N], 0, SC[N]), hy1 = py(SA[N], 0);
   const lg = ctx.createLinearGradient(hx0, hy0, hx1, hy1);
   lg.addColorStop(0, `rgba(0,0,0,${.2 * o})`); lg.addColorStop(.14, 'rgba(0,0,0,0)'); lg.addColorStop(.86, 'rgba(0,0,0,0)'); lg.addColorStop(1, `rgba(0,0,0,${.16 * o})`);
   ctx.fillStyle = lg; ctx.fill(body);
+  // volume: an elliptical falloff so the flank bulges toward you and darkens round its edges
+  { const bl = Math.hypot(hx1 - hx0, hy1 - hy0), bh = Math.hypot(gx1 - gx0, gy1 - gy0);
+    if (bl > 6 && bh > 3) {
+      const R = bl * .5, k = clamp(bh / bl, .12, 1.6);
+      ctx.save(); ctx.clip(body);
+      ctx.translate(lerp(hx0, hx1, .42), lerp(hy0, hy1, .42) + (gy0 - gy1) * .06); ctx.rotate(Math.atan2(hy1 - hy0, hx1 - hx0)); ctx.scale(1, k);
+      const vg = ctx.createRadialGradient(-R * .12, -R * .12, 0, 0, 0, R);
+      vg.addColorStop(0, `rgba(255,255,250,${.1 * o * LK})`); vg.addColorStop(.45, 'rgba(255,255,250,0)');
+      vg.addColorStop(.78, 'rgba(0,8,16,0)'); vg.addColorStop(1, `rgba(0,8,16,${.3 * o})`);
+      ctx.fillStyle = vg; ctx.fillRect(-R * 1.3, -R * 1.3, R * 2.6, R * 2.6); ctx.restore();
+    } }
   // a caustic ripple of light that slides over the flank
   if (NIGHT < .9) {
     const cs = .5 + .45 * Math.sin(time * .8 + f.seed), cv = .2 + .4 * Math.sin(time * 1.3 + f.seed * 2);
@@ -868,10 +882,17 @@ function drawFish(f) {
     cg.addColorStop(0, `rgba(255,255,240,${.17 * o * (1 - NIGHT) * (.6 + .4 * Math.sin(time * 3.1 + f.seed))})`); cg.addColorStop(1, 'rgba(255,255,240,0)');
     ctx.fillStyle = cg; ctx.fill(body);
   }
-  ctx.lineWidth = .7; ctx.strokeStyle = `rgba(0,0,0,${.2 * o})`; ctx.stroke(body);
+  // edge in the fish's own darkest tone rather than an ink outline
+  ctx.lineWidth = .6; ctx.strokeStyle = C(cB.map(v => v * .38), .4 * o); ctx.stroke(body);
   // rim light from the surface along the back
   ctx.strokeStyle = `rgba(255,250,232,${.3 * o * LK * (1 - NIGHT * .7)})`; ctx.lineWidth = Math.max(.6, L * sc * .013); ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(XS[1], YS[1]); for (let i = 2; i <= N - 3; i++) ctx.lineTo(XS[i], YS[i]); ctx.stroke();
+  // lateral line
+  if (!sp.isShark && L * sc > 22) {
+    ctx.strokeStyle = C(cM.map(v => Math.min(255, v * 1.3 + 20)), .18 * o); ctx.lineWidth = Math.max(.4, L * sc * .006); ctx.beginPath();
+    for (let i = 0; i <= 12; i++) { const s2 = .2 + i * .057; mapSV(s2, .42 - s2 * .38); i ? ctx.lineTo(MX, MY) : ctx.moveTo(MX, MY); }
+    ctx.stroke();
+  }
 
   // spines (porcupinefish)
   if (infl > .05) {
@@ -905,7 +926,8 @@ function drawFish(f) {
     ig.addColorStop(0, C(e._iris.map(v => Math.min(255, v * 1.35 + 20)))); ig.addColorStop(1, C(e._iris.map(v => v * .5)));
     ctx.fillStyle = ig; dot(exx, eyy, er);
     ctx.fillStyle = C([4, 5, 8]); dot(exx, eyy, er * .62);
-    ctx.fillStyle = `rgba(255,255,255,${.85 * o})`; dot(exx + er * .25 * Math.sign(FX || 1), eyy - er * .3, er * .26);
+    ctx.fillStyle = `rgba(255,255,255,${.75 * o})`; dot(exx + er * .22 * Math.sign(FX || 1), eyy - er * .26, er * .17);
+    ctx.fillStyle = `rgba(255,255,255,${.18 * o})`; dot(exx - er * .2 * Math.sign(FX || 1), eyy + er * .22, er * .12);
   }
   // mouth
   if (f.mouth > .02) { mapSV(0, -.05); ctx.fillStyle = C(BLACK, .7 * f.mouth); dot(MX, MY, L * sc * .035 * f.mouth); }
@@ -1113,6 +1135,7 @@ function startleAt(x, y, strength = 1) {
 // ───────────────────────────────────────────── scenery: plants, anemone, bubbles
 class Grass {
   constructor(x, z, n, h, pal, spread = 16) {
+    n = Math.max(1, Math.round(n * HABN.gn)); h *= HABN.gh;
     this.x = x; this.z = z; this.bl = [];
     for (let k = 0; k < n; k++) this.bl.push({ o: R(-1, 1) * spread, len: h * R(.55, 1.05), w: R(3.2, 6), ph: R(0, TAU), lean: R(-.22, .22), c: hex(pick(pal)), seg: 11, tw: R(0, TAU) });
     this.bl.sort((a, b) => a.len - b.len);
@@ -1258,7 +1281,7 @@ function feed(x, y) {
 const snow = [];
 function makeSnow() {
   snow.length = 0;
-  const n = Math.round(130 * AF);
+  const n = Math.round(130 * AF * (HABN.snow || 1));
   for (let i = 0; i < n; i++) snow.push({ x: R(0, W), y: R(0, H), z: R(-80, DEPTH), r: R(.4, 1.6), ph: R(0, TAU) });
 }
 function updateSnow(dt) {
@@ -1534,9 +1557,9 @@ function updateVisitors(dt) {
 // ───────────────────────────────────────────── reef generation (baked)
 const grazeSpots = [];
 const RC = document.createElement('canvas'), FGC = document.createElement('canvas'), FGN = document.createElement('canvas');
-const ROCK = ['#7a6656', '#6e6058', '#85705c', '#5e5650', '#8a7462', '#71606a', '#6a6450', '#7d6a64'].map(hex);
-const TEX = ['#d0508c', '#b35aa8', '#8f3f8f', '#e07aa8', '#6f9a3a', '#4d7a2e', '#22181a', '#33241f', '#d8c0a0', '#a88a6c', '#f0709a', '#5a8a8a'].map(hex);
-const CORAL = {
+let ROCK = ['#7a6656', '#6e6058', '#85705c', '#5e5650', '#8a7462', '#71606a', '#6a6450', '#7d6a64'].map(hex);
+let TEX = ['#d0508c', '#b35aa8', '#8f3f8f', '#e07aa8', '#6f9a3a', '#4d7a2e', '#22181a', '#33241f', '#d8c0a0', '#a88a6c', '#f0709a', '#5a8a8a'].map(hex);
+let CORAL = {
   branch: ['#d8a35a', '#8fc9d6', '#c98bc4', '#e3b27a', '#9fd0a2', '#f0c9a0', '#b9e0f0'].map(hex),
   fan: ['#a8429a', '#d9773f', '#e8c24a', '#c23b5a', '#8e3fb0'].map(hex),
   brain: ['#c9b26a', '#9fb36a', '#d59a6a', '#a8c48a'].map(hex),
@@ -1544,6 +1567,65 @@ const CORAL = {
   polyp: ['#7fe07a', '#ff9a3c', '#5fd0e0', '#f06aa0', '#c8f060', '#ffd84a'].map(hex),
   leather: ['#c9b98a', '#a8c08a', '#d8c9a0'].map(hex),
 };
+// ── habitats: water, sand, rock and the corals that actually grow in each region
+const HAB = {
+  aquarium: { water: [[84, 189, 224], [18, 107, 158], [8, 51, 84]], sand: ['#bda880', '#f2e3bd'], turb: 1, clear: 1,
+    rock: ['#7a6656', '#6e6058', '#85705c', '#5e5650', '#8a7462', '#71606a', '#6a6450', '#7d6a64'],
+    tex: ['#d0508c', '#b35aa8', '#8f3f8f', '#e07aa8', '#6f9a3a', '#4d7a2e', '#22181a', '#33241f', '#d8c0a0', '#a88a6c', '#f0709a', '#5a8a8a'],
+    coral: {}, grass: ['#3f7a3a', '#4f8f3f', '#6a9a3a', '#2f6a4a', '#5c8c34'], red: ['#8a3a3a', '#a04a3a', '#7a2e3e'], gn: 1, gh: 1,
+    fg: ['branch', 'polyp', 'tube'], corner: 'fan', far: .7 },
+  indopacific: { water: [[72, 196, 216], [16, 114, 150], [6, 50, 78]], sand: ['#c8bc9c', '#f6efdc'], turb: .95, clear: 1.05,
+    rock: ['#857668', '#7a6c62', '#918070', '#6c625a', '#8c7a6a'],
+    tex: ['#d0508c', '#b35aa8', '#8f3f8f', '#e07aa8', '#6f9a3a', '#4d7a2e', '#22181a', '#d8c0a0', '#f0709a', '#5a8a8a', '#e09a50'],
+    coral: { branch: ['#c9a27a', '#8fc9d6', '#b88bd4', '#9fd0a2', '#d8b8e8', '#7ab8e0'], soft: ['#e05a9a', '#b24ad0', '#f07a3a', '#d83a5a', '#f0a0d0'] },
+    grass: ['#3f7a3a', '#4f8f3f', '#5c8c34', '#2f6a4a'], red: ['#8a3a3a', '#a04a3a'], gn: .8, gh: 1,
+    fg: ['branch', 'soft', 'polyp', 'table'], corner: 'fan', far: .75 },
+  redsea: { water: [[62, 178, 234], [12, 92, 172], [4, 34, 96]], sand: ['#d6ccb4', '#fbf6e8'], turb: .8, clear: 1.18,
+    rock: ['#9a8670', '#8a7864', '#a8927a', '#7a6c5e', '#94806c'],
+    tex: ['#c85a8a', '#a84a9a', '#e07aa8', '#9a7a5a', '#6a8a4a', '#d8c0a0', '#2a1e1c', '#e8a060', '#c8b8a0'],
+    coral: { branch: ['#b89a7a', '#a8c0d0', '#c8a8c8', '#d0b890'], soft: ['#e8508a', '#c040a8', '#f06040', '#9a3ac8', '#ff8ab8'], table: ['#b0987a', '#a0b0a0', '#c4ac8a'], fan: ['#c83a4a', '#e07a3a', '#a83a8a'] },
+    grass: ['#4f8f3f', '#5c8c34'], red: ['#8a3a3a'], gn: .45, gh: .8,
+    fg: ['soft', 'table', 'branch'], corner: 'soft', far: .8 },
+  hawaii: { water: [[60, 168, 228], [12, 80, 158], [4, 30, 84]], sand: ['#7e7a72', '#c4b8a0'], turb: .85, clear: 1.12,
+    rock: ['#3e3a38', '#4a4441', '#35322f', '#55504a', '#423c38'],
+    tex: ['#c87a8a', '#8a6a7a', '#5a6a3a', '#6a7a4a', '#3a4a2a', '#1a1616', '#a89070', '#d8a0a8'],
+    coral: { cauli: ['#d8c0a8', '#c8a090', '#e0c8b0', '#b89878'], lobe: ['#c8c070', '#a8b070', '#d0b880', '#9aa868'], branch: ['#c8b080', '#b8a878', '#d0c090'], pencil: ['#a83a2a', '#c04a30', '#8a2a22'], urchin: ['#1a1420', '#2a1830'] },
+    grass: ['#6a3a3a', '#8a4a3a', '#4a6a3a', '#5a7a3a'], red: ['#7a2e3e', '#8a3a3a'], gn: .6, gh: .45,
+    fg: ['lobe', 'cauli'], corner: 'cauli', far: .55,
+    pebbles: ['#3a3634', '#4a4440', '#2e2a28', '#6a625a', '#8a8070', '#55504a', '#c8bca8'] },
+  caribbean: { water: [[88, 200, 200], [22, 124, 146], [8, 60, 80]], sand: ['#d2c8b0', '#faf4e2'], turb: 1.05, clear: 1,
+    rock: ['#8c8070', '#7c7264', '#968876', '#6e665a'],
+    tex: ['#b85a8a', '#8a5a9a', '#d8a040', '#6f9a3a', '#4d7a2e', '#22181a', '#d8c0a0', '#c88a40'],
+    coral: { fan: ['#8e3fb0', '#a8429a', '#6a3a9a', '#c05a9a', '#d8a040'], tube: ['#e8c030', '#8a4fb8', '#4b8fd0', '#d9622b', '#c74b6b'], brain: ['#b8a86a', '#9fb36a', '#c8a070'] },
+    grass: ['#4a7a3a', '#5a8a3a', '#3e6e34', '#6a9a3a'], red: ['#8a3a3a', '#a04a3a'], gn: 1.3, gh: 1,
+    fg: ['rod', 'tube', 'fan'], corner: 'fan', far: .7 },
+  eastpacific: { water: [[84, 168, 160], [22, 98, 106], [8, 44, 54]], sand: ['#8a8070', '#b8ac94'], turb: 1.35, clear: .78,
+    rock: ['#5e5a54', '#6a645c', '#4e4a46', '#726a60', '#585048'],
+    tex: ['#c87a8a', '#a85a6a', '#6a7a3a', '#4a5a2a', '#e0e0d0', '#1a1616', '#d87a40', '#8a6a4a'],
+    coral: { cauli: ['#c8a890', '#b89880', '#d0b098'], fan: ['#e0a030', '#d8702a', '#c84a3a', '#e8c050'], polyp: ['#ff8a2a', '#f07020', '#ffa040'] },
+    grass: ['#6a5a24', '#7a6a2a', '#5a4a1e', '#8a7030'], red: ['#7a3a2a', '#6a2e22'], gn: 1, gh: 1.35,
+    fg: ['algae', 'urchin', 'fan'], corner: 'algae', far: .6, snow: 1.8,
+    pebbles: ['#6a645c', '#7a7268', '#4e4a46', '#8c8478', '#5a544c', '#a89a8a', '#3e3a36'] },
+};
+const BASE_CORAL = Object.assign({}, CORAL, {
+  table: ['#b8a07a', '#9ab8a8', '#c8b090'].map(hex), soft: ['#e05a9a', '#b24ad0', '#f07a3a', '#d83a5a'].map(hex),
+  barrel: ['#8a4a3a', '#a0583a', '#7a4030', '#b0704a'].map(hex), rod: ['#7a4a8a', '#8a5a3a', '#a06a4a', '#6a3a6a', '#b08850'].map(hex),
+  urchin: ['#1a1420', '#2a1830', '#3a1a3a'].map(hex), pencil: ['#a83a2a', '#c04a30'].map(hex), algae: ['#6a5a24', '#7a6a2a', '#5a4a1e', '#8a7030'].map(hex),
+  cauli: ['#d8c0a8', '#c8a090', '#e0c8b0'].map(hex), lobe: ['#c8c070', '#a8b070', '#d0b880'].map(hex), elkhorn: ['#c8a060', '#d0a870', '#b89058'].map(hex),
+});
+const PEBBLES = ['#d9cfbf', '#bfb3a0', '#8c8478', '#e8e0d0', '#a89a8a', '#c8b9a6', '#6f6a62'];
+let HABN = HAB.aquarium;
+const GLH = { wt: [0, 0, 0], wm: [0, 0, 0], wd: [0, 0, 0], sa: [0, 0, 0], sb: [0, 0, 0] };
+function applyHabitat() {
+  const h = HABN = HAB[REGION_ID] || HAB.aquarium;
+  for (let i = 0; i < 3; i++) DAY[i] = h.water[i].slice();
+  TURB = h.turb; CLEAR = h.clear;
+  ROCK = h.rock.map(hex); TEX = h.tex.map(hex);
+  CORAL = Object.assign({}, BASE_CORAL); for (const k in h.coral) CORAL[k] = h.coral[k].map(hex);
+  const f = (c, k) => c.map(v => v / 255 * k);
+  GLH.wt = f(h.water[0], .92); GLH.wm = f(h.water[1], .88); GLH.wd = f(h.water[2], .62);
+  GLH.sa = f(hex(h.sand[0]), 1); GLH.sb = f(hex(h.sand[1]), 1);
+}
 function bake(c, fog, y, a = 1, k = 1) {
   const w = waterAt(y, 0), l = k * (1 - .28 * clamp(y / H, 0, 1));
   return `rgba(${(clamp(c[0] * l, 0, 255) * (1 - fog) + w[0] * fog) | 0},${(clamp(c[1] * l, 0, 255) * (1 - fog) + w[1] * fog) | 0},${(clamp(c[2] * l, 0, 255) * (1 - fog) + w[2] * fog) | 0},${a})`;
@@ -1589,7 +1671,7 @@ function rockBlob(c, b, base, fog, rnd, s, dark = 1) {
   return pts.filter(p => Math.sin(p[2]) < -.55 && p[1] < base - 4);
 }
 function coral(c, type, x, y, s, fog, rnd, dark = 1) {
-  const pal = CORAL[type], col = pal[(rnd() * pal.length) | 0];
+  const pal = CORAL[type] || BASE_CORAL[type], col = pal[(rnd() * pal.length) | 0];
   const B = (k = 1, a = 1) => bake(col, fog, y, a, k * dark);
   c.lineCap = 'round'; c.lineJoin = 'round';
   if (type === 'branch' || type === 'fan') {
@@ -1632,11 +1714,95 @@ function coral(c, type, x, y, s, fog, rnd, dark = 1) {
     const g = c.createLinearGradient(0, y - h - w * .3, 0, y - h + w * .1); g.addColorStop(0, B(1.35)); g.addColorStop(1, B(.7));
     c.fillStyle = g; c.beginPath(); c.ellipse(x, y - h, w * .55, w * .2, 0, 0, TAU); c.fill();
     c.fillStyle = B(1.6, .6); for (let i = 0; i < 20; i++) { c.beginPath(); c.arc(x + (rnd() - .5) * w * .9, y - h - rnd() * w * .15, .9 * s, 0, TAU); c.fill(); }
+  } else if (type === 'table') {
+    const w = (30 + rnd() * 26) * s, h = (10 + rnd() * 10) * s, ty = y - h;
+    c.fillStyle = B(.45); c.fillRect(x - 2.5 * s, ty, 5 * s, h);
+    c.fillStyle = `rgba(0,10,20,${.4 * (1 - fog)})`; c.beginPath(); c.ellipse(x, ty + 3 * s, w * .95, w * .15, 0, 0, TAU); c.fill();
+    const g = c.createLinearGradient(0, ty - w * .2, 0, ty + w * .1); g.addColorStop(0, B(1.4)); g.addColorStop(1, B(.7));
+    c.fillStyle = g; c.beginPath(); c.ellipse(x, ty, w, w * .19, 0, 0, TAU); c.fill();
+    c.fillStyle = B(1.7, .8);
+    for (let i = 0; i < 46; i++) { const a = rnd() * TAU, d = .55 + rnd() * .45; c.beginPath(); c.arc(x + Math.cos(a) * w * d, ty + Math.sin(a) * w * .19 * d - 1.2 * s, (.7 + rnd() * .9) * s, 0, TAU); c.fill(); }
+  } else if (type === 'soft') {
+    // soft tree coral: a translucent trunk that ends in clusters of coloured polyps
+    const h = (24 + rnd() * 20) * s, stem = bake([238, 226, 232], fog, y, .5, dark);
+    const br = (x0, y0, ang, len, w, d) => {
+      const x1 = x0 + Math.cos(ang) * len, y1 = y0 + Math.sin(ang) * len;
+      c.strokeStyle = stem; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+      if (d > 0) for (let i = 0; i < 2; i++) br(x1, y1, ang + (i - .5) * .95 + (rnd() - .5) * .4, len * .72, w * .68, d - 1);
+      else for (let k = 0; k < 8; k++) { c.fillStyle = B(.75 + rnd() * .85, .92); c.beginPath(); c.arc(x1 + (rnd() - .5) * 8 * s, y1 + (rnd() - .5) * 7 * s, (1.5 + rnd() * 2.3) * s, 0, TAU); c.fill(); }
+    };
+    br(x, y, -Math.PI / 2 + (rnd() - .5) * .3, h * .42, 4.2 * s, 3);
+  } else if (type === 'barrel') {
+    const w = (15 + rnd() * 10) * s, h = (30 + rnd() * 22) * s;
+    const g = c.createLinearGradient(x - w, 0, x + w, 0); g.addColorStop(0, B(.45)); g.addColorStop(.38, B(1.2)); g.addColorStop(1, B(.4));
+    c.fillStyle = g; c.beginPath(); c.moveTo(x - w * .7, y); c.quadraticCurveTo(x - w * 1.28, y - h * .5, x - w, y - h); c.lineTo(x + w, y - h); c.quadraticCurveTo(x + w * 1.28, y - h * .5, x + w * .7, y); c.closePath(); c.fill();
+    c.strokeStyle = B(.42, .55); c.lineWidth = 1.3 * s;
+    for (let i = -3; i <= 3; i++) { const u = i / 3.5; c.beginPath(); c.moveTo(x + u * w * .7, y); c.quadraticCurveTo(x + u * w * 1.24, y - h * .5, x + u * w, y - h); c.stroke(); }
+    c.fillStyle = B(.15); c.beginPath(); c.ellipse(x, y - h, w, w * .3, 0, 0, TAU); c.fill();
+    c.strokeStyle = B(1.15); c.lineWidth = 1.6 * s; c.beginPath(); c.ellipse(x, y - h, w, w * .3, 0, 0, TAU); c.stroke();
+  } else if (type === 'rod') {
+    // sea rods and plumes: tall, bendy, furred with polyps
+    const n = 3 + (rnd() * 3 | 0);
+    for (let i = 0; i < n; i++) {
+      let x0 = x + (rnd() - .5) * 14 * s, y0 = y, ang = -Math.PI / 2 + (rnd() - .5) * .7;
+      const len = (38 + rnd() * 44) * s, segs = 12, col = .75 + rnd() * .45, pts = [[x0, y0]];
+      for (let k = 0; k < segs; k++) { ang += (rnd() - .5) * .32; x0 += Math.cos(ang) * len / segs; y0 += Math.sin(ang) * len / segs; pts.push([x0, y0]); }
+      for (const [lw, k2, a2, dash] of [[3 * s, col * .7, 1, null], [2.2 * s, col * 1.25, .85, [1.2 * s, 1.6 * s]]]) {
+        c.strokeStyle = B(k2, a2); c.lineWidth = lw; c.setLineDash(dash || []); c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (const p of pts) c.lineTo(p[0], p[1]); c.stroke();
+      }
+      c.setLineDash([]);
+    }
+  } else if (type === 'urchin') {
+    const r = (4.5 + rnd() * 2.5) * s, cy = y - r * .5;
+    c.strokeStyle = B(1, .85); c.lineWidth = .7 * s; c.beginPath();
+    for (let i = 0; i < 36; i++) { const a = Math.PI + rnd() * Math.PI, l = r * (1.8 + rnd() * 2.6); c.moveTo(x, cy); c.lineTo(x + Math.cos(a) * l, cy + Math.sin(a) * l); }
+    c.stroke();
+    c.fillStyle = B(.7); c.beginPath(); c.arc(x, cy, r, 0, TAU); c.fill();
+    c.fillStyle = bake([110, 140, 210], fog, y, .55, dark); c.beginPath(); c.arc(x - r * .3, cy - r * .3, r * .22, 0, TAU); c.fill();
+  } else if (type === 'pencil') {
+    // slate pencil urchin: a few thick, blunt red spines
+    const r = (5.5 + rnd() * 2) * s, cy = y - r * .4;
+    for (let i = 0; i < 12; i++) { const a = Math.PI + (i + .5) / 12 * Math.PI + (rnd() - .5) * .25, l = r * (1.4 + rnd() * .9); c.strokeStyle = B(.85 + rnd() * .35); c.lineWidth = 2.6 * s; c.beginPath(); c.moveTo(x, cy); c.lineTo(x + Math.cos(a) * l, cy + Math.sin(a) * l); c.stroke(); }
+    c.fillStyle = B(.45); c.beginPath(); c.arc(x, cy, r * .7, 0, TAU); c.fill();
+  } else if (type === 'algae') {
+    // brown sargassum: wiry stems with little leaf blades
+    const n = 3 + (rnd() * 3 | 0);
+    for (let i = 0; i < n; i++) {
+      let x0 = x + (rnd() - .5) * 14 * s, y0 = y, ang = -Math.PI / 2 + (rnd() - .5) * .6; const len = (28 + rnd() * 36) * s, pts = [];
+      c.strokeStyle = B(.55); c.lineWidth = 1 * s; c.beginPath(); c.moveTo(x0, y0);
+      for (let k = 0; k < 12; k++) { ang += (rnd() - .5) * .3; x0 += Math.cos(ang) * len / 12; y0 += Math.sin(ang) * len / 12; c.lineTo(x0, y0); pts.push([x0, y0]); }
+      c.stroke();
+      for (const [qx, qy] of pts) for (const sd of [-1, 1]) { c.fillStyle = B(.65 + rnd() * .6, .9); c.beginPath(); c.ellipse(qx + sd * 2.6 * s, qy, 2.7 * s, 1.15 * s, sd * .5, 0, TAU); c.fill(); }
+    }
+  } else if (type === 'cauli') {
+    // cauliflower coral: a mound of knobby branch tips
+    const R0 = (13 + rnd() * 9) * s, bumps = [];
+    for (let i = 0; i < 28; i++) { const a = Math.PI + rnd() * Math.PI, d = rnd() * R0; bumps.push([x + Math.cos(a) * d, y - Math.abs(Math.sin(a)) * d * .95 - 2 * s, (2.4 + rnd() * 2.4) * s]); }
+    bumps.sort((a, b) => a[1] - b[1]);
+    for (const [bx, by, r] of bumps) { const g = c.createRadialGradient(bx - r * .3, by - r * .4, 0, bx, by, r); g.addColorStop(0, B(1.4)); g.addColorStop(1, B(.55)); c.fillStyle = g; c.beginPath(); c.arc(bx, by, r, 0, TAU); c.fill(); }
+  } else if (type === 'lobe') {
+    // lobe coral: smooth rounded humps, finely pitted
+    const n = 2 + (rnd() * 3 | 0);
+    for (let i = 0; i < n; i++) {
+      const rx = (11 + rnd() * 13) * s, ry = rx * (.7 + rnd() * .4), bx = x + (i - (n - 1) / 2) * rx * 1.05, by = y;
+      const g = c.createRadialGradient(bx - rx * .3, by - ry * .9, 1, bx, by - ry * .4, rx * 1.25); g.addColorStop(0, B(1.35)); g.addColorStop(1, B(.5));
+      c.fillStyle = g; c.beginPath(); c.ellipse(bx, by, rx, ry, 0, Math.PI, TAU); c.closePath(); c.fill();
+      c.fillStyle = B(.55, .35); for (let k = 0; k < 26; k++) { const a = Math.PI + rnd() * Math.PI, d = rnd(); c.beginPath(); c.arc(bx + Math.cos(a) * rx * d, by + Math.sin(a) * ry * d, .7 * s, 0, TAU); c.fill(); }
+    }
+  } else if (type === 'elkhorn') {
+    const br = (x0, y0, ang, len, w, d) => {
+      const x1 = x0 + Math.cos(ang) * len, y1 = y0 + Math.sin(ang) * len;
+      c.strokeStyle = B(.78 + (3 - d) * .14); c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+      if (d > 0) for (let i = 0; i < 2; i++) br(x1, y1, ang + (i - .5) * .95 + (rnd() - .5) * .3, len * .78, w * .74, d - 1);
+    };
+    br(x, y, -Math.PI / 2 + (rnd() - .5) * .5, 13 * s, 9 * s, 3);
   }
+
 }
 function buildReef() {
   RC.width = Math.max(1, Math.round(W)); RC.height = Math.max(1, Math.round(H));
   const c = RC.getContext('2d'); c.clearRect(0, 0, W, H);
+  applyHabitat();
   const rnd = mulberry32(20261205 + (REGION_ID === 'aquarium' ? 0 : REGION_ORDER.indexOf(REGION_ID) * 101 + 7));
   const portrait = H > W * 1.1;
   const forms = portrait ? [
@@ -1647,6 +1813,12 @@ function buildReef() {
     { x: .27, z: .9, w: .2, h: .15 }, { x: .73, z: .88, w: .22, h: .2 }, { x: .02, z: .82, w: .13, h: .24 }, { x: .99, z: .8, w: .14, h: .27 },
   ];
   grazeSpots.length = 0;
+  // a distant reef, half lost in the blue
+  { const z = DEPTH * 1.28, s = depthScale(z) * U, base = floorY(z) + 4 * s;
+    for (let x = -60 * s; x < W + 60 * s; x += (70 + rnd() * 90) * s) {
+      if (rnd() < .25) continue;
+      rockBlob(c, { x, y: base - (8 + rnd() * 26) * s, rx: (50 + rnd() * 70) * s, ry: (16 + rnd() * 40) * s }, base, HABN.far, rnd, s, .8);
+    } }
   const types = REGION.reef || ['branch', 'branch', 'fan', 'brain', 'tube', 'polyp', 'polyp', 'leather', 'branch'];
   for (const fm of forms) {
     const z = fm.z * DEPTH, s = depthScale(z) * U, base = floorY(z) + 6 * s, fog = fogOf(z) * .8;
@@ -1663,15 +1835,25 @@ function buildReef() {
     for (const b of blobs) {
       const tops = rockBlob(c, b, base, fog, rnd, s);
       if (fm.z <= .92) for (let i = 0; i < tops.length; i += 3) if (tops[i][0] > 50 && tops[i][0] < W - 50) grazeSpots.push({ x: tops[i][0], y: tops[i][1], z: fm.z * DEPTH });
-      const nc = tops.length ? 2 + (rnd() * 3 | 0) : 0;
-      for (let i = 0; i < nc; i++) { const p = tops[(rnd() * tops.length) | 0]; coral(c, types[(rnd() * types.length) | 0], p[0], p[1] + 3 * s, s * (.9 + rnd() * .6), fog, rnd); }
+      // colonies cover the rock: some crown the ridge, the rest grow out of the faces
+      if (!tops.length) continue;
+      const nc = clamp(Math.round(b.rx * b.ry / (s * s * 700)), 3, 13), spots = [];
+      for (let i = 0; i < nc; i++) {
+        if (i < 3) { const p = tops[(rnd() * tops.length) | 0]; spots.push([p[0], p[1] + 3 * s, 1]); continue; }
+        for (let t = 0; t < 6; t++) {
+          const u = rnd() * 2 - 1, v = -.85 + rnd() * 1.35;
+          if (u * u + v * v < .62) { spots.push([b.x + u * b.rx, b.y + v * b.ry, .82 - Math.max(0, v) * .35]); break; }
+        }
+      }
+      spots.sort((a, q) => a[1] - q[1]);
+      for (const [x, y, d] of spots) coral(c, types[(rnd() * types.length) | 0], x, y, s * (1.05 + rnd() * .85), fog, rnd, d);
     }
   }
   // pebbles, rubble and shells on the sand
   const np = Math.round(90 * AF);
   for (let i = 0; i < np; i++) {
     const y = lerp(floorBack + 6, H + 4, Math.pow(rnd(), .8)), z = DEPTH * (floorFront - y) / (floorFront - floorBack), s = depthScale(z) * U, fog = fogOf(z);
-    const x = rnd() * W, col = hex(['#d9cfbf', '#bfb3a0', '#8c8478', '#e8e0d0', '#a89a8a', '#c8b9a6', '#6f6a62'][(rnd() * 7) | 0]);
+    const x = rnd() * W, col = hex((HABN.pebbles || PEBBLES)[(rnd() * 7) | 0]);
     if (rnd() < .12) {
       c.save(); c.translate(x, y); c.rotate((rnd() - .5) * .6);
       const r = (5 + rnd() * 4) * s; c.fillStyle = bake([236, 220, 200], fog, y, 1, 1.05); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, Math.PI * 1.1, Math.PI * 1.9); c.closePath(); c.fill();
@@ -1684,14 +1866,28 @@ function buildReef() {
       c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r, r * .62, (rnd() - .5) * .5, 0, TAU); c.fill();
     }
   }
+  // a few big colonies standing alone on the sand, the region's signature growths
+  { const big = types.filter(t => t !== 'polyp'), nb = portrait ? 3 : 5, xs = [];
+    for (let i = 0; i < nb; i++) xs.push((i + .5 + (rnd() - .5) * .6) / nb);
+    xs.map(x => [x, DEPTH * (.42 + rnd() * .3)]).sort((a, q) => q[1] - a[1]).forEach(([fx, z]) => {
+      if (Math.abs(fx - .5) < .12) return;
+      const s = depthScale(z) * U, y = floorY(z) + 2 * s, x = fx * W, fog = fogOf(z) * .9;
+      c.fillStyle = `rgba(0,15,25,${.3 * (1 - fog)})`; c.beginPath(); c.ellipse(x, y + 2 * s, 34 * s, 7 * s, 0, 0, TAU); c.fill();
+      coral(c, big[(rnd() * big.length) | 0], x, y, s * (1.5 + rnd() * .6), fog, rnd, .92);
+      if (rnd() < .6) coral(c, big[(rnd() * big.length) | 0], x + (rnd() - .5) * 50 * s, y + 3 * s, s * (.9 + rnd() * .4), fog, rnd, .85);
+    }); }
   if (glOK) uploadRock();
   buildForeground();
 }
 function buildForeground() {
   FGC.width = Math.round(W * DPR); FGC.height = Math.round(H * DPR);
-  const c = FGC.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
+  const out = FGC.getContext('2d'); out.setTransform(1, 0, 0, 1, 0, 0); out.clearRect(0, 0, FGC.width, FGC.height);
+  // draw sharp on a scratch canvas, then blur the whole layer in one pass (blurring every stroke is very slow)
+  const SC = buildForeground.sc || (buildForeground.sc = document.createElement('canvas'));
+  SC.width = FGC.width; SC.height = FGC.height;
+  const c = SC.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const blurInto = px => { try { out.filter = `blur(${px.toFixed(1)}px)`; } catch (e) {} out.drawImage(SC, 0, 0); out.filter = 'none'; c.clearRect(0, 0, W, H); };
   const rnd = mulberry32(99), s = U * 1.25;
-  try { c.filter = `blur(${(2.2 * U).toFixed(1)}px)`; } catch (e) {}
   const portrait = H > W * 1.1;
   const L = [{ x: -.02, w: portrait ? .5 : .24, h: portrait ? .1 : .16 }, { x: 1.02, w: portrait ? .3 : .14, h: portrait ? .06 : .09 }];
   for (const r of L) {
@@ -1700,14 +1896,14 @@ function buildForeground() {
     for (let k = 0; k < 4; k++) blobs.push({ x: cx + (rnd() - .5) * fw, y: base - fh * (.3 + rnd() * .5), rx: fw * (.3 + rnd() * .3), ry: fh * (.5 + rnd() * .4), row: 0 });
     for (const b of blobs) {
       const tops = rockBlob(c, b, base, 0, rnd, s, .42);
-      for (let i = 0; i < 2 && tops.length; i++) { const p = tops[(rnd() * tops.length) | 0]; coral(c, pick(['branch', 'polyp', 'tube']), p[0], p[1] + 3 * s, s * 1.2, 0, rnd, .55); }
+      for (let i = 0; i < 2 && tops.length; i++) { const p = tops[(rnd() * tops.length) | 0]; coral(c, HABN.fg[(rnd() * HABN.fg.length) | 0], p[0], p[1] + 3 * s, s * 1.2, 0, rnd, .55); }
     }
   }
   // a tall sea fan in the near left corner, out of focus
   const fx = W * (portrait ? .12 : .07), fy = H - H * (portrait ? .07 : .12);
-  try { c.filter = `blur(${(3.2 * U).toFixed(1)}px)`; } catch (e) {}
-  coral(c, 'fan', fx, fy, s * (portrait ? 2.2 : 2.6), 0, mulberry32(3), .5);
-  c.filter = 'none';
+  blurInto(2.2 * U);
+  coral(c, HABN.corner, fx, fy, s * (portrait ? 2.2 : 2.6) * (HABN.corner === 'fan' ? 1 : 1.5), 0, mulberry32(3), .5);
+  blurInto(3.2 * U); SC.width = SC.height = 1;
   // a moonlit copy, cross-faded in at night
   FGN.width = FGC.width; FGN.height = FGC.height;
   const n = FGN.getContext('2d'); n.drawImage(FGC, 0, 0); n.globalCompositeOperation = 'source-atop'; n.fillStyle = 'rgba(3,10,28,.9)'; n.fillRect(0, 0, FGN.width, FGN.height);
@@ -1720,7 +1916,7 @@ let glOK = false, prog = null, uni = {}, rockTex = null, glScale = 1;
 const VS = `attribute vec2 p;varying vec2 vUv;void main(){vUv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
 const FS = `precision highp float;
 varying vec2 vUv;
-uniform vec2 uRes;uniform float uTime,uNight,uFB,uFF,uHz,uSurf,uSun;uniform sampler2D uRock;
+uniform vec2 uRes;uniform float uTime,uNight,uFB,uFF,uHz,uSurf,uSun,uClear;uniform vec3 uWT,uWM,uWD,uSA,uSB;uniform sampler2D uRock;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 hash2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
@@ -1736,7 +1932,7 @@ vec3 caust(vec2 p,float t){vec2 w=vec2(noise(p*.6+t*.12),noise(p*.6-t*.1+5.2))-.
  return vec3(cl(p+vec2(.022,0.),t),cl(p,t),cl(p-vec2(.022,0.),t));}
 void main(){
  vec2 uv=vUv;float asp=uRes.x/uRes.y;float t=uTime;float y=uv.y;
- vec3 dT=vec3(.3,.72,.88),dM=vec3(.055,.37,.57),dD=vec3(.012,.115,.21);
+ vec3 dT=uWT,dM=uWM,dD=uWD;
  vec3 nT=vec3(.063,.165,.306),nM=vec3(.02,.07,.165),nD=vec3(.008,.027,.075);
  vec3 cT=mix(dT,nT,uNight),cM=mix(dM,nM,uNight),cD=mix(dD,nD,uNight);
  vec3 col=mix(cT,cM,smoothstep(0.,.55,y));col=mix(col,cD,smoothstep(.45,1.,y));
@@ -1748,20 +1944,20 @@ void main(){
  vec2 dv=vec2((uv.x-uSun)*asp,y+.35);float ang=atan(dv.x,dv.y);
  float rays=1.1*pow(noise(vec2(ang*7.,t*.1)),2.5)+.8*pow(noise(vec2(ang*19.+5.,t*.17)),4.)+.5*pow(noise(vec2(ang*41.+11.,t*.23)),6.);
  rays*=smoothstep(1.,0.,y)*smoothstep(0.,.07,y)*(.3+.7*cone);
- col+=rays*mix(vec3(.62,.9,1.),vec3(.3,.45,.75),uNight)*mix(.46,.16,uNight);
+ col+=rays*mix(vec3(.62,.9,1.),vec3(.3,.45,.75),uNight)*mix(.46*uClear,.16,uNight);
  // sand floor
  if(y>uFB-.02){
   float d=max(y-uHz,.001);
   vec2 fp=vec2((uv.x-.5)*asp,1.)/d*.42;
   float n=fbm(fp*2.6);
   float rip=sin(fp.y*10.+fbm(fp*1.3)*7.+fp.x*1.3);
-  vec3 sand=mix(vec3(.74,.66,.5),vec3(.95,.89,.74),n);
+  vec3 sand=mix(uSA,uSB,n);
   sand*=.86+.1*rip;
   sand*=.93+.07*hash(floor(uv*uRes));
   float lit=mix(1.,.3,uNight);
   vec3 ca=caust(fp*6.5,t*.85);
   float pool=exp(-pow((uv.x-uSun-(y-uHz)*.3)*asp*.8,2.));
-  sand=sand*(.44+.26*lit)*mix(1.,.6+.75*pool,lit)*mix(vec3(1.),vec3(.45,.6,1.),uNight)+ca*(.22+.62*pool)*lit*mix(vec3(1.,.98,.9),vec3(.5,.75,1.),uNight);
+  sand=sand*(.44+.26*lit)*mix(1.,.6+.75*pool,lit)*mix(vec3(1.),vec3(.45,.6,1.),uNight)+ca*(.18+.5*pool)*lit*uClear*mix(vec3(1.,.98,.9),vec3(.5,.75,1.),uNight);
   float fog=smoothstep(uFB+.2,uFB,y);
   sand=mix(sand,water*.97,fog*.92+.1);
   col=mix(col,sand,smoothstep(uFB-.015,uFB+.025,y));
@@ -1774,11 +1970,12 @@ void main(){
   float h0=fbm(bp),hx=fbm(bp+vec2(.12,0.)),hy=fbm(bp+vec2(0.,.12));
   vec3 nr=normalize(vec3((h0-hx)*4.,(h0-hy)*4.,.3));
   float df=clamp(dot(nr,normalize(vec3(-.2,-.7,.7))),0.,1.);
-  rc*=(.42+.9*df)*(.78+.38*smoothstep(.25,.7,h0));
+  float sat=max(rc.r,max(rc.g,rc.b))-min(rc.r,min(rc.g,rc.b)),bs=1.-.72*smoothstep(.07,.28,sat);
+  rc*=mix(.96,(.42+.9*df)*(.78+.38*smoothstep(.25,.7,h0)),bs);
   rc*=mix(1.,.7+.5*cone,1.-uNight);
   vec2 rp=vec2(uv.x*asp,uv.y)*24.;rp+=(vec2(noise(rp*.6+t*.12),noise(rp*.6-t*.1+5.2))-.5)*1.2;
   float ca=cl(rp,t*.8);
-  rc+=vec3(1.,.97,.9)*ca*lum*(.22+.45*cone)*mix(1.,.15,uNight);
+  rc+=vec3(1.,.97,.9)*ca*lum*(.08+.2*cone)*uClear*mix(1.,.15,uNight);
   rc*=mix(vec3(1.),vec3(.22,.32,.55),uNight);
   col=mix(col,rc,rk.a);
  }
@@ -1802,7 +1999,7 @@ function initGL() {
   gl.useProgram(prog);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  for (const n of ['uRes', 'uTime', 'uNight', 'uFB', 'uFF', 'uHz', 'uSurf', 'uSun', 'uRock']) uni[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uTime', 'uNight', 'uFB', 'uFF', 'uHz', 'uSurf', 'uSun', 'uClear', 'uWT', 'uWM', 'uWD', 'uSA', 'uSB', 'uRock']) uni[n] = gl.getUniformLocation(prog, n);
   rockTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, rockTex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -1818,7 +2015,8 @@ let glQuality = 1;
 function renderGL() {
   gl.viewport(0, 0, glc.width, glc.height);
   gl.uniform2f(uni.uRes, glc.width, glc.height); gl.uniform1f(uni.uTime, time); gl.uniform1f(uni.uNight, NIGHT);
-  gl.uniform1f(uni.uFB, floorBack / H); gl.uniform1f(uni.uFF, floorFront / H); gl.uniform1f(uni.uHz, horizonY / H); gl.uniform1f(uni.uSurf, surfaceY / H); gl.uniform1f(uni.uSun, SUN);
+  gl.uniform1f(uni.uFB, floorBack / H); gl.uniform1f(uni.uFF, floorFront / H); gl.uniform1f(uni.uHz, horizonY / H); gl.uniform1f(uni.uSurf, surfaceY / H); gl.uniform1f(uni.uSun, SUN); gl.uniform1f(uni.uClear, CLEAR);
+  gl.uniform3fv(uni.uWT, GLH.wt); gl.uniform3fv(uni.uWM, GLH.wm); gl.uniform3fv(uni.uWD, GLH.wd); gl.uniform3fv(uni.uSA, GLH.sa); gl.uniform3fv(uni.uSB, GLH.sb);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rockTex);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
@@ -1827,7 +2025,7 @@ function renderFallback() {
   const a = waterAt(0), b = waterAt(H * .6), d = waterAt(H);
   g.addColorStop(0, `rgb(${a.map(v => v | 0)})`); g.addColorStop(.6, `rgb(${b.map(v => v | 0)})`); g.addColorStop(1, `rgb(${d.map(v => v | 0)})`);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = `rgba(${lerp(200, 40, NIGHT)},${lerp(185, 45, NIGHT)},${lerp(150, 70, NIGHT)},1)`; ctx.fillRect(0, floorBack, W, H - floorBack);
+  ctx.fillStyle = `rgba(${lerp(GLH.sb[0] * 210, 40, NIGHT) | 0},${lerp(GLH.sb[1] * 210, 45, NIGHT) | 0},${lerp(GLH.sb[2] * 210, 70, NIGHT) | 0},1)`; ctx.fillRect(0, floorBack, W, H - floorBack);
   ctx.globalAlpha = lerp(1, .35, NIGHT); ctx.drawImage(RC, 0, 0, W, H); ctx.globalAlpha = 1;
 }
 
@@ -1856,7 +2054,7 @@ function layout() {
 }
 function buildScenery() {
   const portrait = H > W * 1.1;
-  const sea = ['#3f7a3a', '#4f8f3f', '#6a9a3a', '#2f6a4a', '#5c8c34'], red = ['#8a3a3a', '#a04a3a', '#7a2e3e'];
+  const sea = HABN.grass, red = HABN.red;
   anemone = REGION.anem ? new Anemone(W * (portrait ? .32 : .36), DEPTH * .3, REGION.anem) : null;
   scenery = [
     anemone,
@@ -2499,7 +2697,7 @@ function applyRegion(id, boot) {
   $('#bWhere').dataset.tip = `${REGION.name} · L`;
   if (boot) return;
   visitors.length = 0; nextVisit = 20;
-  buildReef(); buildScenery(); populate();
+  buildReef(); buildScenery(); populate(); makeSnow();
 }
 
 // creature guide: open on the last creature you looked at, swipe the portrait to flip
@@ -2537,6 +2735,9 @@ function drawBeams() {
 
 // ───────────────────────────────────────────── boot
 glOK = initGL();
+// if the GPU drops the context, paint with the 2D fallback and pick the shader back up when it returns
+glc.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = false; });
+glc.addEventListener('webglcontextrestored', () => { glOK = initGL(); if (glOK) { sizeGL(); uploadRock(); } });
 let resizeT = 0, lastW = 0, lastH = 0;
 function rebuild(initial) {
   const ow = W, oh = H;

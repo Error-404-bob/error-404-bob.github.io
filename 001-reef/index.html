@@ -28,6 +28,7 @@ body.clean .ui{opacity:0!important;pointer-events:none}
 #brand b{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:0}
 #brand span{color:var(--mute)}
 #brand:hover span{color:var(--ink)}
+:root{--dockH:56px}
 #dock{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 10px 40px rgba(0,10,20,.3)}
 #dock button{all:unset;cursor:pointer;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--ink);transition:background .2s,transform .15s;position:relative}
 #dock button:hover{background:rgba(255,255,255,.12)}
@@ -42,7 +43,14 @@ body.clean .ui{opacity:0!important;pointer-events:none}
 #dock button:hover::after{opacity:1;transform:translate(-50%,0)}
 #bRec.on{color:#ff5a5a}
 @media (hover:none){#dock button::after{display:none}}
-@media (max-width:440px){#dock{gap:0;padding:5px}#dock button{width:34px;height:34px}#dock .sep{margin:8px 2px}#dock svg{width:18px;height:18px}}
+@media (max-width:560px){:root{--dockH:114px}#dock{flex-wrap:wrap;justify-content:center;width:min(calc(100% - 20px),330px);border-radius:30px;gap:4px 3px;padding:6px}#dock button{width:48px;height:48px}#dock svg{width:22px;height:22px}#dock .sep{display:none}}
+#foodbar{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 10px);transform:translate(-50%,8px);display:flex;gap:2px;padding:5px;border-radius:24px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 10px 40px rgba(0,10,20,.3);opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+#foodbar.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#foodbar button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:56px;padding:7px 4px 6px;border-radius:18px;font-size:11px;color:var(--ink);transition:background .2s}
+#foodbar button:hover{background:rgba(255,255,255,.12)}#foodbar button[aria-pressed=true]{background:rgba(255,255,255,.22)}
+#foodbar button:focus-visible{outline:2px solid #7fe3d0;outline-offset:-2px}
+#foodbar svg,#card .feed svg{width:22px;height:22px;display:block}
+@media (max-width:560px){#foodbar button{min-width:58px;padding:9px 4px 7px;font-size:12px}#foodbar svg{width:26px;height:26px}}
 #title{position:fixed;left:clamp(22px,6vw,90px);bottom:clamp(110px,17vh,190px);pointer-events:none;transition:opacity 1.8s ease,transform 1.8s ease;text-shadow:0 2px 30px rgba(0,25,45,.45)}
 #title .no{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
 #title h1{font-family:var(--serif);font-weight:400;font-size:clamp(72px,12vw,156px);line-height:.88;letter-spacing:-.01em;margin:.14em 0 .16em}
@@ -83,7 +91,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
 #info .foot button:hover{background:rgba(255,255,255,.16)}
 #info .close:focus-visible,#where .close:focus-visible,#dive .close:focus-visible,#card button:focus-visible,#info button:focus-visible,#where button:focus-visible,#dive button:focus-visible,#dive input:focus-visible,#quest button:focus-visible,#info a:focus-visible,#where [tabindex]:focus-visible{outline:2px solid #7fe3d0;outline-offset:2px}
 noscript{position:fixed;inset:0;display:grid;place-items:center}
-#card{position:fixed;left:22px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 70px);width:min(370px,calc(100% - 44px));max-height:calc(100% - 150px);overflow-y:auto;border-radius:20px;background:rgba(3,18,29,.74);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,8,16,.45);opacity:0;transform:translateY(14px) scale(.98);pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);touch-action:pan-y;-webkit-user-select:text;user-select:text;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+#card{position:fixed;left:22px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 14px);width:min(370px,calc(100% - 44px));max-height:calc(100% - 150px);overflow-y:auto;border-radius:20px;background:rgba(3,18,29,.74);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,8,16,.45);opacity:0;transform:translateY(14px) scale(.98);pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);touch-action:pan-y;-webkit-user-select:text;user-select:text;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
 #card.open{opacity:1;transform:none;pointer-events:auto}
 #card .pic{position:relative;height:136px;background:radial-gradient(130% 110% at 50% 0%,rgba(110,200,235,.42),rgba(20,90,130,.18) 55%,rgba(3,18,29,0) 80%)}
 #card canvas{display:block;width:100%;height:100%}
@@ -104,6 +112,11 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 #card ul{list-style:none;margin-top:10px}
 #card li{position:relative;padding:5px 0 5px 16px;font-size:13px;line-height:1.48;color:rgba(238,248,255,.86)}
 #card li::before{content:'';position:absolute;left:2px;top:14px;width:5px;height:5px;border-radius:50%;background:#7fe3d0}
+#card .feed{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(127,227,208,.07);border:1px solid rgba(127,227,208,.2);font-size:12.5px;line-height:1.5;color:rgba(238,248,255,.84)}
+#card .feed b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:500;margin-bottom:3px}#card .feed p+b{margin-top:9px}
+#card .feed .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+#card .feed .chips button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 6px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:12px;color:var(--ink)}
+#card .feed .chips button:hover{background:rgba(255,255,255,.17)}#card .feed .chips svg{width:20px;height:20px}
 #card .here{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:12.5px;line-height:1.5;color:var(--mute)}
 #card .here b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:500;margin-bottom:3px}
 #info .res li[data-k]{cursor:pointer;border-radius:6px}
@@ -112,9 +125,9 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 #iLog .lb{height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin:8px 0 10px;overflow:hidden}#iLog .lb i{display:block;height:100%;background:#7fe3d0}
 #iLog button{all:unset;cursor:pointer;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 14px;margin-top:4px}#iLog button:hover{background:rgba(255,255,255,.08)}
 #scene.hot{cursor:pointer}
-#where{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 70px);transform:translate(-50%,14px);width:min(420px,calc(100% - 20px));max-height:calc(100% - 140px);overflow-y:auto;padding:22px 20px 16px;border-radius:20px;background:rgba(3,18,29,.82);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,8,16,.45);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;touch-action:pan-y}
+#where{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 14px);transform:translate(-50%,14px);width:min(420px,calc(100% - 20px));max-height:calc(100% - 140px);overflow-y:auto;padding:22px 20px 16px;border-radius:20px;background:rgba(3,18,29,.82);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,8,16,.45);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;touch-action:pan-y}
 #where.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#dive{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 70px);transform:translate(-50%,14px);width:min(400px,calc(100% - 20px));max-height:calc(100% - 140px);overflow-y:auto;padding:22px 22px 18px;border-radius:22px;background:rgba(3,18,28,.82);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);border:1px solid var(--line);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:6}
+#dive{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 14px);transform:translate(-50%,14px);width:min(400px,calc(100% - 20px));max-height:calc(100% - 140px);overflow-y:auto;padding:22px 22px 18px;border-radius:22px;background:rgba(3,18,28,.82);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);border:1px solid var(--line);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:6}
 #dive.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #dive h3{font-family:var(--serif);font-weight:400;font-size:31px;line-height:1.05;margin-bottom:10px}
 #dive .close{all:unset;cursor:pointer;position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:20px}
@@ -151,7 +164,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 #where .close:hover{background:rgba(255,255,255,.12)}
 #info .region{display:inline-block;margin-top:6px;font-size:12px;color:#7fe3d0;letter-spacing:.04em}
 #info .res li[data-k]:hover b{color:#7fe3d0}
-@media (max-width:560px){#card{left:10px;right:10px;width:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px);max-height:58%}#card .pic{height:120px}#card h3{font-size:28px}}
+@media (max-width:560px){#card{left:10px;right:10px;width:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 8px);max-height:calc(100% - var(--dockH) - 110px)}#card .pic{height:120px}#card h3{font-size:28px}#card .nav button{width:40px;height:40px;font-size:22px}#card .nav span{min-width:38px}#where,#dive{max-height:calc(100% - var(--dockH) - 90px)}}
 #loader{position:fixed;inset:0;z-index:60;display:none;place-items:center;overflow:hidden;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));background:radial-gradient(130% 90% at 50% -10%,#0d5a74 0%,#063049 45%,#020d15 100%);text-align:center;opacity:0;transition:opacity .8s ease}
 #loader.on,#loader.done{display:grid}
 #loader.on{opacity:1}
@@ -200,7 +213,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 </section>
 
 <nav id="dock" class="ui auto" aria-label="Controls">
-  <button id="bFeed" data-tip="Feed · Space" aria-label="Feed the fish"><svg viewBox="0 0 24 24"><path d="M7 4h10l-1 4H8z"/><path d="M8 8v10a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8"/><circle cx="6" cy="14" r=".6"/><circle cx="4.5" cy="18" r=".6"/><circle cx="19" cy="15" r=".6"/></svg></button>
+  <button id="bFeed" data-tip="Feed · Space · foods 1–5" aria-label="Feed the fish"><svg viewBox="0 0 24 24"><path d="M7 4h10l-1 4H8z"/><path d="M8 8v10a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8"/><circle cx="6" cy="14" r=".6"/><circle cx="4.5" cy="18" r=".6"/><circle cx="19" cy="15" r=".6"/></svg></button>
   <button id="bNight" data-tip="Day / night · N" aria-pressed="false" aria-label="Toggle night"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
   <button id="bBlue" data-tip="Blue light · B" aria-pressed="false" aria-label="Blue light: make the corals fluoresce" hidden><svg viewBox="0 0 24 24"><path d="M8 3h8v4l-2 3v10h-4V10L8 7z"/><path d="M12 13v3"/><path d="M4 4l2 2M20 4l-2 2"/></svg></button>
   <button id="bVisit" data-tip="Call a visitor · V" aria-label="Call a visitor"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.7 1.8 1.8.7-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7z"/></svg></button>
@@ -216,6 +229,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
   <button id="bFull" data-tip="Fullscreen · F" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </nav>
 
+<div id="foodbar" class="ui" role="toolbar" aria-label="Choose a food" aria-hidden="true"></div>
 <div id="tag"></div>
 <div id="quest" aria-live="polite"></div>
 <aside id="dive" class="ui" role="dialog" aria-hidden="true" aria-labelledby="dTitle">
@@ -251,8 +265,9 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
   <div class="body">
     <h3 id="cName"></h3>
     <div class="latin"><span id="cLatin"></span><span class="status" id="cStatus"></span></div>
-    <div class="stats"><div><span>Size</span><b id="cSize"></b></div><div><span>Eats</span><b id="cDiet"></b></div><div><span>Lives</span><b id="cHome"></b></div></div>
+    <div class="stats"><div><span>Size</span><b id="cSize"></b></div><div><span>Active</span><b id="cActive"></b></div><div><span>Lives</span><b id="cHome"></b></div></div>
     <ul id="cFacts"></ul>
+    <div class="feed" id="cFeed"></div>
     <div class="here" id="cHere"></div>
     <div class="web" id="cWeb"></div>
   </div>
@@ -283,6 +298,8 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
     <li><b>Reef life.</b> Night fish sleep in dens by day and come out after dark. Parrotfish wrap themselves in a mucus cocoon to sleep, cleaner wrasse run a cleaning station that other fish queue at, clownfish defend their anemone and the sohal surgeonfish chases grazers off its algae garden, and the octopus matches the rock behind it and inks when startled.</li>
     <li><b>Night dive.</b> At night your pointer becomes a torch, drawn with colour-dodge blending so that colour returns only inside the beam. The blue light redraws every coral into a mask in its fluorescent-protein colours, the greens, cyans and reds that real corals glow under a blue torch.</li>
     <li><b>Depth and heat.</b> The depth slider takes light away colour by colour, reds first, as water does. Heat stress is measured in degree heating weeks and follows NOAA Coral Reef Watch's alert levels: bleaching from about 4, corals dying from 8, and the fish leave as their reef goes.</li>
+    <li><b>The deep reef.</b> Below 25 m the corals flatten into plates to catch the dim light, and fish of the twilight zone join the cast: swallowtail angelfish, firefish, basslets and, in the Galápagos, the red-lipped batfish walking on its fins.</li>
+    <li><b>Feeding.</b> Five foods sink in different ways: flakes drift down, pellets drop to the sand, mysis shrimp hang in mid-water, nori is clipped on for the grazers, and krill is for the hunters. Each fish has its own favourites, so what you drop decides who comes.</li>
     <li><b>Learning.</b> Every creature and coral has a field-guide card, and the card draws the food web around it. Your logbook keeps what you've found on this device only, and spot-it sets you questions to answer by tapping.</li>
     <li><b>Synthesised sound.</b> Water, bubbles, the crackle of snapping shrimp, damselfish pops and, in Hawaiʻi from December to April, humpback song are all generated live with the Web Audio API. No recordings are used.</li>
     <li><b>Seeded and shareable.</b> Each reef grows from a seed. Share this reef copies a link that regrows the same one, and grow a new reef rolls another.</li>
@@ -290,7 +307,8 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
   <h3>Controls</h3>
   <dl>
     <dt>Tap a creature or coral</dt><dd>Field-guide card, food web and a logbook entry</dd>
-    <dt>Tap the water</dt><dd>Sprinkle food</dd>
+    <dt>Tap the water</dt><dd>Drop food</dd>
+    <dt><kbd>1</kbd>–<kbd>5</kbd></dt><dd>Flakes · pellets · mysis · nori · krill</dd>
     <dt><kbd>G</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Creature guide · flip through</dd>
     <dt><kbd>L</kbd></dt><dd>Choose your local reef</dd>
     <dt>Fast swipe</dt><dd>Startle the fish (watch the puffer)</dd>
@@ -988,6 +1006,101 @@ Object.assign(SPECIES, {
     cruise: 22, min: 3, max: 90, turn: 2.6, beatF: 1.8, wave: .5, ex: 1, k: 10, zone: [.93, .99], diet: 'inverts', nightOnly: true, nocturnal: true, eel: true,
   },
   hammer: Object.assign(sharkSp('Scalloped hammerhead', 'Sphyrna lewini', '#6e7a80', '#929ca0', '#e4e6e4', '#6e7a80', '#6e7a80', '#5a646a', .92), { hammer: true, cruise: 50, hT: [[0, .016], [.05, .03], [.1, .07], [.3, .105], [.55, .09], [.8, .05], [1, .03]], hB: [[0, .016], [.05, .03], [.12, .07], [.35, .085], [.6, .065], [.85, .035], [1, .025]] }),
+  // ── the deep reef: species of the "twilight zone" below ~25 m, shown when the dive goes deeper
+  firefish: {
+    name: 'Helfrich’s firefish', latin: 'Nemateleotris helfrichi', L: 24, deep: true,
+    hT: [[0, .05], [.1, .1], [.35, .13], [.65, .12], [.88, .08], [1, .07]], hB: [[0, .04], [.1, .09], [.35, .12], [.65, .11], [.88, .07], [1, .06]],
+    back: '#d8b8e0', body: '#ecd8ec', belly: '#f6ecf2',
+    tail: 'rounded', tailL: .22, tailH: .34, tailC: '#b8407a', tailA: .9, tailEdge: '#5a1a4a',
+    fins: [dorsal(.24, .32, [[0, .55], [.3, .7], [1, .2]], '#e8c84a', .9, { sweep: .7, edge: '#8a3ab0' }), dorsal(.42, .94, [[0, .09], [1, .13]], '#c04a8a', .85, { edge: '#5a1a4a' }), anal(.46, .94, [[0, .08], [1, .12]], '#c04a8a', .85, { edge: '#5a1a4a' })],
+    pec: { s: .24, v: -.1, L: .16, c: '#f0d8f0', a: .5 },
+    eye: { s: .1, v: .24, r: .09, iris: '#e8b030' },
+    pats: [{ p: [[0, 1.3], [.3, 1.3], [.3, -1.3], [0, -1.3]], c: '#f0d040', a: .9 }, { p: [[0, 1.3], [.18, 1.3], [.12, .5], [0, .2]], c: '#7a3ac8', a: .9 },
+           { p: [[.7, 1.3], [1.05, 1.3], [1.05, -1.3], [.7, -1.3]], c: '#c85a9a', a: .55 }],
+    cruise: 14, min: 0, max: 120, turn: 4.5, beatF: 9, wave: .35, zone: [.86, .96], zPref: [.4, 1], dwell: [6, 16], diet: 'plankton', shelter: true, curious: .1,
+  },
+  lamarck: {
+    name: 'Lamarck’s angelfish', latin: 'Genicanthus lamarck', L: 64, deep: true,
+    hT: [[0, .05], [.08, .14], [.3, .27], [.55, .27], [.8, .15], [1, .08]], hB: [[0, .04], [.1, .12], [.32, .25], [.6, .24], [.82, .12], [1, .07]],
+    back: '#c8ccd0', body: '#eceeee', belly: '#f6f6f2',
+    tail: 'lyre', tailL: .34, tailH: .46, tailC: '#e6e8e8', tailA: .85, tailEdge: '#1a1a1e',
+    fins: [dorsal(.25, .9, [[0, .1], [.6, .16], [1, .1]], '#1a1a1e', .9), anal(.5, .9, [[0, .12], [.6, .16], [1, .08]], '#e6e8e8', .85, { edge: '#1a1a1e' }), pelvic(.3, '#1a1a1e')],
+    pec: { s: .3, v: -.05, L: .18, c: '#e0e2e2', a: .5 },
+    eye: { s: .12, v: .24, r: .055, iris: '#30303a' },
+    pats: [{ p: band(.1, 1.02, 0, 1.3).map(([s, v]) => [s, v > 0 ? 1.3 : .82]), c: '#1a1a1e', a: .92 }, { p: band(.18, 1.02, 0, 1.3).map(([s, v]) => [s, v > 0 ? .2 : .08]), c: '#1a1a1e', a: .9 },
+           { p: band(.3, .95, 0, 1.3).map(([s, v]) => [s, v > 0 ? -.55 : -.66]), c: '#1a1a1e', a: .8 }],
+    cruise: 40, min: 8, max: 150, turn: 3, beatF: 5, wave: .3, zone: [.25, .7], zPref: [.2, 1], swim: 'lab', diet: 'plankton', curious: .2,
+  },
+  zebraangel: {
+    name: 'Zebra angelfish', latin: 'Genicanthus caudovittatus', L: 60, deep: true,
+    hT: [[0, .05], [.08, .14], [.3, .27], [.55, .27], [.8, .15], [1, .08]], hB: [[0, .04], [.1, .12], [.32, .25], [.6, .24], [.82, .12], [1, .07]],
+    back: '#b8c8d8', body: '#dfe8ee', belly: '#f2f4f2',
+    tail: 'lyre', tailL: .34, tailH: .46, tailC: '#dfe8ee', tailA: .85, tailEdge: '#1a1a22',
+    fins: [dorsal(.25, .9, [[0, .1], [.6, .16], [1, .1]], '#c8d4de', .85, { edge: '#1a1a22' }), anal(.5, .9, [[0, .12], [.6, .16], [1, .08]], '#c8d4de', .85, { edge: '#1a1a22' }), pelvic(.3, '#c8d4de')],
+    pec: { s: .3, v: -.05, L: .18, c: '#dfe8ee', a: .5 },
+    eye: { s: .12, v: .24, r: .055, iris: '#2a3a5a' },
+    pats: [...Array.from({ length: 13 }, (_, i) => ({ p: band(.2 + i * .062, .222 + i * .062, 0, 1.3).map(([s, v]) => [s, Math.max(v, -.45)]), c: '#24242c', a: .82 }))],
+    cruise: 40, min: 8, max: 150, turn: 3, beatF: 5, wave: .3, zone: [.25, .7], zPref: [.2, 1], swim: 'lab', diet: 'plankton', curious: .2,
+  },
+  maskedangel: {
+    name: 'Masked angelfish', latin: 'Genicanthus personatus', L: 62, deep: true,
+    hT: [[0, .05], [.08, .14], [.3, .27], [.55, .27], [.8, .15], [1, .08]], hB: [[0, .04], [.1, .12], [.32, .25], [.6, .24], [.82, .12], [1, .07]],
+    back: '#e8eaea', body: '#f6f6f4', belly: '#fbfaf6',
+    tail: 'lyre', tailL: .34, tailH: .46, tailC: '#f2f2f0', tailA: .85, tailEdge: '#f0a020',
+    fins: [dorsal(.25, .9, [[0, .1], [.6, .16], [1, .1]], '#f2f2f0', .85, { edge: '#f0a020' }), anal(.5, .9, [[0, .12], [.6, .16], [1, .08]], '#f2f2f0', .85, { edge: '#f0a020' }), pelvic(.3, '#f0a020')],
+    pec: { s: .3, v: -.05, L: .18, c: '#f6f6f4', a: .5 },
+    eye: { s: .12, v: .24, r: .055, iris: '#30303a' },
+    pats: [{ p: [[0, 1.3], [.2, 1.3], [.26, .6], [.24, -.2], [.18, -.7], [0, -.7]], c: '#f4a828', a: .92 }, { p: [[0, .4], [.1, .5], [.16, .2], [.12, -.3], [0, -.4]], c: '#f8c040', a: .7 }],
+    cruise: 38, min: 8, max: 150, turn: 3, beatF: 5, wave: .3, zone: [.25, .7], zPref: [.2, 1], swim: 'lab', diet: 'plankton', curious: .25,
+  },
+  bandit: {
+    name: 'Bandit angelfish', latin: 'Apolemichthys arcuatus', L: 56, deep: true,
+    hT: P_ANGEL_T, hB: P_ANGEL_B,
+    back: '#c8c4b8', body: '#e8e4da', belly: '#f2efe6',
+    tail: 'rounded', tailL: .24, tailH: .36, tailC: '#d8d4c8', tailA: .92, tailEdge: '#1a1a1e',
+    fins: [dorsal(.25, .95, [[0, .14], [.5, .22], [.85, .26], [1, .08]], '#1a1a1e', .92, { edge: '#f2efe6' }), anal(.4, .95, [[0, .16], [.6, .24], [.88, .26], [1, .08]], '#d8d4c8', .9, { edge: '#1a1a1e' }), pelvic(.3, '#1a1a1e')],
+    pec: { s: .3, v: -.08, L: .16, c: '#e8e4da', a: .5 },
+    eye: { s: .13, v: .22, r: .05, iris: '#2a2a30' },
+    pats: [{ p: [[0, .34], [.1, .1], [.2, .12], [.45, .62], [.7, 1.02], [.95, 1.3], [.8, 1.3], [.55, 1.12], [.3, .78], [.12, .5]], c: '#f6f4ee', a: .9 },
+           { p: [[.02, .3], [.12, .2], [.2, .22], [.45, .72], [.7, 1.1], [.95, 1.35], [.85, 1.35], [.55, 1.2], [.3, .86], [.1, .44]], c: '#16161a', a: .95 },
+           { p: [[.85, .3], [1.04, .3], [1.04, -.3], [.85, -.3]], c: '#a8a498', a: .4 }],
+    graze: true, cruise: 30, min: 6, max: 110, turn: 2.4, beatF: 3.4, wave: .26, zone: [.45, .85], diet: 'sponge', curious: .5,
+  },
+  candy: {
+    name: 'Candy basslet', latin: 'Liopropoma carmabi', L: 22, deep: true,
+    hT: [[0, .05], [.1, .11], [.35, .15], [.65, .14], [.88, .09], [1, .08]], hB: [[0, .04], [.1, .1], [.35, .13], [.65, .12], [.88, .08], [1, .07]],
+    back: '#e86a2a', body: '#f08a3a', belly: '#f6b070',
+    tail: 'truncate', tailL: .24, tailH: .4, tailC: '#f08a3a', tailA: .9,
+    fins: [dorsal(.25, .5, [[0, .12], [1, .1]], '#f08a3a', .85), dorsal(.58, .92, [[0, .14], [.5, .18], [1, .1]], '#f08a3a', .85, { dot: true }), anal(.62, .9, [[0, .12], [1, .1]], '#f08a3a', .85), pelvic(.3, '#f0a060')],
+    pec: { s: .26, v: -.05, L: .16, c: '#f6a868', a: .55 },
+    eye: { s: .1, v: .22, r: .075, iris: '#e85a2a' },
+    pats: [...[.78, .4, 0, -.4].map(v => ({ p: band(0, 1.02, 0, 1.3).map(([s, w]) => [s, v + (w > 0 ? .1 : -.1)]), c: '#c8a8f0', a: .85 })),
+           { p: circ(1.0, .7, .05, .2, 10), c: '#16161e', a: .9 }, { p: circ(1.0, -.7, .05, .2, 10), c: '#16161e', a: .9 }],
+    cruise: 12, min: 0, max: 90, turn: 4.5, beatF: 8, wave: .35, zone: [.86, .96], zPref: [.6, 1], dwell: [8, 20], diet: 'inverts', shelter: true, curious: .05,
+  },
+  blackcap: {
+    name: 'Blackcap basslet', latin: 'Gramma melacara', L: 34, deep: true,
+    hT: [[0, .05], [.1, .13], [.35, .18], [.6, .17], [.85, .1], [1, .08]], hB: [[0, .04], [.1, .11], [.35, .16], [.65, .14], [.88, .09], [1, .075]],
+    back: '#4a1a8a', body: '#6a2ab0', belly: '#7a3ac0',
+    tail: 'lunate', tailL: .3, tailH: .42, tailC: '#6a2ab0', tailA: .9,
+    fins: [dorsal(.22, .92, [[0, .12], [1, .14]], '#6a2ab0', .9, { c2: '#16101e' }), anal(.6, .9, [[0, .12], [1, .1]], '#6a2ab0', .9), pelvic(.3, '#6a2ab0')],
+    pec: { s: .28, v: -.05, L: .2, c: '#8a4ad0', a: .6 },
+    eye: { s: .1, v: .22, r: .075, iris: '#a87ae0' },
+    pats: [{ p: [[0, .3], [.08, .7], [.25, 1.3], [.55, 1.3], [.3, .95], [.12, .6], [.02, .2]], c: '#14101a', a: .92 }],
+    cruise: 24, min: 5, max: 110, turn: 4, beatF: 8, wave: .35, zone: [.78, .95], zPref: [.72, 1], dwell: [5, 14], diet: 'plankton', shelter: true, curious: .2,
+  },
+  batfish: {
+    name: 'Red-lipped batfish', latin: 'Ogcocephalus darwini', L: 62, deep: true,
+    hT: [[0, .07], [.06, .14], [.2, .16], [.38, .11], [.6, .06], [1, .045]], hB: [[0, .05], [.06, .08], [.2, .09], [.38, .06], [.6, .04], [1, .035]],
+    back: '#7a6a5a', body: '#a08c78', belly: '#ece2d6',
+    tail: 'truncate', tailL: .1, tailH: .17, tailC: '#8a7a6a', tailA: .95,
+    fins: [dorsal(.62, .7, [[0, .08], [1, .05]], '#8a7a6a', .9), { side: 'b', s0: .2, s1: .26, h: [[0, .16], [1, .08]], sweep: -.4, c: '#8a7a6a', a: .95 }],
+    pec: { s: .4, v: -.6, L: .26, c: '#8a7a6a', a: .95, rigid: true, ang: 1.45, w: .5 },
+    eye: { s: .13, v: .45, r: .05, iris: '#c8a050' },
+    pats: [{ p: [[-.03, .3], [.07, .34], [.08, -.3], [-.03, -.26]], c: '#e8283a' }, { p: [[0, .04], [.07, .05], [.07, -.05], [0, -.04]], c: '#a01424' },
+           ...dots(.15, .62, 7, 3, .2, .9, .014, .06, '#5a4a3a', .7), { p: band(.05, .7, 0, 1.3).map(([s, v]) => [s, v > 0 ? -.3 : -1.3]), c: '#f0e8de', a: .6 }],
+    cruise: 7, min: 0, max: 50, turn: 2, beatF: 2, wave: .12, zone: [.975, .995], zPref: [.4, 1], dwell: [10, 26], swim: 'bal', diet: 'inverts', walk: true, curious: .3,
+  },
   whitetip: sharkSp('Whitetip reef shark', 'Triaenodon obesus', '#6c6b67', '#8c8a84', '#dedcd6', '#f2f2ee', '#8c8a84', '#f2f2ee', .9),
   reefshark: sharkSp('Caribbean reef shark', 'Carcharhinus perezi', '#667078', '#8c959b', '#e6e8e6', '#4a5056', '#3e4448', '#3e4448', 1.06),
 });
@@ -1004,6 +1117,17 @@ const FOODK = { plankton: 1, omni: .85, inverts: .6, algae: .25, coral: .15, spo
 Object.entries({ chromis: 'plankton', anthias: 'plankton', gramma: 'plankton', milletseed: 'plankton', bannerfish: 'plankton', sergeant: 'omni', sergeantP: 'omni', clown: 'omni', redclown: 'omni', bluetang: 'omni', barber: 'omni',
   yellowtang: 'algae', purpletang: 'algae', achilles: 'algae', convict: 'algae', atlblue: 'algae', yellowtail: 'algae', masked: 'coral', foureye: 'coral', copperband: 'inverts', puffer: 'inverts', idol: 'sponge', queen: 'sponge', king: 'sponge' })
   .forEach(([k, d]) => { SPECIES[k].diet = d; });
+// ── what each species will come for when you feed: 1 = a favourite, below .75 only some of them bother
+const DIETLIKES = { plankton: { flakes: 1, mysis: 1, pellets: .4 }, omni: { flakes: 1, mysis: .8, pellets: .8, nori: .25 }, inverts: { mysis: 1, pellets: .8, krill: .6, flakes: .3 },
+  algae: { nori: 1, flakes: .5, pellets: .3 }, coral: { mysis: .6 }, sponge: { mysis: .6, nori: .6 } };
+const LIKES = { moray: { krill: 1 }, squirrel: { krill: .8, mysis: 1 }, soldier: { mysis: 1, krill: .6 }, cardinal: { mysis: 1 }, puffer: { krill: 1, pellets: .8, mysis: .5 },
+  humu: { krill: 1, pellets: .8, nori: .3 }, picasso: { krill: 1, pellets: .8, nori: .3 }, arabpicasso: { krill: 1, pellets: .8, nori: .3 }, mandarin: { mysis: .3 },
+  hawkfish: { mysis: 1, krill: .8 }, parrot: { nori: 1, pellets: .5 }, rusty: { nori: 1, pellets: .5 }, stoplight: { nori: 1, pellets: .5 }, frgrunt: { pellets: 1, krill: .6, mysis: .6 },
+  batfish: { krill: 1, pellets: .6 }, copperband: { mysis: 1 }, masked: { mysis: .7 }, foureye: { mysis: .7 }, cleaner: { mysis: .6 }, cleanerH: { mysis: .6 }, goby: { mysis: .5, pellets: .4 },
+  saddle: { mysis: 1, pellets: .8, krill: .5 }, candy: { mysis: 1, krill: .4 }, bandit: { nori: .8, mysis: .8 }, queen: { nori: .8, mysis: .8 }, king: { nori: .8, mysis: .8, pellets: .5 }, idol: { mysis: .7, nori: .5 },
+  bluetang: { nori: 1, flakes: .8, mysis: .7 }, barber: { mysis: 1, flakes: .8 }, sergeant: { flakes: 1, pellets: .9, mysis: .8, nori: .2 }, sergeantP: { flakes: 1, pellets: .9, mysis: .8, nori: .2 } };
+const NOLIKE = {};
+for (const k in SPECIES) { const s = SPECIES[k]; s.likes = s.isShark ? NOLIKE : LIKES[k] || DIETLIKES[s.diet] || { flakes: .8, mysis: .8, pellets: .5 }; }
 for (const k of ['chromis', 'anthias', 'gramma', 'sergeant', 'sergeantP']) SPECIES[k].shelter = true;
 SPECIES.barber.cleaner = true;
 function swimK(f) {
@@ -1041,6 +1165,9 @@ const REGIONS = {
     at: [[24, -110], [20, -105], [9, -84], [5, -87], [0, -90], [27, -112]] },
 };
 const REGION_ORDER = ['indopacific', 'redsea', 'hawaii', 'caribbean', 'eastpacific', 'aquarium'];
+// the deep reef (dive below 25 m): twilight-zone species join the cast
+const DEEP = { indopacific: { firefish: 3, lamarck: 4 }, redsea: { zebraangel: 5 }, hawaii: { maskedangel: 3, bandit: 2 }, caribbean: { blackcap: 4, candy: 2 }, eastpacific: { batfish: 2 }, aquarium: { firefish: 2, maskedangel: 1 } };
+for (const id in DEEP) REGIONS[id].deep = DEEP[id];
 let REGION = REGIONS.aquarium, REGION_ID = 'aquarium';
 function nearestRegion(lat, lon) {
   const rad = Math.PI / 180, dist = (a, b, c, d) => { const s = Math.sin((c - a) * rad / 2) ** 2 + Math.cos(a * rad) * Math.cos(c * rad) * Math.sin((d - b) * rad / 2) ** 2; return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(s))); };
@@ -1385,6 +1512,10 @@ function pickTarget(f) {
     f.tx = anemone.x + R(-50, 50) * U * depthScale(anemone.z); f.ty = anemone.topY() + (Math.random() < .35 ? R(10, 34) : R(-55, 0)) * U * depthScale(anemone.z); f.tz = anemone.z + R(-40, 30);
     f.wt = R(.8, 2.5); f.pace = R(.35, 1); return;
   }
+  if (sp.walk) {   // walks over the sand on its fins
+    const z = clamp(f.z + R(-120, 120), DEPTH * .25, ZMAX); f.tx = clamp(f.x + R(-260, 260) * U, W * .06, W * .94); f.tz = z; f.ty = floorY(z) - 2 * U * depthScale(z);
+    f.wt = R(8, 20); f.pace = R(.35, .7); return;
+  }
   if (sp.perch && grazeSpots.length && Math.random() < .8) {
     const g = pick(grazeSpots.filter(g => Math.abs(g.z - f.z) < DEPTH * .35)) || pick(grazeSpots);
     f.tx = g.x; f.ty = g.y - 4 * U * depthScale(g.z); f.tz = g.z - 6; f.wt = R(6, 14); f.pace = .9; return;
@@ -1515,15 +1646,21 @@ function updateFish(f, dt, foods) {
       if (f.disp > 0) { f.disp -= dt; const u = 1 - f.disp / 1.5; dy += Math.cos(u * Math.PI) * sp.max * U * 1.5; dx += Math.cos(f.yaw) * sp.max * U * .6; }
     }
     // food
-    if (foods.length && f.full <= 0 && f.eats && !f.hide && !f.client) {
-      let best = null, bd = 420 * U;
-      for (const fl of foods) { const d = Math.hypot(fl.x - f.x, fl.y - f.y, (fl.z - f.z) * .6); if (d < bd) { bd = d; best = fl; } }
+    if (foods.length && f.full <= 0 && !f.hide && !f.client && !(f.goneA > .5)) {
+      const LK = sp.likes || NOLIKE; let best = null, bd = 1e9;
+      for (const fl of foods) {   // favourites draw fish from further away; other foods only tempt some of them
+        const p = LK[fl.kind] || 0; if (p <= 0 || fl.dead || (p < .75 && (!f.eats || f.seed / 100 > p))) continue;
+        const d = Math.hypot(fl.x - f.x, fl.y - f.y, (fl.z - f.z) * .6) / p;
+        if (d < (p >= .75 ? 620 : 420) * U && d < bd) { bd = d; best = fl; }
+      }
       if (best) {
         const ddx = best.x - f.x, ddy = best.y - f.y, ddz = best.z - f.z, d = Math.hypot(ddx, ddy, ddz) || 1;
         const s2 = sp.max * U * (d < 60 * U ? .55 : 1);
         dx = ddx / d * s2; dy = ddy / d * s2; dz = ddz / d * s2;
-        if (Math.hypot(ddx, ddy) < L * .45 + 5 && Math.abs(ddz) < 40) {
-          best.dead = true; f.mouth = 1; f.ate++; if (f.ate > 4) { f.full = R(15, 30); f.ate = 0; }
+        if (Math.hypot(ddx, ddy) < L * .45 + 5 + (best.bites ? best.s * U * .5 : 0) && Math.abs(ddz) < 40) {
+          if (best.bites) { if (time > (f.biteT || 0)) { f.biteT = time + R(.6, 1.2); best.bites--; f.eaten = f.eaten || {}; f.eaten.nori = (f.eaten.nori || 0) + 1; if (best.bites <= 0) best.dead = true; f.ate += .3; f.mouth = 1; } }
+          else { best.dead = true; f.ate++; f.mouth = 1; f.eaten = f.eaten || {}; f.eaten[best.kind] = (f.eaten[best.kind] || 0) + 1; }
+          if (f.ate > 4) { f.full = R(15, 30); f.ate = 0; }
           if (Math.random() < .5) sfxGulp();
         }
       }
@@ -1537,7 +1674,7 @@ function updateFish(f, dt, foods) {
     dx += f.sx * 90 * U; dy += f.sy * 90 * U; dz += f.sz * 90 * U;
     // walls (look ahead)
     const lx = f.x + f.vx * sc * .9, ly = f.y + f.vy * sc * .9, lz = f.z + f.vz * .6;
-    const mx = 45 * U, top = surfaceY + 26 * U, bot = floorY(f.z) - 16 * U * sc;
+    const mx = 45 * U, top = surfaceY + 26 * U, bot = floorY(f.z) - (sp.walk ? 2 : 16) * U * sc;
     if (lx < mx) dx += (mx - lx) * 4; if (lx > W - mx) dx -= (lx - (W - mx)) * 4;
     if (ly < top) dy += (top - ly) * 4; if (ly > bot) dy -= (ly - bot) * 5;
     if (lz < 20) dz += (20 - lz) * 3; if (lz > ZMAX) dz -= (lz - ZMAX) * 3;
@@ -1804,30 +1941,74 @@ class Bubbles {
 // ───────────────────────────────────────────── food, particles, ripples, sparks
 const foods = [];
 const FLAKE = ['#c9542a', '#7a9a3a', '#d9a03a', '#a33a2a', '#b8742e'].map(hex);
+// five foods, as an aquarist would use them: each sinks differently and suits different fish
+const FOOD = {
+  flakes:  { n: 11, sink: 20, s: [2.4, 4.4], life: 14, c: FLAKE, wob: 14 },
+  pellets: { n: 12, sink: 85, s: [1.5, 2.2], life: 20, c: ['#6e4424', '#8a5228', '#5e3a1e'].map(hex), wob: 3 },
+  mysis:   { n: 22, sink: 10, s: [2.2, 3.2], life: 12, c: ['#efe4d2', '#e2d4bc'].map(hex), wob: 24 },
+  nori:    { n: 1, sink: 0, s: [20, 24], life: 45, c: ['#24502c'].map(hex), bites: 30 },
+  krill:   { n: 5, sink: 42, s: [5, 6.5], life: 24, c: ['#e8866a', '#f09a7a'].map(hex), wob: 6 },
+};
+const FOOD_ORDER = ['flakes', 'pellets', 'mysis', 'nori', 'krill'];
+const FOODN = { flakes: 'Flakes', pellets: 'Pellets', mysis: 'Mysis', nori: 'Nori', krill: 'Krill' };
+const FOODTIP = { flakes: 'drift down from the surface', pellets: 'sink fast to the sand', mysis: 'a cloud of tiny shrimp in mid-water', nori: 'a seaweed sheet on a clip, for grazers', krill: 'big shrimp for hunters' };
+let foodKind = 'flakes';
 class Flake {
-  constructor(x, y, z) {
-    this.x = x; this.y = y; this.z = z; this.vx = R(-55, 55) * U; this.vy = R(-50, 5) * U; this.rot = R(0, TAU); this.vr = R(-3, 3);
-    this.s = R(2.4, 4.4); this.c = pick(FLAKE); this.life = 0; this.landed = false; this.dead = false; this.lt = 0;
+  constructor(x, y, z, kind = 'flakes') {
+    const K = FOOD[kind]; this.kind = kind;
+    this.x = x; this.y = y; this.z = z; this.vx = R(-55, 55) * U * (kind === 'krill' ? .4 : 1); this.vy = kind === 'nori' ? 0 : R(-50, 5) * U; this.rot = R(0, TAU); this.vr = R(-3, 3);
+    this.s = R(K.s[0], K.s[1]); this.c = pick(K.c); this.life = 0; this.landed = false; this.dead = false; this.lt = 0; this.bites = K.bites || 0;
     this.sh = [R(.7, 1.2), R(.5, 1), R(.7, 1.2), R(.4, 1), R(.6, 1.1)];
   }
   update(dt) {
-    this.life += dt; const sc = depthScale(this.z);
+    this.life += dt; const sc = depthScale(this.z), K = FOOD[this.kind];
+    if (this.kind === 'nori') { this.lt += dt; if (this.lt > K.life) this.dead = true; return; }
     if (!this.landed) {
-      this.vx *= Math.pow(.15, dt); this.vy += (20 * U - this.vy) * Math.min(1, dt * 1.6);
-      this.x += (this.vx + Math.sin(this.life * 2.3 + this.rot) * 14 * U) * sc * dt; this.y += this.vy * sc * dt; this.rot += this.vr * dt * (1 + Math.sin(this.life * 3));
+      this.vx *= Math.pow(.15, dt); this.vy += (K.sink * U - this.vy) * Math.min(1, dt * 1.6);
+      this.x += (this.vx + Math.sin(this.life * 2.3 + this.rot) * K.wob * U) * sc * dt; this.y += this.vy * sc * dt; this.rot += this.vr * dt * (1 + Math.sin(this.life * 3)) * (this.kind === 'flakes' ? 1 : .3);
       const fy = floorY(this.z) - 1; if (this.y >= fy) { this.y = fy; this.landed = true; }
-    } else { this.lt += dt; if (this.lt > 14) this.dead = true; }
+    } else { this.lt += dt; if (this.lt > K.life) this.dead = true; }
   }
   draw() {
-    setFog(this.z, this.y); const s = this.s * U * depthScale(this.z), a = this.landed ? clamp(1 - (this.lt - 11) / 3, 0, 1) : 1;
-    ctx.fillStyle = C(this.c, a); ctx.beginPath();
-    for (let i = 0; i < 5; i++) { const an = this.rot + i / 5 * TAU, r = s * this.sh[i]; const x = this.x + Math.cos(an) * r, y = this.y + Math.sin(an) * r * (.5 + .5 * Math.abs(Math.sin(this.life * 2 + i))); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-    ctx.closePath(); ctx.fill();
+    setFog(this.z, this.y); const K = FOOD[this.kind], k = U * depthScale(this.z), s = this.s * k;
+    const a = this.kind === 'nori' ? clamp((K.life - this.lt) / 3, 0, 1) * clamp(this.life * 3, 0, 1) : this.landed ? clamp(1 - (this.lt - (K.life - 3)) / 3, 0, 1) : 1;
+    if (this.kind === 'flakes') {
+      ctx.fillStyle = C(this.c, a); ctx.beginPath();
+      for (let i = 0; i < 5; i++) { const an = this.rot + i / 5 * TAU, r = s * this.sh[i]; const x = this.x + Math.cos(an) * r, y = this.y + Math.sin(an) * r * (.5 + .5 * Math.abs(Math.sin(this.life * 2 + i))); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.closePath(); ctx.fill();
+    } else if (this.kind === 'pellets') {
+      ctx.fillStyle = C(this.c, a); ctx.beginPath(); ctx.arc(this.x, this.y, s, 0, TAU); ctx.fill();
+      ctx.fillStyle = C([255, 226, 190], a * .3); ctx.beginPath(); ctx.arc(this.x - s * .35, this.y - s * .35, s * .45, 0, TAU); ctx.fill();
+    } else if (this.kind === 'nori') {
+      const f = .35 + .65 * this.bites / K.bites, w = s * 1.25 * f, h = s * f, sw = Math.sin(this.life * 1.4) * .12;
+      ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(sw);
+      ctx.fillStyle = C([70, 190, 110], a); ctx.fillRect(-2.5 * k, -h * .5 - 7 * k, 5 * k, 10 * k);
+      ctx.fillStyle = C(this.c, a * .93); ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2);
+      for (let i = 1; i <= 6; i++) ctx.lineTo(-w / 2 + w * i / 6, -h / 2 + Math.sin(i * 2.1 + this.life) * 1.2 * k);
+      for (let i = 6; i >= 0; i--) ctx.lineTo(-w / 2 + w * i / 6 + Math.sin(this.life * 2 + i) * 1.5 * k, h / 2 + Math.sin(i * 1.7 + this.life * 1.6) * 2.5 * k);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = C([60, 120, 70], a * .5); ctx.lineWidth = .8 * k; ctx.beginPath(); for (let i = 1; i < 4; i++) { ctx.moveTo(-w / 2, -h / 2 + h * i / 4); ctx.lineTo(w / 2, -h / 2 + h * i / 4); } ctx.stroke();
+      ctx.restore();
+    } else {   // mysis and krill: little curled shrimp with a dark eye
+      const kr = this.kind === 'krill', lw = s * (kr ? .5 : .4), a0 = this.rot, a1 = a0 + 2.3;
+      ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = C(this.c, a * (kr ? 1 : .8)); ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.arc(this.x, this.y, s * .9, a0, a1); ctx.stroke();
+      if (kr) { ctx.strokeStyle = C([255, 200, 180], a * .5); ctx.lineWidth = lw * .3; ctx.beginPath(); ctx.arc(this.x, this.y, s * .9 + lw * .2, a0 + .3, a1 - .2); ctx.stroke(); }
+      ctx.fillStyle = C([16, 16, 20], a); ctx.beginPath(); ctx.arc(this.x + Math.cos(a1) * s * .9, this.y + Math.sin(a1) * s * .9, lw * .42, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
   }
 }
-function feed(x, y) {
-  const n = foods.length > 60 ? 4 : 11;
-  for (let i = 0; i < n; i++) foods.push(new Flake(x + R(-12, 12) * U, y + R(-10, 10) * U, R(25, 200)));
+function feed(x, y, kind = foodKind) {
+  const K = FOOD[kind];
+  if (kind === 'nori') {   // one sheet at a time, clipped where you tapped
+    for (const fl of foods) if (fl.kind === 'nori') fl.lt = Math.max(fl.lt, K.life - 3);
+    const z = R(60, ZMAX * .7); if (y < surfaceY + 90 * U) y = lerp(surfaceY + 90 * U, floorY(z) - 60 * U, R(.3, .55));
+    foods.push(new Flake(x, Math.min(y, floorY(z) - 40 * U), z, 'nori'));
+  } else {
+    const n = foods.length > 60 ? Math.ceil(K.n / 3) : K.n;
+    for (let i = 0; i < n; i++) foods.push(new Flake(x + R(-12, 12) * U * (kind === 'mysis' ? 2 : 1), y + R(-10, 10) * U, R(25, 200), kind));
+  }
   ripples.push({ x, y, t: 0, k: 'feed' });
   sfxPlop();
   for (const f of fish) f.wt = Math.min(f.wt, .2);
@@ -3005,8 +3186,9 @@ function populate() {
     const cand = grazeSpots.filter(g => g.x > W * .2 && g.x < W * .8 && g.z > DEPTH * .5) , g = cand.length ? pick(cand) : grazeSpots.length ? pick(grazeSpots) : { x: W * .4, y: floorY(DEPTH * .6) - 60 * U, z: DEPTH * .6 };
     Object.assign(station, { x: g.x, y: g.y, z: g.z });
   }
-  for (const k in REGION.fish) {
-    const sp = SPECIES[k], cnt = REGION.fish[k];
+  const roster = DIVE.deep ? { ...REGION.fish, ...(REGION.deep || {}) } : REGION.fish;
+  for (const k in roster) {
+    const sp = SPECIES[k], cnt = roster[k];
     const n = sp.school && !sp.male ? Math.max(8, Math.round(cnt * AF)) : cnt;
     for (let i = 0; i < n; i++) {
       const z = R(40, ZMAX), f = new Fish(sp, R(.1, .9) * W, lerp(surfaceY + 40 * U, floorY(z) - 30 * U, R(sp.zone[0], sp.zone[1])), z);
@@ -3307,7 +3489,7 @@ function visitorBtn() { const k = spawnVisitor(); toastMsg(VMSG[k]); nextVisit =
 function feedBtn() { feed(R(.25, .75) * W, surfaceY + R(30, 80) * U); start(); }
 function fullscreen() { if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => {})).call(document.documentElement); else document.exitFullscreen(); }
 $('#bDive').onclick = () => diveOpen() ? closeDive() : openDive();
-$('#bFeed').onclick = feedBtn; $('#bNight').onclick = toggleNight; $('#bBlue').onclick = toggleBlue; $('#bVisit').onclick = visitorBtn; $('#bSound').onclick = () => toggleSound();
+$('#bFeed').onclick = () => { feedBtn(); openFood(); }; $('#bNight').onclick = toggleNight; $('#bBlue').onclick = toggleBlue; $('#bVisit').onclick = visitorBtn; $('#bSound').onclick = () => toggleSound();
 $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec; $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen;
 $('#info .close').onclick = closeInfo; $('#iLink').onclick = shareLink; $('#iSeed').onclick = newReef;
 $('#iLog').onclick = e => { if (e.target.id === 'iShare') shareLog(); };
@@ -3319,15 +3501,87 @@ window.addEventListener('keydown', e => {
   if (k !== 'escape' && tg.closest && tg.closest('input,select,textarea')) return;
   if ((k === ' ' || k === 'enter') && tg.closest && tg.closest('button,a,[role=button]')) return;
   if (k === ' ') { e.preventDefault(); feedBtn(); }
+  else if (k >= '1' && k <= '5') chooseFood(FOOD_ORDER[+k - 1]);
   else if (k === 'n') toggleNight(); else if (k === 'b') toggleBlue(); else if (k === 'd') diveOpen() ? closeDive() : openDive(); else if (k === 'v') visitorBtn(); else if (k === 's') toggleSound();
   else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
-  else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { closeInfo(); closeCard(); closeWhere(); closeDive(); stopQuest(); }
+  else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { closeInfo(); closeCard(); closeWhere(); closeDive(); stopQuest(); closeFood(); }
   else if (k === 'g') guideBtn(); else if (k === 'l') whereOpen() ? closeWhere() : openWhere();
   else if (k === 'arrowright' || k === 'arrowleft') { e.preventDefault(); cycle(k === 'arrowright' ? 1 : -1); }
   else return;
   start();
 });
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (audio.A) document.hidden ? audio.A.suspend() : audio.on && audio.A.resume(); });
+
+// ───────────────────────────────────────────── food tray: pick a food, then tap the water
+const FOODSVG = {
+  flakes: '<svg viewBox="0 0 24 24"><path d="M4 9l4.5-2.2 2 3-3.2 3.2z" fill="#d9a03a"/><path d="M13 5.5l4.2 1-1 4.2-4-1.2z" fill="#c9542a"/><path d="M10.5 14.8l4.4-1.3 1.2 4.3-4.3 1.2z" fill="#7a9a3a"/></svg>',
+  pellets: '<svg viewBox="0 0 24 24"><circle cx="8" cy="8.5" r="2.7" fill="#9a5a2a"/><circle cx="15.5" cy="11" r="2.7" fill="#7a4a24"/><circle cx="9" cy="16.5" r="2.7" fill="#8a5228"/></svg>',
+  mysis: '<svg viewBox="0 0 24 24" fill="none" stroke="#efe4d2" stroke-width="2" stroke-linecap="round"><path d="M4.5 10.5a3.4 3.4 0 1 0 5.4-3"/><path d="M12.5 17a3.4 3.4 0 1 0 5.4-3"/><path d="M14 6.5a2.4 2.4 0 1 0 3.8-2"/></svg>',
+  nori: '<svg viewBox="0 0 24 24"><rect x="10.5" y="2.5" width="3" height="5" rx="1" fill="#5ac080"/><path d="M5 6.5h14v11.5c-2 1.2-3 .2-4.6 1-1.6.8-3 0-4.6.6-1.6.6-3-.4-4.8.4z" fill="#2c6a3a"/><path d="M5 10.5h14M5 14h14" stroke="#4a8a58" stroke-width=".8"/></svg>',
+  krill: '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M4.5 16.5c1.5-7 9.5-9.5 14.5-5" stroke="#f0907a" stroke-width="3.4"/><path d="M7 14.5l-1 3M10 11.8l-1 3.2M13 10.6l-.6 3.2" stroke="#f6b8a0" stroke-width="1"/><circle cx="18.6" cy="11" r="1.3" fill="#111"/></svg>',
+};
+const foodEl = $('#foodbar');
+foodEl.innerHTML = FOOD_ORDER.map((f, i) => `<button data-f="${f}" aria-pressed="${f === foodKind}" title="${FOODN[f]}: ${FOODTIP[f]} · key ${i + 1}">${FOODSVG[f]}${FOODN[f]}</button>`).join('');
+foodEl.inert = true;
+let foodT = 0;
+function openFood() {
+  foodEl.classList.add('open'); foodEl.setAttribute('aria-hidden', 'false'); foodEl.inert = false; clearTimeout(foodT);
+  foodT = setTimeout(function hide() { if (foodEl.matches(':hover') || foodEl.contains(document.activeElement)) { foodT = setTimeout(hide, 1500); return; } closeFood(); }, 6000);
+}
+function closeFood() { foodEl.classList.remove('open'); foodEl.setAttribute('aria-hidden', 'true'); foodEl.inert = true; }
+function setFood(f) { foodKind = f; for (const b of foodEl.children) b.setAttribute('aria-pressed', b.dataset.f === f); }
+function chooseFood(f) { setFood(f); feedBtn(); openFood(); toastMsg(`${FOODN[f]} · ${FOODTIP[f]}`); }
+foodEl.onclick = e => { const b = e.target.closest('button[data-f]'); if (b) chooseFood(b.dataset.f); };
+
+// what a creature is like to feed, for its card
+const FOODWHERE = { flakes: 'flakes at the surface', pellets: 'pellets, which sink to the sand', mysis: 'mysis shrimp into the water', nori: 'a sheet of nori', krill: 'krill' };
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const orList = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1] : a[0] || '';
+function favFoods(k) {
+  const L = (SPECIES[k] && SPECIES[k].likes) || NOLIKE, by = (a, b) => L[b] - L[a];
+  const fav = FOOD_ORDER.filter(f => L[f] >= .75).sort(by);
+  return fav.length ? fav : FOOD_ORDER.filter(f => L[f] > 0).sort(by).slice(0, 1);
+}
+function activeOf(k) {
+  if (isReef(k) || isAnem(k)) return 'Day and night';
+  if (isVisitor(k) || k === 'hammer') return 'Passing through';
+  if (nightOnly(k)) return 'At night';
+  if (k === 'octopus') return REGION_ID === 'caribbean' ? 'Mostly at night' : 'By day';
+  return SPECIES[k] && SPECIES[k].deep ? 'By day, below 25 m' : 'By day';
+}
+function attractOf(k) {
+  const none = t => ({ text: t, foods: [] });
+  if (isReef(k)) return none('Corals feed themselves: algae living in their tissue turn sunlight into sugar. After dark the polyps reach out to catch plankton. Switch to night (N) and shine the torch on a coral to see them.');
+  if (isAnem(k)) return none('Like a coral, it lives mostly on sugar from algae in its tissue, and stings plankton with its tentacles. It doesn’t need feeding here.');
+  if (k === 'turtle') return none('Turtles graze seagrass, algae and sponges, so food won’t bring one in. Call a visitor (V).');
+  if (isRay(k)) return none('Rays dig clams and crabs out of the sand. Call a visitor (V) and watch it glide over the bottom.');
+  if (k === 'jelly') return none('Jellies drift with the current and can’t chase food. Call a visitor (V).');
+  if (k === 'sealion') return none('Sea lions hunt fast schooling fish. Call a visitor (V) and it may dive in to play.');
+  if (k === 'hammer' || (SPECIES[k] && SPECIES[k].isShark)) return none('Sharks aren’t fed here. On real reefs, feeding sharks changes how they behave. Call a visitor (V).');
+  if (k === 'octopus') return none('It hunts crabs and shrimp among the rocks on its own. Look closely at the rock: it changes colour to match it.');
+  if (k === 'lobster') return none('It scavenges at night. Switch to night (N) to see it walk out of its den.');
+  const sp = SPECIES[k]; if (!sp) return none('');
+  const fav = favFoods(k), drop = 'drop ' + orList(fav.map(f => FOODWHERE[f])), pre = [];
+  if (sp.deep && !DIVE.deep) pre.push('It lives on the deeper reef: open Dive (D) and go below 25 m');
+  if (sp.nightOnly && NIGHT < .5) pre.push('It hides in the rocks by day: switch to night (N)');
+  let t = pre.length ? pre.join('. ') + ', then ' + drop + '.' : cap(drop) + '.';
+  if (k === 'mandarin') t = (sp.nightOnly ? 'Switch to night (N) first. ' : '') + 'It almost never takes prepared food: it spends its time picking tiny copepods off the rock. Mysis might tempt it.';
+  if (sp.cleaner) t += ' Mostly, though, it waits at its cleaning station for other fish to come to it.';
+  if (sp.school) t += ' The whole school will come.';
+  if (sp.home === 'anemone' || sp.territory) t += ' It won’t stray far from home, so drop it close by.';
+  if (sp.walk) t += ' It is slow, so drop the food right in front of it.';
+  return { text: t, foods: fav };
+}
+function feedHTML(k) {
+  const F = FACTS[k], A = attractOf(k), d = F.diet.replace(/\s*\+\s*/g, ' and '), chips = A.foods.map(f => `<button data-f="${f}" aria-label="Drop ${FOODN[f]} near it">${FOODSVG[f]}Drop ${FOODN[f].toLowerCase()}</button>`).join('');
+  return `<b>What it eats</b><p>${cap(d)}${/[.!?]$/.test(d) ? '' : '.'}</p>${A.text ? `<b>How to attract it</b><p>${A.text}</p>` : ''}${chips ? `<div class="chips">${chips}</div>` : ''}`;
+}
+$('#cFeed').onclick = e => {
+  const b = e.target.closest('button[data-f]'); if (!b) return;
+  setFood(b.dataset.f); const o = sel.obj && alive(sel.obj) && sel.obj.sp && !sel.obj.hide ? sel.obj : null;
+  if (o) feed(clamp(o.x + Math.cos(o.yaw) * 70 * U, 40 * U, W - 40 * U), clamp(o.y - 40 * U, surfaceY + 40 * U, H * .85)); else feedBtn();
+  toastMsg(`${FOODN[foodKind]} · ${FOODTIP[foodKind]}`); start();
+};
 
 // ───────────────────────────────────────────── field guide: tap a creature
 const FACTS = {
@@ -3448,7 +3702,8 @@ function showCard(k) {
   $('#cName').textContent = nm; $('#cLatin').textContent = lat;
   const st = $('#cStatus'), SL = { LC: 'Least Concern', NT: 'Near Threatened', VU: 'Vulnerable', EN: 'Endangered', CR: 'Critically Endangered' };
   st.style.display = F.status ? '' : 'none'; st.dataset.s = F.status === 'EN' || F.status === 'CR' ? 'E' : F.status; st.textContent = F.status ? 'IUCN · ' + SL[F.status] : '';
-  $('#cSize').textContent = F.size; $('#cDiet').textContent = F.diet; $('#cHome').textContent = F.home;
+  $('#cSize').textContent = F.size; $('#cActive').textContent = activeOf(k); $('#cHome').textContent = F.home;
+  $('#cFeed').innerHTML = feedHTML(k);
   $('#cFacts').innerHTML = (note ? [...F.facts, note] : F.facts).map(t => `<li>${t}</li>`).join('');
   $('#cHere').innerHTML = `<b>In this piece</b>${F.here}`;
   const wt = webText(k); $('#cWeb').innerHTML = wt; $('#cWeb').style.display = wt ? '' : 'none';
@@ -3459,7 +3714,7 @@ function showCard(k) {
 }
 function updateRole() {
   const k = sel.key; if (!k) return;
-  $('#cRole').textContent = isReef(k) ? FACTS[k].role : !isVisitor(k) ? (nightOnly(k) ? 'Resident · out at night' : 'Resident') : sel.obj ? 'Visitor · here now' : 'Visitor · away';
+  $('#cRole').textContent = isReef(k) ? FACTS[k].role : !isVisitor(k) ? (nightOnly(k) ? 'Resident · out at night' : SPECIES[k] && SPECIES[k].deep ? (DIVE.deep ? 'Deep reef · here now' : 'Deep reef · below 25 m') : 'Resident') : sel.obj ? 'Visitor · here now' : 'Visitor · away';
 }
 function select(o, k) {
   k = k || keyOf(o); o = o || liveOf(k);
@@ -3682,6 +3937,46 @@ Object.assign(FACTS, {
     here: 'Its long tentacles sway in the current.' },
 });
 Object.assign(FACTS, {
+  firefish: { status: 'LC', size: 'Up to 6 cm', diet: 'Zooplankton', home: 'W. & central Pacific, 25–70 m',
+    facts: ['It hovers just above its burrow, facing into the current, and dives in headfirst at the first sign of danger.',
+      'It flicks its tall front dorsal fin up and down, probably as a signal to others of its kind.',
+      'Divers rarely see it, because it lives below about 25 m on the steep outer slopes of the reef.'],
+    here: 'Only on the deeper reef. It hovers low over the rubble and darts into cover when startled.' },
+  lamarck: { status: 'LC', size: 'Up to 23 cm', diet: 'Zooplankton', home: 'W. Pacific & E. Indian Ocean, 10–50 m',
+    facts: ['Most angelfish graze sponges and algae on the bottom. Swallowtail angelfish like this one pick plankton from the open water above the reef.',
+      'It lives in harems of one male and several females. All start life female, and the biggest can turn into a male.',
+      'It is most often found on steep outer slopes, deeper than many divers go.'],
+    here: 'Only on the deeper reef. A small group cruises in mid-water, picking plankton.' },
+  zebraangel: { status: 'LC', size: 'Up to 20 cm', diet: 'Zooplankton', home: 'Red Sea & W. Indian Ocean, 15–70 m',
+    facts: ['Only the males wear the thin black bars. Females are paler and plainer.',
+      'Like other swallowtail angelfish, it feeds on plankton in the water above the reef instead of grazing the bottom.',
+      'It lives in harems. If the male disappears, the largest female changes sex and takes his place.'],
+    here: 'Only on the deeper reef. These are males, picking plankton out of the open water.' },
+  maskedangel: { status: 'LC', size: 'Up to 21 cm', diet: 'Zooplankton', home: 'Hawaiʻi only, mostly below 25 m',
+    facts: ['It lives only in the Hawaiian Islands. Around the main islands it is rarely seen shallower than about 25 m.',
+      'Males have a yellow-orange mask and females a black one. Both have white bodies.',
+      'It is one of the most expensive fish in the aquarium trade, partly because it lives so deep.'],
+    here: 'Only on the deeper reef. This is a male, with the orange mask.' },
+  bandit: { status: 'LC', size: 'Up to 18 cm', diet: 'Sponges, algae, small invertebrates', home: 'Hawaiʻi & Johnston Atoll, 10–180 m',
+    facts: ['It lives only in Hawaiʻi and nearby Johnston Atoll.',
+      'The black band from its eye to the tip of its dorsal fin, like a bandit’s mask, gives it its name.',
+      'Around the main islands it is rare in shallow water. It is usually seen deep, under ledges and in caves.'],
+    here: 'Only on the deeper reef. It browses along the rock, nibbling sponges.' },
+  candy: { status: 'LC', size: 'Up to 6 cm', diet: 'Small shrimp and crabs', home: 'Caribbean, Bahamas & Florida, 15–70 m',
+    facts: ['It is so secretive that few divers have seen one. It stays deep inside crevices on the outer reef.',
+      'It hunts tiny shrimp and crabs in the dark of the reef’s cracks.',
+      'Look for the black spots on its rear dorsal fin and tail.'],
+    here: 'Only on the deeper reef. It keeps close to the rock and slips into cover at the slightest fright.' },
+  blackcap: { status: 'LC', size: 'Up to 10 cm', diet: 'Zooplankton', home: 'Caribbean, mostly below 30 m',
+    facts: ['It is a close relative of the royal gramma but lives deeper, usually on steep reef walls.',
+      'Under ledges it often swims upside down, keeping its belly towards the nearest rock.',
+      'A black “cap” runs from its snout over its head and along the front of its dorsal fin.'],
+    here: 'Only on the deeper reef. It hangs near the rock and snaps up passing plankton.' },
+  batfish: { status: 'LC', size: 'Up to 25 cm', diet: 'Small fish, shrimp, crabs, snails', home: 'Galápagos & Peru, mostly below 30 m',
+    facts: ['It is a poor swimmer and “walks” across the sand on its stiff pectoral and pelvic fins.',
+      'Like its anglerfish relatives, it has a short lure on its snout for drawing prey close.',
+      'No one is sure what the bright red lips are for. One idea is that they help batfish recognise each other when spawning.'],
+    here: 'Only on the deeper reef in the Eastern Pacific. It rests on the sand, then walks off slowly on its fins.' },
   cleaner: { status: 'LC', size: 'Up to 14 cm', diet: 'Parasites, dead skin and mucus picked off other fish', home: 'Red Sea & Indo-Pacific reefs',
     facts: ['It runs a cleaning station. Other fish queue up and hold still while it picks parasites off their skin, out of their gills and even from inside their mouths.',
       'A single cleaner can serve more than 2,000 clients in a day.',
@@ -3953,7 +4248,7 @@ function orderOf(R) {
   const SCH = new Set([R.school, ...(R.schools || [])]);
   const fk = Object.keys(R.fish).filter(k => k !== R.school && !SPECIES[k].nightOnly), nk = Object.keys(R.fish).filter(k => SPECIES[k].nightOnly);
   fk.splice(Math.min(3, fk.length), 0, R.school);
-  return [...fk, ...(R.anem ? [R.anem] : []), ...(R.res || []), ...nk, R.shark, 'turtle', R.ray, 'jelly', ...(R.extra || []).map(k => k === 'hammers' ? 'hammer' : k)];
+  return [...fk, ...(R.anem ? [R.anem] : []), ...(R.res || []), ...nk, ...Object.keys(R.deep || {}), R.shark, 'turtle', R.ray, 'jelly', ...(R.extra || []).map(k => k === 'hammers' ? 'hammer' : k)];
 }
 const logged = (id = REGION_ID) => LOG[id] || [];
 function logFind(k) {
@@ -4156,7 +4451,7 @@ const loaderOn = () => loaderEl.classList.contains('on');
 function showLoader(kicker) {
   clearTimeout(loaderHideT); cancelAnimationFrame(castRAF);
   $('#ldKick').textContent = kicker; $('#ldName').textContent = REGION.name; $('#ldSub').textContent = REGION.sub;
-  const keys = ORDER.filter(k => (SPECIES[k] && !isAnem(k)) || k === 'turtle' || isRay(k));
+  const keys = ORDER.filter(k => ((SPECIES[k] && !isAnem(k)) || k === 'turtle' || isRay(k)) && !(SPECIES[k] && SPECIES[k].deep && !DIVE.deep));
   castEl.innerHTML = keys.map((k, i) => `<figure style="animation-delay:${(.12 + i * .09).toFixed(2)}s"><canvas></canvas><figcaption>${nameOf(k)[0]}${isVisitor(k) ? '<i>Visitor</i>' : ''}</figcaption></figure>`).join('');
   const dpr = Math.min(2, devicePixelRatio || 1);
   cast = keys.map((k, i) => {
@@ -4210,6 +4505,7 @@ glc.addEventListener('webglcontextrestored', () => { glOK = initGL(); if (glOK) 
 let resizeT = 0, lastW = 0, lastH = 0;
 // ── dive conditions: depth, heat stress and what they do to the reef
 const DIVE = { depth: 8, deep: false, light: false, heat: 0, bleach: 0, mort: 0 };
+if (params.has('depth')) { DIVE.depth = clamp(+params.get('depth') || 8, 5, 60); DIVE.deep = DIVE.depth >= 25; $('#dDepth').value = DIVE.depth; }   // ?depth=40 starts on the deep reef
 let TINT = null, reefGen = 0;
 const MASKS = {}, NOBLEACH = new Set(['urchin', 'algae', 'barrel', 'tube', 'rod', 'fan', 'polyp']);
 function maskOf(name, tint) {
@@ -4281,7 +4577,7 @@ function closeDive() { diveEl.classList.remove('open'); diveEl.setAttribute('ari
 $('#dDepth').oninput = e => { DIVE.depth = +e.target.value; diveNote(); };
 $('#dDepth').onchange = () => {
   const deep = DIVE.depth >= 25;
-  if (deep !== DIVE.deep) { DIVE.deep = deep; visitors.length = 0; buildReef(); buildScenery(); makeFar(); populate(); makeSnow(); toastMsg(deep ? 'Deeper reef · flatter corals' : 'Shallow reef'); }
+  if (deep !== DIVE.deep) { DIVE.deep = deep; visitors.length = 0; buildReef(); buildScenery(); makeFar(); populate(); makeSnow(); toastMsg(deep ? 'Deeper reef · plate corals' + (REGION.deep ? ' and deep-water fish: ' + Object.keys(REGION.deep).map(k => nameOf(k)[0]).join(', ') : '') : 'Shallow reef'); }
 };
 $('#dHeat').oninput = e => { DIVE.heat = +e.target.value; diveNote(); };
 $('#dLight').onclick = () => { DIVE.light = !DIVE.light; $('#dLight').setAttribute('aria-pressed', DIVE.light); toastMsg(DIVE.light ? 'Dive light on · it follows your pointer' : 'Dive light off'); };
@@ -4370,7 +4666,8 @@ function webText(k) {
 
 // ── spot-it challenges
 const QUESTS = [
-  { q: 'Find a fish that can change from female to male', a: ['anthias', 'anthiasM', 'parrot', 'rusty', 'stoplight', 'saddle', 'cleaner', 'cleanerH', 'rainbow'] },
+  { q: 'Find a fish that can change from female to male', a: ['anthias', 'anthiasM', 'parrot', 'rusty', 'stoplight', 'saddle', 'cleaner', 'cleanerH', 'rainbow', 'lamarck', 'zebraangel', 'maskedangel'] },
+  { q: 'Find a fish from the twilight zone, below 25 m', a: ['firefish', 'lamarck', 'zebraangel', 'maskedangel', 'bandit', 'candy', 'blackcap', 'batfish'], hint: 'open Dive (D) and go deeper' },
   { q: 'Find a fish that changes from male to female', a: ['clown', 'redclown'] },
   { q: 'Who cleans the other fish?', a: ['cleaner', 'cleanerH', 'goby', 'barber'] },
   { q: 'Find a fish that sleeps in a bubble of mucus', a: ['parrot', 'rusty', 'stoplight'], hint: 'Try night mode' },
@@ -4480,7 +4777,7 @@ function boot() {
   }
 }
 if (useLoader) requestAnimationFrame(() => setTimeout(boot, 30)); else boot();
-window.__reef = { reefURL, newReef, shareLink, inShot, photo, get SEED() { return SEED; }, toggleBlue, torch, reefHit, logFind, shareLog, renderInfoLists, get coralDraws() { return coralDraws; }, log: () => LOG, caves: () => caveSpots.length, shelters: () => shelterSpots.length, schools, hideLoader, loaderOn, applyRegion, nearestRegion, openWhere, REGIONS, region: () => REGION_ID, select, meet, drawPortrait, closeCard, hitTest, sel, anemone: () => anemone, perf, fish, visitors, spawnVisitor, feed, startleAt, get W() { return W; }, get H() { return H; }, canvas };
+window.__reef = { foods, setFood, chooseFood, attractOf, reefURL, newReef, shareLink, inShot, photo, get SEED() { return SEED; }, toggleBlue, torch, reefHit, logFind, shareLog, renderInfoLists, get coralDraws() { return coralDraws; }, log: () => LOG, caves: () => caveSpots.length, shelters: () => shelterSpots.length, schools, hideLoader, loaderOn, applyRegion, nearestRegion, openWhere, REGIONS, region: () => REGION_ID, select, meet, drawPortrait, closeCard, hitTest, sel, anemone: () => anemone, perf, fish, visitors, spawnVisitor, feed, startleAt, get W() { return W; }, get H() { return H; }, canvas };
 })();
 </script>
 </body>

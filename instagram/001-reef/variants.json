@@ -1,10 +1,47 @@
 [
-  { "name": "01-indopacific-day", "q": "region=indopacific&night=0", "js": "(async()=>{const r=__reef; r.feed(r.W*.5,r.H*.28); await new Promise(f=>setTimeout(f,3500)); return 'fed'})()" },
-  { "name": "02-redsea-day", "q": "region=redsea&night=0" },
-  { "name": "03-hawaii-day", "q": "region=hawaii&night=0", "js": "(async()=>{__reef.spawnVisitor('turtle'); await new Promise(f=>setTimeout(f,6000)); return 'turtle'})()" },
-  { "name": "04-caribbean-day", "q": "region=caribbean&night=0" },
-  { "name": "05-eastpacific-hammerheads", "q": "region=eastpacific&night=0", "js": "(async()=>{__reef.spawnVisitor('hammers'); await new Promise(f=>setTimeout(f,14000)); return 'hammers'})()" },
-  { "name": "06-night-torch", "q": "region=indopacific&night=1", "wait": 8000 },
-  { "name": "07-night-bluelight", "q": "region=redsea&night=1", "js": "(async()=>{__reef.toggleBlue(); await new Promise(f=>setTimeout(f,2500)); document.getElementById('toast').classList.remove('on'); return 'blue'})()", "wait": 8000 },
-  { "name": "08-bleaching", "q": "region=caribbean&night=0", "js": "(async()=>{const s=document.getElementById('dHeat'); s.value=7; s.dispatchEvent(new Event('input')); await new Promise(f=>setTimeout(f,6000)); return 'heat 7'})()" }
+ {
+  "name": "01-indopacific-day",
+  "q": "region=indopacific&night=0",
+  "js": "(async()=>{const r=__reef; r.feed(r.W*.5,r.H*.28); await new Promise(f=>setTimeout(f,3500)); return 'fed'})()"
+ },
+ {
+  "name": "02-redsea-day",
+  "q": "region=redsea&night=0"
+ },
+ {
+  "name": "03-hawaii-day",
+  "q": "region=hawaii&night=0",
+  "js": "(async()=>{__reef.spawnVisitor('turtle'); await new Promise(f=>setTimeout(f,6000)); return 'turtle'})()"
+ },
+ {
+  "name": "04-caribbean-day",
+  "q": "region=caribbean&night=0"
+ },
+ {
+  "name": "05-eastpacific-hammerheads",
+  "q": "region=eastpacific&night=0",
+  "js": "(async()=>{__reef.spawnVisitor('hammers'); await new Promise(f=>setTimeout(f,14000)); return 'hammers'})()"
+ },
+ {
+  "name": "06-night-torch",
+  "q": "region=indopacific&night=1",
+  "wait": 8000
+ },
+ {
+  "name": "07-night-bluelight",
+  "q": "region=redsea&night=1",
+  "js": "(async()=>{__reef.toggleBlue(); await new Promise(f=>setTimeout(f,2500)); document.getElementById('toast').classList.remove('on'); return 'blue'})()",
+  "wait": 8000
+ },
+ {
+  "name": "08-bleaching",
+  "q": "region=caribbean&night=0",
+  "js": "(async()=>{const s=document.getElementById('dHeat'); s.value=7; s.dispatchEvent(new Event('input')); await new Promise(f=>setTimeout(f,6000)); return 'heat 7'})()"
+ },
+ {
+  "name": "09-hawaii-deep",
+  "q": "region=hawaii&night=0&depth=40",
+  "js": "(async()=>{const r=__reef; r.setFood('mysis'); r.feed(r.W*.5,r.H*.3); await new Promise(f=>setTimeout(f,4000)); return 'deep'})()",
+  "wait": 7000
+ }
 ]

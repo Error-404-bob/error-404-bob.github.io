@@ -1,6 +1,6 @@
 # Instagram — No. 001 · Reef
 
-**Post:** a carousel of the eight stills in this folder, in order:
+**Post:** a carousel of the nine stills in this folder, in order:
 
 1. `001-reef-01-indopacific-day.jpg` — feeding time on an Indo-Pacific reef
 2. `001-reef-02-redsea-day.jpg` — Red Sea wall
@@ -10,6 +10,7 @@
 6. `001-reef-06-night-torch.jpg` — night dive by torchlight
 7. `001-reef-07-night-bluelight.jpg` — corals fluorescing under a blue light
 8. `001-reef-08-bleaching.jpg` — the same kind of reef after a marine heatwave
+9. `001-reef-09-hawaii-deep.jpg` — the deep reef at 40 m, with masked angelfish
 
 To re-render them: `node .claude/skills/web-art-piece/scripts/kit.mjs <outdir> http://localhost:8731/001-reef/ instagram/001-reef/variants.json`.
 
@@ -21,7 +22,7 @@ No. 001 — Reef 🐠
 
 A coral reef that lives in your browser. Every fish is drawn from nothing, sixty times a second: no images, no 3D models, just a flexing spine, a handful of curves and a lot of small decisions. It stocks itself from the reef nearest you, from the Red Sea to Hawaiʻi.
 
-Tap anything to meet it and add it to your logbook. Turn the lights off for a night dive with a torch, and switch on the blue light to see the corals glow. Then drag the heat-stress slider and watch what a marine heatwave does to a reef.
+Tap anything to meet it and add it to your logbook, then pick a food (flakes, pellets, mysis, nori or krill) and see who comes. Dive below 25 m to find the twilight-zone fish. Turn the lights off for a night dive with a torch, and switch on the blue light to see the corals glow. Then drag the heat-stress slider and watch what a marine heatwave does to a reef.
 
 Live in your browser → link in bio
 

@@ -138,6 +138,9 @@ function startRec() {
 
 Photos only come out right if everything visible is drawn into `canvas`, which is why the WebGL layer is composited in rather than stacked on top. DOM overlays never appear in photos or clips.
 
+- **Postcards.** When the UI is showing, `P` copies the frame into a new canvas and adds a band along the bottom: the series mark, the title, the date and what's in shot. In clean mode (`H`, `?clean`) it saves the bare frame.
+- **Share links.** Grow anything random from a seeded generator (`mulberry32`) and put the seed in the URL (`?seed=`, base 36). A Share button uses `navigator.share` on touch devices and the clipboard elsewhere. If the clipboard is refused, it shows the link in a selected read-only field. Avoid `prompt()`, which blocks the page.
+
 ## 4. Rendering headless: the screenshot script
 
 The built-in browser pane can lose WebGL for the whole session after a few GPU context losses. Use real headless Chrome over the DevTools protocol instead. The script is bundled: [scripts/shoot.mjs](scripts/shoot.mjs). It needs Node 22+ and Google Chrome.
@@ -172,9 +175,11 @@ Then **look at the PNGs** with the Read tool. Shrink them first so they're cheap
 ```bash
 sips -Z 760 shots/d-hawaii.png --out shots/s-d-hawaii.png
 sips -c 700 1100 shots/big.png --cropOffset 200 500 --out shots/crop.png
-# several variants on one contact sheet
-python3 -c "from PIL import Image; ims=[Image.open(f'shots/d-{r}.png').resize((640,400)) for r in ['redsea','hawaii','caribbean','eastpacific']]; S=Image.new('RGB',(1280,800)); [S.paste(im,((k%2)*640,(k//2)*400)) for k,im in enumerate(ims)]; S.save('shots/sheet.jpg',quality=88)"
+# several variants on one contact sheet, laid out by headless Chrome (no Python needed)
+node scripts/sheet.mjs shots/sheet.png 2 shots/d-*.png --w 1400 --label
 ```
+
+[scripts/sheet.mjs](scripts/sheet.mjs) writes a small HTML grid of the images and shoots it with `shoot.mjs`. Cells keep the first image's aspect ratio.
 
 To check a before/after, copy the old file to `_before.html` next to the new one, shoot both with the same URL parameters, and compare.
 
@@ -200,6 +205,16 @@ sips -s format jpeg -s formatOptions 92 shots/cap-ig-night.png --out instagram/0
 - Set up the moment before the shot: feed the fish, switch to night, select a creature. Then clear any toast.
 - Use `?clean` so no UI is in frame.
 - Check every image's size with `sips -g pixelWidth -g pixelHeight`.
+
+For a whole carousel, list the variants in `instagram/NNN-slug/variants.json` and render them all with [scripts/kit.mjs](scripts/kit.mjs). It adds `&clean&frame=4x5` to each URL, shoots at 540×675 dpr 2 (so exactly 1080×1350), runs three at a time and saves a JPEG next to each PNG. `--story` makes 1080×1920 instead.
+
+```bash
+# variants.json: [{ "name": "01-day", "q": "region=redsea&night=0", "js": "<optional, runs before the shot>", "wait": 6000 }, ...]
+node scripts/kit.mjs shots/kit "http://localhost:8731/NNN-slug/" instagram/NNN-slug/variants.json
+node scripts/sheet.mjs shots/kit/sheet.png 4 shots/kit/*.png --w 1600 --label   # check them all at once
+```
+
+Pin anything random with URL parameters (`night=0`, a `seed=`) so a re-shoot gives the same picture.
 
 `instagram/NNN-slug/caption.md` holds:
 - which images go in the post, and in what order
@@ -231,6 +246,7 @@ EOF
 - [ ] The WebGL-off path still draws.
 - [ ] Title card fades on first interaction, and the dock auto-hides.
 - [ ] `og:image` is an **absolute** URL to the thumbnail.
+- [ ] Accessibility: panels are `role="dialog"`, `inert` while closed, take focus on open, give it back on close, and trap Tab. Shortcuts ignore keys typed into sliders and Space/Enter on focused buttons. `prefers-reduced-motion` slows time (dt × .65) and thins particles. Focus rings are visible (`:focus-visible`), even on buttons styled with `all:unset`.
 
 ## 8. Publish (GitHub Pages)
 

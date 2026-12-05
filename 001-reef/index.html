@@ -77,7 +77,11 @@ body.started #title{opacity:0;transform:translateY(12px)}
 #info dt{color:var(--ink)}
 #info kbd{font-family:var(--sans);font-size:11px;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink)}
 #info a{color:var(--ink)}
-#info .foot{margin-top:30px;display:flex;gap:18px}
+#info .foot{margin-top:30px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+#info .foot button{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+#info .foot input{flex:1 1 100%;font:inherit;font-size:12px;color:var(--ink);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+#info .foot button:hover{background:rgba(255,255,255,.16)}
+#info .close:focus-visible,#where .close:focus-visible,#dive .close:focus-visible,#card button:focus-visible,#info button:focus-visible,#where button:focus-visible,#dive button:focus-visible,#dive input:focus-visible,#quest button:focus-visible,#info a:focus-visible,#where [tabindex]:focus-visible{outline:2px solid #7fe3d0;outline-offset:2px}
 noscript{position:fixed;inset:0;display:grid;place-items:center}
 #card{position:fixed;left:22px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 70px);width:min(370px,calc(100% - 44px));max-height:calc(100% - 150px);overflow-y:auto;border-radius:20px;background:rgba(3,18,29,.74);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,8,16,.45);opacity:0;transform:translateY(14px) scale(.98);pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);touch-action:pan-y;-webkit-user-select:text;user-select:text;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
 #card.open{opacity:1;transform:none;pointer-events:auto}
@@ -214,7 +218,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 
 <div id="tag"></div>
 <div id="quest" aria-live="polite"></div>
-<aside id="dive" class="ui" aria-hidden="true" aria-labelledby="dTitle">
+<aside id="dive" class="ui" role="dialog" aria-hidden="true" aria-labelledby="dTitle">
   <button class="close" aria-label="Close">×</button>
   <h3 id="dTitle">Dive</h3>
   <label class="sl"><span>Depth <b id="dDepthV">8 m</b></span><input id="dDepth" type="range" min="5" max="60" step="1" value="8" aria-describedby="dDepthN"></label>
@@ -227,7 +231,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 </aside>
 <div id="toast"></div>
 
-<aside id="where" class="ui" aria-hidden="true" aria-labelledby="wTitle">
+<aside id="where" class="ui" role="dialog" aria-hidden="true" aria-labelledby="wTitle">
   <button class="close" aria-label="Close">×</button>
   <h3 id="wTitle">Your local reef</h3>
   <p>Fill the tank with creatures from the coral reefs nearest you. Your location stays in your browser and is only used to pick a region.</p>
@@ -254,7 +258,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
   </div>
 </aside>
 
-<aside id="info" aria-hidden="true">
+<aside id="info" role="dialog" aria-label="About this piece" aria-hidden="true">
   <button class="close" aria-label="Close">×</button>
   <div class="no">No. 001 · 5 December 2026</div>
   <h2>Reef</h2>
@@ -276,11 +280,16 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
     <li><b>Light.</b> Sun shafts radiate from a drifting sun, pool on the sand and catch the fish as soft volumetric beams drawn over the scene.</li>
     <li><b>A generative reef.</b> Rocks, corals, sponges and sea fans are grown once per visit from a seeded random number generator. Each region gets its own landscape: a Red Sea reef wall hung with sea fans in clear blue water, a Caribbean patch reef with a swaying forest of sea rods and a seagrass meadow, Hawaiian lava boulders and an arch on dark sand, and granite boulders under swaying sargassum in the green Eastern Pacific.</li>
     <li><b>Living colour.</b> Fish are shaded for volume and lose red with depth and distance, the way water absorbs it, while their fins stay translucent.</li>
-    <li><b>Synthesised sound.</b> Water and bubbles are generated live with the Web Audio API. No recordings are used.</li>
+    <li><b>Reef life.</b> Night fish sleep in dens by day and come out after dark. Parrotfish wrap themselves in a mucus cocoon to sleep, cleaner wrasse run a cleaning station that other fish queue at, clownfish defend their anemone and the sohal surgeonfish chases grazers off its algae garden, and the octopus matches the rock behind it and inks when startled.</li>
+    <li><b>Night dive.</b> At night your pointer becomes a torch, drawn with colour-dodge blending so that colour returns only inside the beam. The blue light redraws every coral into a mask in its fluorescent-protein colours, the greens, cyans and reds that real corals glow under a blue torch.</li>
+    <li><b>Depth and heat.</b> The depth slider takes light away colour by colour, reds first, as water does. Heat stress is measured in degree heating weeks and follows NOAA Coral Reef Watch's alert levels: bleaching from about 4, corals dying from 8, and the fish leave as their reef goes.</li>
+    <li><b>Learning.</b> Every creature and coral has a field-guide card, and the card draws the food web around it. Your logbook keeps what you've found on this device only, and spot-it sets you questions to answer by tapping.</li>
+    <li><b>Synthesised sound.</b> Water, bubbles, the crackle of snapping shrimp, damselfish pops and, in Hawaiʻi from December to April, humpback song are all generated live with the Web Audio API. No recordings are used.</li>
+    <li><b>Seeded and shareable.</b> Each reef grows from a seed. Share this reef copies a link that regrows the same one, and grow a new reef rolls another.</li>
   </ul>
   <h3>Controls</h3>
   <dl>
-    <dt>Tap a creature</dt><dd>Field-guide card with facts</dd>
+    <dt>Tap a creature or coral</dt><dd>Field-guide card, food web and a logbook entry</dd>
     <dt>Tap the water</dt><dd>Sprinkle food</dd>
     <dt><kbd>G</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Creature guide · flip through</dd>
     <dt><kbd>L</kbd></dt><dd>Choose your local reef</dd>
@@ -288,11 +297,14 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
     <dt>Hold still</dt><dd>Curious fish come and look</dd>
     <dt>Hover</dt><dd>Name a fish</dd>
     <dt><kbd>N</kbd> <kbd>V</kbd> <kbd>S</kbd></dt><dd>Night · visitor · sound</dd>
+    <dt><kbd>B</kbd></dt><dd>Blue light at night: corals fluoresce</dd>
+    <dt><kbd>D</kbd></dt><dd>Dive: depth, heat stress, dive light, spot-it</dd>
+    <dt>Swipe at night</dt><dd>Stir up glowing plankton</dd>
     <dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>Photo · 15-second clip</dd>
     <dt><kbd>H</kbd> <kbd>F</kbd></dt><dd>Hide interface · fullscreen</dd>
   </dl>
-  <p style="margin-top:14px">Add <code>?frame=4x5</code> or <code>?frame=9x16</code> to the address for Instagram-shaped framing.</p>
-  <div class="foot"><a href="../">← All pieces</a></div>
+  <p style="margin-top:14px">Photos are saved as postcards; press <kbd>H</kbd> first for a clean frame. Add <code>?frame=4x5</code> or <code>?frame=9x16</code> to the address for Instagram-shaped framing. If your device asks for reduced motion, everything moves more slowly.</p>
+  <div class="foot"><button id="iLink">Share this reef</button><button id="iSeed">Grow a new reef</button><a href="../">← All pieces</a><input id="iURL" readonly hidden aria-label="Link to this reef"></div>
 </aside>
 
 <noscript>This piece needs JavaScript.</noscript>
@@ -303,6 +315,8 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 // ───────────────────────────────────────────── utilities
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
+let SEED = params.has('seed') ? (parseInt(params.get('seed'), 36) || 0) : 0;   // ?seed= regrows a shared reef
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FRAME = params.get('frame');
 const HOUR = params.has('hour') ? +params.get('hour') : new Date().getHours() + new Date().getMinutes() / 60;
 const SUN0 = Math.min(.8, Math.max(.2, .2 + .6 * (HOUR - 6) / 12));
@@ -1821,7 +1835,7 @@ function feed(x, y) {
 const snow = [];
 function makeSnow() {
   snow.length = 0;
-  const n = Math.round(130 * AF * (HABN.snow || 1));
+  const n = Math.round(130 * AF * (HABN.snow || 1) * (RM ? .5 : 1));
   for (let i = 0; i < n; i++) snow.push({ x: R(0, W), y: R(0, H), z: R(-80, DEPTH), r: R(.4, 1.6), ph: R(0, TAU) });
 }
 function updateSnow(dt) {
@@ -1856,7 +1870,7 @@ function drawPuffs() {
     ctx.fillStyle = p.kind === 'ink' ? `rgba(18,14,22,${a * 1.3})` : `rgba(232,226,208,${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * s * (1 + p.t * (p.kind === 'ink' ? 1.6 : 1)), 0, TAU); ctx.fill();
   }
 }
-function spark(x, y, z) { if (sparks.length < 400) sparks.push({ x: x + R(-4, 4), y: y + R(-4, 4), z, t: 0, life: R(.8, 1.8), c: Math.random() < .85 ? [110, 235, 255] : [150, 255, 200] }); }
+function spark(x, y, z) { if (sparks.length < (RM ? 120 : 400)) sparks.push({ x: x + R(-4, 4), y: y + R(-4, 4), z, t: 0, life: R(.8, 1.8), c: Math.random() < .85 ? [110, 235, 255] : [150, 255, 200] }); }
 function updateSparks(dt) { for (const s of sparks) s.t += dt; for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].t > sparks[i].life) sparks.splice(i, 1); }
 function drawSparks() {
   if (!sparks.length) return;
@@ -2635,7 +2649,7 @@ function buildReef() {
   const c = RC.getContext('2d'); c.clearRect(0, 0, W, H);
   coralDraws = []; REC_CORAL = true; flDirty = true; reefGen++;
   applyHabitat();
-  const rnd = mulberry32(20261205 + (REGION_ID === 'aquarium' ? 0 : REGION_ORDER.indexOf(REGION_ID) * 101 + 7));
+  const rnd = mulberry32(20261205 + (REGION_ID === 'aquarium' ? 0 : REGION_ORDER.indexOf(REGION_ID) * 101 + 7) + SEED * 7919);
   const portrait = H > W * 1.1;
   const forms = HABN.land ? LANDS[HABN.land](portrait) : portrait ? [
     { x: .12, z: 1, w: .5, h: .2 }, { x: .88, z: 1, w: .55, h: .24 }, { x: .5, z: 1, w: .6, h: .07 },
@@ -3014,6 +3028,7 @@ function frame(now) {
   let dt = (now - last) / 1000; last = now;
   if (dt > .25) dt = .016;
   dt = Math.min(dt, .05);
+  if (RM) dt *= .65;   // prefers-reduced-motion: everything moves slower
   time += dt;
   // adaptive quality
   if (glOK) { frames++; slowT += dt > .03 ? dt : -dt * .5; slowT = Math.max(0, slowT); if (slowT > 2 && glQuality > .55) { glQuality *= .8; sizeGL(); slowT = 0; } }
@@ -3151,8 +3166,39 @@ function download(blob, name) {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+// creatures in frame, most prominent first, for the postcard caption
+function inShot() {
+  const seen = new Map(), add = (o, w) => { const n = nameOf(keyOf(o)), s = Array.isArray(n) ? n[0] : n; if (s) seen.set(s, (seen.get(s) || 0) + w); };
+  const on = o => o.x > 0 && o.x < W && o.y > 0 && o.y < H;
+  for (const f of fish) if (on(f) && f.hideA < .6 && !(f.goneA > .5)) add(f, depthScale(f.z));
+  for (const v of visitors) if (on(v) && (v.kind !== 'lobster' || NIGHT > .5)) add(v, 3);
+  return [...seen].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+}
+// P saves a postcard: the frame plus region, date and who's in shot. In clean mode (H, ?clean) it saves the bare frame.
 function photo() {
-  canvas.toBlob(b => { if (b) { download(b, `dailies-001-reef-${stamp()}.png`); toastMsg('Photo saved'); } }, 'image/png');
+  const save = (src, name) => src.toBlob(b => { if (b) { download(b, name); toastMsg(src === canvas ? 'Photo saved' : 'Postcard saved · press H first for a clean frame'); } }, 'image/png');
+  if (document.body.classList.contains('clean')) return save(canvas, `dailies-001-reef-${stamp()}.png`);
+  const w = canvas.width, h = canvas.height, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), s = Math.min(w, h) / 760, pad = 38 * s;
+  g.drawImage(canvas, 0, 0);
+  const band = 190 * s, fade = g.createLinearGradient(0, h - band * 1.6, 0, h);
+  fade.addColorStop(0, 'rgba(2,14,22,0)'); fade.addColorStop(1, 'rgba(2,14,22,.78)'); g.fillStyle = fade; g.fillRect(0, h - band * 1.6, w, band * 1.6);
+  g.fillStyle = '#eef8ff'; g.textBaseline = 'alphabetic';
+  g.font = `500 ${12 * s}px Inter, system-ui, sans-serif`;
+  const small = t => t.split('').join(String.fromCharCode(8202));
+  g.globalAlpha = .82; g.fillText(small('DAILIES  ·  NO. 001 — REEF'), pad, h - pad - 96 * s);
+  g.textAlign = 'right'; g.fillText('dailies-art.github.io/001-reef', w - pad, h - pad - 96 * s); g.textAlign = 'left'; g.globalAlpha = 1;
+  g.font = `400 ${54 * s}px "Instrument Serif", Georgia, serif`; g.fillText(REGION.name + (NIGHT > .5 ? ', by night' : ''), pad, h - pad - 40 * s);
+  const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  g.font = `400 ${14 * s}px Inter, system-ui, sans-serif`; g.globalAlpha = .86;
+  const names = inShot(), maxW = w - pad * 2; let line = date;
+  for (let i = 0; i < names.length; i++) {
+    const more = names.length - i - 1, next = line + (i ? ', ' : '  ·  ') + names[i];
+    if (g.measureText(next + (more ? `  +${more} more` : '')).width > maxW) { line += `  +${names.length - i} more`; break; }
+    line = next;
+  }
+  g.fillText(line, pad, h - pad); g.globalAlpha = 1;
+  save(c, `reef-postcard-${stamp()}.png`);
 }
 function startRec() {
   if (rec) return stopRec();
@@ -3235,6 +3281,25 @@ window.addEventListener('pointerup', e => {
   }
   if (e.pointerType !== 'mouse') ptr.on = false;
 });
+// share: a link that regrows this exact reef (region + seed + day/night)
+function reefURL() {
+  const u = new URL(location.origin + location.pathname), q = u.searchParams;
+  if (REGION_ID !== 'aquarium') q.set('region', REGION_ID);
+  if (SEED) q.set('seed', SEED.toString(36));
+  q.set('night', nightTarget > .5 ? '1' : '0');
+  return u.toString();
+}
+function shareLink() {
+  const url = reefURL(), title = `My ${REGION.name} reef · Dailies No. 001`;
+  const show = () => { const i = $('#iURL'); i.hidden = false; i.value = url; i.focus(); i.select(); toastMsg('Copy the link below'); };
+  const copy = () => navigator.clipboard ? navigator.clipboard.writeText(url).then(() => toastMsg('Link copied · it regrows this exact reef'), show) : show();
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title, url }).catch(() => {}); else copy();
+}
+function newReef() {
+  SEED = 1 + (Math.random() * 46655 | 0);
+  const u = new URL(location.href); u.searchParams.set('seed', SEED.toString(36)); history.replaceState(null, '', u);
+  closeInfo(); applyRegion(REGION_ID, false, 'Growing a new reef in');
+}
 function openInfo() { infoEl.classList.add('open'); infoEl.setAttribute('aria-hidden', 'false'); wake(); }
 function closeInfo() { infoEl.classList.remove('open'); infoEl.setAttribute('aria-hidden', 'true'); }
 function toggleNight() { nightTarget = nightTarget > .5 ? 0 : 1; $('#bNight').setAttribute('aria-pressed', nightTarget > .5); $('#bBlue').hidden = nightTarget < .5; toastMsg(nightTarget > .5 ? 'Night · lights off' : 'Day · lights on'); }
@@ -3244,13 +3309,15 @@ function fullscreen() { if (!document.fullscreenElement) (document.documentEleme
 $('#bDive').onclick = () => diveOpen() ? closeDive() : openDive();
 $('#bFeed').onclick = feedBtn; $('#bNight').onclick = toggleNight; $('#bBlue').onclick = toggleBlue; $('#bVisit').onclick = visitorBtn; $('#bSound').onclick = () => toggleSound();
 $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec; $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen;
-$('#info .close').onclick = closeInfo;
+$('#info .close').onclick = closeInfo; $('#iLink').onclick = shareLink; $('#iSeed').onclick = newReef;
 $('#iLog').onclick = e => { if (e.target.id === 'iShare') shareLog(); };
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('#bFull').style.display = 'none';
 $('#bSound .w').style.display = 'none';
 window.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  const k = e.key.toLowerCase();
+  const k = e.key.toLowerCase(), tg = e.target;
+  if (k !== 'escape' && tg.closest && tg.closest('input,select,textarea')) return;
+  if ((k === ' ' || k === 'enter') && tg.closest && tg.closest('button,a,[role=button]')) return;
   if (k === ' ') { e.preventDefault(); feedBtn(); }
   else if (k === 'n') toggleNight(); else if (k === 'b') toggleBlue(); else if (k === 'd') diveOpen() ? closeDive() : openDive(); else if (k === 'v') visitorBtn(); else if (k === 's') toggleSound();
   else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
@@ -4033,7 +4100,7 @@ function renderInfoLists() {
   $('#iRegion').textContent = REGION.name;
   for (const el of document.querySelectorAll('#info li[data-k]')) el.onclick = () => { closeInfo(); meet(el.dataset.k); };
 }
-function applyRegion(id, boot) {
+function applyRegion(id, boot, kicker) {
   REGION_ID = REGIONS[id] ? id : 'aquarium'; REGION = REGIONS[REGION_ID];
   const SCH = new Set([REGION.school, ...(REGION.schools || [])]);
   for (const k in SPECIES) { const s = SPECIES[k]; s.school = SCH.has(k) || !!(s.group && SCH.has(s.group.key)); }
@@ -4043,7 +4110,7 @@ function applyRegion(id, boot) {
   $('#bWhere').dataset.tip = `${REGION.name} · L`;
   if (boot) return;
   const lo = !document.body.classList.contains('clean') && !rec;
-  if (lo) showLoader('Moving the tank to');
+  if (lo) showLoader(kicker || 'Moving the tank to');
   visitors.length = 0; nextVisit = 20;
   buildReef(); buildScenery(); makeFar(); populate(); makeSnow();
   if (lo) loaderDone(2300);
@@ -4360,6 +4427,30 @@ function renderMap() {
   for (const g of el.querySelectorAll('g[data-r]')) { g.onclick = () => chooseRegion(g.dataset.r); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chooseRegion(g.dataset.r); } }; }
 }
 
+// ── accessibility: focus moves into a panel when it opens and back when it closes; closed panels are inert
+const PANELS = [infoEl, whereEl, diveEl, cardEl];
+let focusBack = null;
+const panelObs = new MutationObserver(ms => {
+  for (const m of ms) {
+    const el = m.target, open = el.classList.contains('open');
+    if (open === !!el._open) continue;
+    el._open = open; el.inert = !open;
+    if (el === cardEl) continue;                       // the creature card is a live region: it doesn't steal focus
+    if (open) { focusBack = document.activeElement; const b = el.querySelector('.close'); if (b) b.focus({ preventScroll: true }); }
+    else if (el.contains(document.activeElement)) { if (focusBack && focusBack.isConnected && focusBack !== document.body) focusBack.focus({ preventScroll: true }); else document.activeElement.blur(); }
+  }
+});
+for (const p of PANELS) { p.inert = !p.classList.contains('open'); p._open = !p.inert; panelObs.observe(p, { attributes: true, attributeFilter: ['class'] }); }
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const p = PANELS.find(p => p !== cardEl && p.classList.contains('open') && p.contains(document.activeElement));
+  if (!p) return;
+  const f = [...p.querySelectorAll('button,a[href],input,select,[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.getClientRects().length);
+  if (!f.length) return;
+  const a = f[0], z = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+  else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+});
 function rebuild(initial) {
   const ow = W, oh = H;
   layout(); buildReef(); buildScenery(); makeFar();
@@ -4389,7 +4480,7 @@ function boot() {
   }
 }
 if (useLoader) requestAnimationFrame(() => setTimeout(boot, 30)); else boot();
-window.__reef = { toggleBlue, torch, reefHit, logFind, shareLog, renderInfoLists, get coralDraws() { return coralDraws; }, log: () => LOG, caves: () => caveSpots.length, shelters: () => shelterSpots.length, schools, hideLoader, loaderOn, applyRegion, nearestRegion, openWhere, REGIONS, region: () => REGION_ID, select, meet, drawPortrait, closeCard, hitTest, sel, anemone: () => anemone, perf, fish, visitors, spawnVisitor, feed, startleAt, get W() { return W; }, get H() { return H; }, canvas };
+window.__reef = { reefURL, newReef, shareLink, inShot, photo, get SEED() { return SEED; }, toggleBlue, torch, reefHit, logFind, shareLog, renderInfoLists, get coralDraws() { return coralDraws; }, log: () => LOG, caves: () => caveSpots.length, shelters: () => shelterSpots.length, schools, hideLoader, loaderOn, applyRegion, nearestRegion, openWhere, REGIONS, region: () => REGION_ID, select, meet, drawPortrait, closeCard, hitTest, sel, anemone: () => anemone, perf, fish, visitors, spawnVisitor, feed, startleAt, get W() { return W; }, get H() { return H; }, canvas };
 })();
 </script>
 </body>

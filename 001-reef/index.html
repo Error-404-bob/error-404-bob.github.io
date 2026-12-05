@@ -31,6 +31,8 @@ body.clean .ui{opacity:0!important;pointer-events:none}
 #dock{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 10px 40px rgba(0,10,20,.3)}
 #dock button{all:unset;cursor:pointer;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--ink);transition:background .2s,transform .15s;position:relative}
 #dock button:hover{background:rgba(255,255,255,.12)}
+#dock button[hidden]{display:none}
+#bBlue[aria-pressed=true]{background:rgba(90,130,255,.45)!important}
 #dock button:active{transform:scale(.9)}
 #dock button[aria-pressed=true]{background:rgba(255,255,255,.2)}
 #dock button:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:-2px}
@@ -101,6 +103,10 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 #card .here{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:12.5px;line-height:1.5;color:var(--mute)}
 #card .here b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:500;margin-bottom:3px}
 #info .res li[data-k]{cursor:pointer;border-radius:6px}
+#info .res li.got b::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fe3d0;box-shadow:0 0 8px #7fe3d0;margin:0 8px 2px 0}
+#iLog .lg{font-family:var(--serif);font-size:22px;color:var(--ink)}#iLog .lg b{font-weight:400;font-size:34px}
+#iLog .lb{height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin:8px 0 10px;overflow:hidden}#iLog .lb i{display:block;height:100%;background:#7fe3d0}
+#iLog button{all:unset;cursor:pointer;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 14px;margin-top:4px}#iLog button:hover{background:rgba(255,255,255,.08)}
 #scene.hot{cursor:pointer}
 #where{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 70px);transform:translate(-50%,14px);width:min(420px,calc(100% - 20px));max-height:calc(100% - 140px);overflow-y:auto;padding:22px 20px 16px;border-radius:20px;background:rgba(3,18,29,.82);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,8,16,.45);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;touch-action:pan-y}
 #where.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -166,12 +172,13 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
   <div class="no">No. 001 · 5 December 2026</div>
   <h1>Reef</h1>
   <p>A living aquarium, grown from code. Thirty-odd residents and the occasional visitor.</p>
-  <div class="hint"><i></i>Tap a creature to meet it · tap the water to feed</div>
+  <div class="hint"><i></i>Tap a creature or coral to meet it · tap the water to feed</div>
 </section>
 
 <nav id="dock" class="ui auto" aria-label="Controls">
   <button id="bFeed" data-tip="Feed · Space" aria-label="Feed the fish"><svg viewBox="0 0 24 24"><path d="M7 4h10l-1 4H8z"/><path d="M8 8v10a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8"/><circle cx="6" cy="14" r=".6"/><circle cx="4.5" cy="18" r=".6"/><circle cx="19" cy="15" r=".6"/></svg></button>
   <button id="bNight" data-tip="Day / night · N" aria-pressed="false" aria-label="Toggle night"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+  <button id="bBlue" data-tip="Blue light · B" aria-pressed="false" aria-label="Blue light: make the corals fluoresce" hidden><svg viewBox="0 0 24 24"><path d="M8 3h8v4l-2 3v10h-4V10L8 7z"/><path d="M12 13v3"/><path d="M4 4l2 2M20 4l-2 2"/></svg></button>
   <button id="bVisit" data-tip="Call a visitor · V" aria-label="Call a visitor"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.7 1.8 1.8.7-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7z"/></svg></button>
   <button id="bGuide" data-tip="Creatures · G" aria-label="Browse the creatures"><svg viewBox="0 0 24 24"><path d="M2.5 12c2.6-4 7.6-5.6 11.5-3.2L19.5 6v12L14 15.2C10.1 17.6 5.1 16 2.5 12z"/><circle cx="7.4" cy="11.2" r=".9" fill="currentColor"/></svg></button>
   <button id="bWhere" data-tip="Your local reef · L" aria-label="Choose your local reef"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></button>
@@ -218,6 +225,8 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
   <h2>Reef</h2>
   <p class="lede">An aquarium that never needs cleaning. Every fish is drawn from nothing, sixty times a second. There are no images and no 3D models, just a flexing spine, a handful of curves and a lot of small decisions.</p>
   <span class="region" id="iRegion"></span>
+  <h3>Logbook</h3>
+  <div id="iLog"></div>
   <h3>Residents <span style="text-transform:none;letter-spacing:0;color:var(--mute);font-weight:400">· tap one to meet it</span></h3>
   <ul class="res" id="iRes"></ul>
   <h3>Visitors</h3>
@@ -2349,6 +2358,7 @@ function grade(r, g, b) {
   return [((l + (r - l) * GRADE_S) - 128) * GRADE_C + 128, ((l + (g - l) * GRADE_S) - 128) * GRADE_C + 128, ((l + (b - l) * GRADE_S) - 128) * GRADE_C + 128];
 }
 function bake(c, fog, y, a = 1, k = 1) {
+  if (FLUO) { const l = Math.min(1.2, k); return `rgba(${Math.min(255, FLUO[0] * l) | 0},${Math.min(255, FLUO[1] * l) | 0},${Math.min(255, FLUO[2] * l) | 0},${a})`; }
   const w = waterAt(y, 0), l = k * (1 - .28 * clamp(y / H, 0, 1));
   const q = grade(clamp(c[0] * l, 0, 255) * (1 - fog) + w[0] * fog, clamp(c[1] * l, 0, 255) * (1 - fog) + w[1] * fog, clamp(c[2] * l, 0, 255) * (1 - fog) + w[2] * fog);
   return `rgba(${clamp(q[0], 0, 255) | 0},${clamp(q[1], 0, 255) | 0},${clamp(q[2], 0, 255) | 0},${a})`;
@@ -2406,7 +2416,15 @@ function rockBlob(c, b, base, fog, rnd, s, dark = 1) {
   c.stroke();
   return pts.filter(p => Math.sin(p[2]) < -.55 && p[1] < base - 4);
 }
+// every coral drawn into the reef is recorded, so it can be tapped and so the blue light can redraw it glowing
+let coralDraws = [], REC_CORAL = false;
 function coral(c, type, x, y, s, fog, rnd, dark = 1) {
+  if (!REC_CORAL) return coralRaw(c, type, x, y, s, fog, rnd, dark);
+  const sd = (rnd() * 4294967296) >>> 0;
+  coralDraws.push({ ty: type, x, y, s, fog, sd, dark });
+  coralRaw(c, type, x, y, s, fog, mulberry32(sd), dark);
+}
+function coralRaw(c, type, x, y, s, fog, rnd, dark = 1) {
   const pal = CORAL[type] || BASE_CORAL[type], col = pal[(rnd() * pal.length) | 0];
   const B = (k = 1, a = 1) => bake(col, fog, y, a, k * dark);
   const tipK = TIPS.length && rnd() < .55 ? 1 + ((rnd() * TIPS.length) | 0) : 0;
@@ -2578,6 +2596,7 @@ function coral(c, type, x, y, s, fog, rnd, dark = 1) {
 function buildReef() {
   RC.width = Math.max(1, Math.round(W)); RC.height = Math.max(1, Math.round(H));
   const c = RC.getContext('2d'); c.clearRect(0, 0, W, H);
+  coralDraws = []; REC_CORAL = true; flDirty = true;
   applyHabitat();
   const rnd = mulberry32(20261205 + (REGION_ID === 'aquarium' ? 0 : REGION_ORDER.indexOf(REGION_ID) * 101 + 7));
   const portrait = H > W * 1.1;
@@ -2697,6 +2716,7 @@ function buildReef() {
       if (SHELTER_T.has(ty)) shelterSpots.push({ x, y: y - 14 * s, z });
       if (rnd() < .6) coral(c, big[(rnd() * big.length) | 0], x + (rnd() - .5) * 50 * s, y + 3 * s, s * (.9 + rnd() * .4), fog, rnd, .85);
     }); }
+  REC_CORAL = false;
   if (glOK) uploadRock();
   buildForeground();
 }
@@ -2961,6 +2981,7 @@ function frame(now) {
   // adaptive quality
   if (glOK) { frames++; slowT += dt > .03 ? dt : -dt * .5; slowT = Math.max(0, slowT); if (slowT > 2 && glQuality > .55) { glQuality *= .8; sizeGL(); slowT = 0; } }
   NIGHT += (nightTarget - NIGHT) * Math.min(1, dt * 1.2);
+  updateTorch(dt);
   current = .1 * Math.sin(time * .13) + .04 * Math.sin(time * .41);
   SUN = SUN0 + .04 * Math.sin(time * .021);
   ptr.still += dt;
@@ -2997,11 +3018,12 @@ function render(dt) {
   for (const o of sceneList) o.draw();
   drawPuffs();
   drawBeams();
-  drawSparks();
-  drawRing(dt);
   drawSnow(true);
   ctx.drawImage(FGC, 0, 0, W, H);
   if (NIGHT > .01) { ctx.globalAlpha = NIGHT; ctx.drawImage(FGN, 0, 0, W, H); ctx.globalAlpha = 1; }
+  drawTorch();
+  drawSparks();
+  drawRing(dt);
   drawRipples(dt);
   ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = glare; ctx.fillRect(0, 0, W, H);
@@ -3119,7 +3141,7 @@ let toastT = 0, tagTarget = null;
 function toastMsg(html, sticky) { toastEl.innerHTML = html; toastEl.classList.add('on'); clearTimeout(toastT); if (!sticky) toastT = setTimeout(() => toastEl.classList.remove('on'), 1800); else toastT = setTimeout(() => toastEl.classList.remove('on'), 1200); }
 function updateTag() {
   let best = null;
-  if (ptr.on && ptr.mouse && !ptr.down && ptr.speed < 900) best = hitTest(ptr.x, ptr.y, 4);
+  if (ptr.on && ptr.mouse && !ptr.down && ptr.speed < 900) best = hitTest(ptr.x, ptr.y, 4) || reefHit(ptr.x, ptr.y);
   canvas.classList.toggle('hot', !!best);
   if (best && best === sel.obj) best = null;
   if (best !== tagTarget) {
@@ -3156,7 +3178,7 @@ window.addEventListener('pointermove', e => {
   ptr.x = x; ptr.y = y; ptr.on = x >= 0 && y >= 0 && x <= W && y <= H; ptr.mouse = e.pointerType === 'mouse';
   if (inst > 70) ptr.still = 0;
   if (ptr.on && ptr.speed > 1500 * U && time - ptr.lastStartle > .5 && (ptr.down || ptr.mouse)) { startleAt(x, y, 1); start(); }
-  if (ptr.on && NIGHT > .5 && inst > 200 && Math.random() < .5) spark(x, y, 20);
+  if (ptr.on && NIGHT > .5 && inst > 120) for (let i = 0, n = 1 + Math.min(4, inst / 400 | 0); i < n; i++) spark(x + R(-16, 16) * U, y + R(-12, 12) * U, 20);
   if (e.pointerType === 'mouse') wake();
 });
 canvas.addEventListener('pointerleave', () => { ptr.on = false; });
@@ -3166,8 +3188,8 @@ window.addEventListener('pointerup', e => {
   const [x, y] = toPos(e);
   if (Math.hypot(x - ptr.sx, y - ptr.sy) < 14 && performance.now() - ptr.st < 600) {
     if (audio.A) audio.A.resume();
-    const hit = hitTest(x, y, e.pointerType === 'mouse' ? 4 : 16 * U);
-    if (hit) select(hit);
+    const hit = hitTest(x, y, e.pointerType === 'mouse' ? 4 : 16 * U) || reefHit(x, y, e.pointerType === 'mouse' ? 0 : 8 * U);
+    if (hit) { select(hit); if (!hit.reef) logFind(keyOf(hit)); }
     else if (cardOpen()) closeCard();
     else { feed(x, y); start(); }
   }
@@ -3175,20 +3197,21 @@ window.addEventListener('pointerup', e => {
 });
 function openInfo() { infoEl.classList.add('open'); infoEl.setAttribute('aria-hidden', 'false'); wake(); }
 function closeInfo() { infoEl.classList.remove('open'); infoEl.setAttribute('aria-hidden', 'true'); }
-function toggleNight() { nightTarget = nightTarget > .5 ? 0 : 1; $('#bNight').setAttribute('aria-pressed', nightTarget > .5); toastMsg(nightTarget > .5 ? 'Night · lights off' : 'Day · lights on'); }
+function toggleNight() { nightTarget = nightTarget > .5 ? 0 : 1; $('#bNight').setAttribute('aria-pressed', nightTarget > .5); $('#bBlue').hidden = nightTarget < .5; toastMsg(nightTarget > .5 ? 'Night · lights off' : 'Day · lights on'); }
 function visitorBtn() { const k = spawnVisitor(); toastMsg(VMSG[k]); nextVisit = Math.max(nextVisit, 40); start(); }
 function feedBtn() { feed(R(.25, .75) * W, surfaceY + R(30, 80) * U); start(); }
 function fullscreen() { if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => {})).call(document.documentElement); else document.exitFullscreen(); }
-$('#bFeed').onclick = feedBtn; $('#bNight').onclick = toggleNight; $('#bVisit').onclick = visitorBtn; $('#bSound').onclick = () => toggleSound();
+$('#bFeed').onclick = feedBtn; $('#bNight').onclick = toggleNight; $('#bBlue').onclick = toggleBlue; $('#bVisit').onclick = visitorBtn; $('#bSound').onclick = () => toggleSound();
 $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec; $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen;
 $('#info .close').onclick = closeInfo;
+$('#iLog').onclick = e => { if (e.target.id === 'iShare') shareLog(); };
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('#bFull').style.display = 'none';
 $('#bSound .w').style.display = 'none';
 window.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
   if (k === ' ') { e.preventDefault(); feedBtn(); }
-  else if (k === 'n') toggleNight(); else if (k === 'v') visitorBtn(); else if (k === 's') toggleSound();
+  else if (k === 'n') toggleNight(); else if (k === 'b') toggleBlue(); else if (k === 'v') visitorBtn(); else if (k === 's') toggleSound();
   else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
   else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { closeInfo(); closeCard(); closeWhere(); }
   else if (k === 'g') guideBtn(); else if (k === 'l') whereOpen() ? closeWhere() : openWhere();
@@ -3278,8 +3301,9 @@ const spawnArg = k => isRay(k) ? 'ray' : k === 'jelly' ? 'jellies' : k === 'turt
 const nameOf = k => (REGION.alias && REGION.alias[k]) || (SPECIES[k] ? [SPECIES[k].name, SPECIES[k].latin] : VNAMES[k]);
 const nightOnly = k => k === 'lobster' || !!(SPECIES[k] && SPECIES[k].nightOnly);
 const keyOf = o => o.sp ? o.sp.key : o === anemone ? anemone.key : o.key || o.kind;
-const alive = o => !!o && (o === anemone || (o.sp ? fish.includes(o) : visitors.includes(o) && !o.done));
+const alive = o => !!o && (o.reef || o === anemone || (o.sp ? fish.includes(o) : visitors.includes(o) && !o.done));
 function liveOf(k, prefer) {
+  if (isReef(k)) return prefer && prefer.reef && prefer.key === k ? prefer : reefLive(k);
   if (prefer && alive(prefer) && keyOf(prefer) === k) return prefer;
   if (isAnem(k)) return anemone && anemone.key === k ? anemone : null;
   let best = null, bd = 1e9;
@@ -3319,14 +3343,14 @@ function showCard(k) {
   $('#cSize').textContent = F.size; $('#cDiet').textContent = F.diet; $('#cHome').textContent = F.home;
   $('#cFacts').innerHTML = (note ? [...F.facts, note] : F.facts).map(t => `<li>${t}</li>`).join('');
   $('#cHere').innerHTML = `<b>In this piece</b>${F.here}`;
-  $('#cIdx').textContent = `${ORDER.indexOf(k) + 1} / ${ORDER.length}`;
+  const RK = isReef(k) ? reefKeys() : ORDER; $('#cIdx').textContent = `${RK.indexOf(k) + 1} / ${RK.length}`;
   updateRole();
   if (!cardOpen()) { cardEl.classList.add('open'); cardEl.setAttribute('aria-hidden', 'false'); sizePortrait(); }
   cardEl.scrollTop = 0;
 }
 function updateRole() {
   const k = sel.key; if (!k) return;
-  $('#cRole').textContent = !isVisitor(k) ? (nightOnly(k) ? 'Resident · out at night' : 'Resident') : sel.obj ? 'Visitor · here now' : 'Visitor · away';
+  $('#cRole').textContent = isReef(k) ? FACTS[k].role : !isVisitor(k) ? (nightOnly(k) ? 'Resident · out at night' : 'Resident') : sel.obj ? 'Visitor · here now' : 'Visitor · away';
 }
 function select(o, k) {
   k = k || keyOf(o); o = o || liveOf(k);
@@ -3337,8 +3361,9 @@ function select(o, k) {
   tagEl.classList.remove('on'); start(); wake();
 }
 function cycle(d) {
-  let i = ORDER.indexOf(sel.key); if (i < 0) i = d > 0 ? -1 : 0;
-  const k = ORDER[(i + d + ORDER.length) % ORDER.length];
+  const L = isReef(sel.key) ? reefKeys() : ORDER;
+  let i = L.indexOf(sel.key); if (i < 0) i = d > 0 ? -1 : 0;
+  const k = L[(i + d + L.length) % L.length];
   select(liveOf(k), k);
 }
 function closeCard() { cardEl.classList.remove('open'); cardEl.setAttribute('aria-hidden', 'true'); sel.key = null; sel.obj = null; }
@@ -3356,6 +3381,7 @@ $('#cPrev').onclick = () => cycle(-1); $('#cNext').onclick = () => cycle(1); $('
 // selection ring, drawn into the scene
 function ringOf(o) {
   const s = depthScale(o.z);
+  if (o.reef) return [o.x, o.y - 18 * o.s, 36 * o.s];
   if (o.sp) return [o.x - Math.cos(o.yaw) * o.sp.L * U * o.size * s * .12, o.y, o.sp.L * U * o.size * s * (.62 + o.infl * .2)];
   if (o === anemone) return [o.x, o.baseY() - 40 * U * s, 78 * U * s];
   if (o.kind === 'jelly') return [o.x, o.y + o.r * .5, o.r * 1.5];
@@ -3382,7 +3408,7 @@ function sizePortrait() { pDPR = Math.min(2, devicePixelRatio || 1); pW = pcv.cl
 window.addEventListener('resize', () => cardOpen() && sizePortrait());
 function specimen(k) {
   if (sel.spec[k]) return sel.spec[k];
-  const o = k === 'turtle' ? new Turtle() : isRay(k) ? new Ray() : k === 'jelly' ? new Jelly(0, 0, DEPTH * .3) : k === 'octopus' ? new Octopus(0, DEPTH * .3) : k === 'lobster' ? new Lobster() : k === 'sealion' ? new SeaLion() : new Fish(SPECIES[k], 0, 0, DEPTH * .3);
+  const o = isReef(k) ? { reef: true, key: k, ty: k.slice(5), z: DEPTH * .3, r: 46 * U, ph: 0, draw() { coralRaw(ctx, this.ty, 0, 30 * U, 1.3 * U, 0, mulberry32(11), 1); } } : k === 'turtle' ? new Turtle() : isRay(k) ? new Ray() : k === 'jelly' ? new Jelly(0, 0, DEPTH * .3) : k === 'octopus' ? new Octopus(0, DEPTH * .3) : k === 'lobster' ? new Lobster() : k === 'sealion' ? new SeaLion() : new Fish(SPECIES[k], 0, 0, DEPTH * .3);
   if (o.sp) { o.beat = .6; o.size = 1; }
   o.spec = true; return (sel.spec[k] = o);
 }
@@ -3418,7 +3444,7 @@ function measureAt(o, q) {
 }
 function drawPortrait(dt) {
   if (!cardOpen() || !sel.key || !pW) return;
-  const k = sel.key; let src = sel.obj && alive(sel.obj) ? sel.obj : null;
+  const k = sel.key; let src = sel.obj && alive(sel.obj) && !sel.obj.reef ? sel.obj : null;
   if (!src) {
     src = isAnem(k) ? anemone : specimen(k);
     if (!src) return;
@@ -3684,6 +3710,243 @@ const REGION_NOTES = {
 
 // ───────────────────────────────────────────── your local reef: pick or locate
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+// ── reef life cards: tap a coral, sponge, sea fan or urchin
+const REEF_NAMES = {
+  branch: ['Branching coral', 'Acropora & Pocillopora'], stag: ['Staghorn coral', 'Acropora'], table: ['Table coral', 'Acropora hyacinthus'],
+  elkhorn: ['Elkhorn coral', 'Acropora palmata'], massive: ['Boulder coral', 'Porites'], brain: ['Brain coral', 'Platygyra & Diploria'],
+  plate: ['Plate coral', 'Montipora'], soft: ['Soft coral', 'Octocorallia'], leather: ['Leather coral', 'Sarcophyton'],
+  fan: ['Sea fan', 'Gorgoniidae & kin'], rod: ['Sea rod', 'Plexaura & kin'], barrel: ['Giant barrel sponge', 'Xestospongia muta'],
+  tube: ['Tube sponge', 'Aplysina & Callyspongia'], urchin: ['Sea urchin', 'Echinoidea'], lobe: ['Lobe coral', 'Porites lobata'],
+  cauli: ['Cauliflower coral', 'Pocillopora meandrina'], pencil: ['Finger coral', 'Porites compressa'], algae: ['Seaweed', 'Sargassum & others'],
+  polyp: ['Orange cup coral', 'Tubastraea coccinea'],
+};
+const RB = 'Reef builder', RL = 'Reef life', ZOOX = 'Sugars from algae in its tissue; plankton at night';
+const REEF_FACTS = {
+  branch: { role: RB, size: 'Colonies to 2 m', diet: ZOOX, home: 'Tropical reefs',
+    facts: ['A coral is a colony of tiny animals called polyps, each a few millimetres across, all sharing one limestone skeleton.',
+      'Algae called zooxanthellae live inside its tissue and make food from sunlight. They give the coral most of its energy and its colour.',
+      'Branching corals grow fast, and their branches are a hiding place for small fish.'],
+    here: 'Chromis and other small fish dive into the branches when you startle them.' },
+  stag: { role: RB, size: 'Thickets many metres across', diet: ZOOX, home: 'Tropical reefs',
+    facts: ['It can grow 10–20 cm a year, one of the fastest of all corals.',
+      'Broken branches can reattach and grow into new colonies. Coral gardeners use this to grow fragments in nurseries and replant damaged reefs.',
+      'In the Caribbean, staghorn has lost most of its cover since the 1970s and is now Critically Endangered.'],
+    here: 'Small fish shelter in its branches, and sleep there at night.' },
+  table: { role: RB, size: 'Up to 3 m across', diet: ZOOX, home: 'Indo-Pacific & Red Sea reefs',
+    facts: ['Its flat top spreads wide to catch the light, and fish shelter in the shade underneath.',
+      'It is among the first corals to bleach when the water gets too warm.',
+      'Each table grows from a single short stalk.'],
+    here: 'Fish hang in the shade under its plate.' },
+  elkhorn: { role: RB, status: 'CR', size: 'Colonies to 4 m across', diet: ZOOX, home: 'Caribbean & W. Atlantic',
+    facts: ['Its thick, flat branches once formed the shallow crest of most Caribbean reefs, breaking waves before they reached the shore.',
+      'Disease, bleaching and storms have killed most of it since the 1980s. It is Critically Endangered.',
+      'Its branches can grow 5–10 cm a year.'],
+    here: 'It grows on the shallow reef, branches turned into the swell.' },
+  massive: { role: RB, size: 'Boulders several metres across', diet: ZOOX, home: 'Tropical reefs',
+    facts: ['Boulder corals grow only about a centimetre a year, so a big one can be centuries old.',
+      'Like tree rings, yearly bands in its skeleton record the sea temperatures of the past.',
+      'Christmas tree worms often live in its surface.'],
+    here: 'A slow-growing dome, pitted with polyps.' },
+  brain: { role: RB, size: 'Up to 2 m across', diet: ZOOX, home: 'Tropical reefs',
+    facts: ['Its winding valleys are rows of polyps that share a long, continuous groove.',
+      'At night tentacles reach out of the grooves to catch plankton.',
+      'Brain corals grow slowly and can live for hundreds of years.'],
+    here: 'Tap the water at night and its polyps are out feeding.' },
+  plate: { role: RB, size: 'Whorls several metres across', diet: ZOOX, home: 'Indo-Pacific reefs',
+    facts: ['Corals in dimmer water often grow flat, like solar panels, to catch more light.',
+      'Its plates overlap in whorls that can cover large areas of the slope.',
+      'Its polyps are tiny, so the surface looks almost smooth.'],
+    here: 'Thin plates layered like a stack of dishes.' },
+  soft: { role: RL, size: 'Up to 1 m', diet: 'Plankton; some also get sugars from algae', home: 'Tropical reefs',
+    facts: ['Soft corals have no stony skeleton. Tiny limestone spikes called sclerites stiffen their tissue.',
+      'Each polyp has eight feathery tentacles, which is why they are called octocorals.',
+      'The bright red and purple soft corals of the Red Sea have no algae and feed only on what the current brings.'],
+    here: 'It sways in the current with its polyps open.' },
+  leather: { role: RL, size: 'Up to 1 m', diet: ZOOX, home: 'Indo-Pacific & Red Sea reefs',
+    facts: ['When its polyps are pulled in, its cap looks as smooth as leather. When they open, it turns fuzzy.',
+      'It keeps other corals at a distance with toxic chemicals.',
+      'Like stony corals, it gets much of its food from algae living in its tissue.'],
+    here: 'A fleshy mushroom cap among the stony corals.' },
+  fan: { role: RL, size: 'Over 1 m across', diet: 'Plankton', home: 'Tropical reefs',
+    facts: ['A sea fan is a colony of polyps on a flexible mesh. It grows across the current so its polyps can catch passing plankton.',
+      'Its skeleton is made of a tough protein called gorgonin, not limestone.',
+      'On some Indo-Pacific fans live pygmy seahorses, which match the fan’s colour and bumps.'],
+    here: 'It stands across the current on the reef wall.' },
+  rod: { role: RL, size: 'Up to 2 m tall', diet: 'Plankton; sugars from algae', home: 'Caribbean & W. Atlantic',
+    facts: ['Sea rods and sea plumes are soft corals that make Caribbean reefs look like underwater forests.',
+      'They bend with the surge instead of resisting it.',
+      'They have held up better than stony corals as Caribbean reefs have changed.'],
+    here: 'Its branches sway in the surge.' },
+  barrel: { role: RL, size: 'Taller than a person', diet: 'Bacteria filtered from the water', home: 'Caribbean & W. Atlantic',
+    facts: ['Sponges are animals, among the simplest there are. They have no organs, only cells that pump water through their bodies to filter food.',
+      'Some giant barrel sponges are thought to be more than 2,000 years old, earning them the name redwoods of the reef.',
+      'Water leaves through the big opening at the top.'],
+    here: 'A huge barrel on the reef, quietly pumping water.' },
+  tube: { role: RL, size: 'Up to 1.5 m', diet: 'Bacteria filtered from the water', home: 'Tropical reefs',
+    facts: ['Sponges draw water in through tiny pores and push it out through the opening at the top, eating bacteria on the way.',
+      'Many make chemicals that taste bad to fish, and some of these have been developed into medicines.',
+      'Hawksbill turtles eat sponges, glassy spikes and all.'],
+    here: 'Tubes of sponge rising from the reef.' },
+  urchin: { role: RL, size: 'Spines to 30 cm', diet: 'Algae', home: 'Reefs worldwide',
+    facts: ['It scrapes algae off the rock with five teeth set in a ring, a mouth known as Aristotle’s lantern.',
+      'By keeping seaweed down, urchins leave space for young corals to settle.',
+      'In 1983 a disease killed almost all the long-spined urchins in the Caribbean, and seaweed took over many reefs.'],
+    here: 'It grazes the rock among the corals.' },
+  lobe: { role: RB, size: 'Boulders several metres across', diet: ZOOX, home: 'Pacific reefs',
+    facts: ['It is the main reef builder in Hawaiʻi, growing in big rounded lobes and boulders.',
+      'It grows about a centimetre a year, so a large colony can be centuries old.',
+      'Parrotfish bite it and leave pale scrape marks.'],
+    here: 'Big rounded lobes of living rock.' },
+  cauli: { role: RB, size: 'Heads to 60 cm', diet: ZOOX, home: 'Indo-Pacific, including Hawaiʻi',
+    facts: ['It is one of the first corals to settle on new lava flows in Hawaiʻi.',
+      'Small guard crabs live between its branches and fend off coral-eating sea stars.',
+      'Hawkfish perch on its knobbly heads to watch for prey.'],
+    here: 'Knobbly heads dotted over the reef.' },
+  pencil: { role: RB, size: 'Thickets many metres across', diet: ZOOX, home: 'Hawaiʻi only',
+    facts: ['It grows in dense thickets of finger-thick branches in calm Hawaiian bays.',
+      'It is found only in Hawaiʻi.',
+      'Its thickets are a nursery for young fish.'],
+    here: 'A thicket of finger-thick branches.' },
+  algae: { role: RL, size: 'Up to 1 m', diet: 'Sunlight and nutrients from the water', home: 'Reefs worldwide',
+    facts: ['Seaweeds are algae. They have no roots and take their nutrients straight from the water.',
+      'On the cool, nutrient-rich rocky reefs of the Eastern Pacific, seaweeds grow alongside the corals.',
+      'Too much seaweed smothers corals, which is why grazers such as parrotfish, tangs and urchins matter so much.'],
+    here: 'It sways on the rocks and is grazed by tangs and damselfish.' },
+  polyp: { role: RL, size: 'Cups about 1 cm across', diet: 'Plankton', home: 'Eastern Pacific & Indo-Pacific',
+    facts: ['It has no algae in its tissue, so it can live in caves and on shaded walls where other corals cannot.',
+      'At night its yellow tentacles open to catch plankton.',
+      'Carried on ships and oil rigs, it has spread into the Atlantic, where it crowds out native corals.'],
+    here: 'Clusters of orange cups on the rock.' },
+};
+for (const t in REEF_NAMES) { VNAMES['reef-' + t] = REEF_NAMES[t]; FACTS['reef-' + t] = Object.assign({ status: '' }, REEF_FACTS[t]); }
+const isReef = k => !!k && k.startsWith('reef-');
+const reefObj = d => d.obj || (d.obj = { reef: true, key: 'reef-' + d.ty, x: d.x, y: d.y, z: d.fog * DEPTH, s: d.s });
+function reefHit(x, y, pad = 0) {
+  for (let i = coralDraws.length - 1; i >= 0; i--) {
+    const d = coralDraws[i]; if (!REEF_NAMES[d.ty]) continue;
+    const wide = d.ty === 'table' || d.ty === 'plate' || d.ty === 'massive' || d.ty === 'lobe' || d.ty === 'elkhorn', tall = d.ty === 'fan' || d.ty === 'rod' || d.ty === 'algae' || d.ty === 'tube' || d.ty === 'barrel' || d.ty === 'soft';
+    const w = (wide ? 44 : 26) * d.s + pad, h = (tall ? 80 : 44) * d.s + pad;
+    if (Math.abs(x - d.x) < w && y < d.y + 6 * d.s + pad && y > d.y - h) return reefObj(d);
+  }
+  return null;
+}
+function reefKeys() { const seen = []; for (const d of coralDraws) { const k = 'reef-' + d.ty; if (REEF_NAMES[d.ty] && !seen.includes(k)) seen.push(k); } return seen; }
+function reefLive(k) {
+  let best = null, bd = 1e9;
+  for (const d of coralDraws) { if ('reef-' + d.ty !== k || d.fog > .6) continue; const dd = Math.hypot(d.x - W / 2, d.y - H * .6); if (dd < bd) { bd = dd; best = d; } }
+  return best ? reefObj(best) : null;
+}
+
+// ── field logbook: creatures you have found by tapping them in the tank, kept on this device
+let LOG = {}; try { LOG = JSON.parse(store.get('reef.log') || '{}') || {}; } catch (e) { LOG = {}; }
+function orderOf(R) {
+  const SCH = new Set([R.school, ...(R.schools || [])]);
+  const fk = Object.keys(R.fish).filter(k => k !== R.school && !SPECIES[k].nightOnly), nk = Object.keys(R.fish).filter(k => SPECIES[k].nightOnly);
+  fk.splice(Math.min(3, fk.length), 0, R.school);
+  return [...fk, ...(R.anem ? [R.anem] : []), ...(R.res || []), ...nk, R.shark, 'turtle', R.ray, 'jelly', ...(R.extra || []).map(k => k === 'hammers' ? 'hammer' : k)];
+}
+const logged = (id = REGION_ID) => LOG[id] || [];
+function logFind(k) {
+  if (!k || isReef(k) || !ORDER.includes(k)) return;
+  const L = LOG[REGION_ID] || (LOG[REGION_ID] = []);
+  if (L.includes(k)) return;
+  L.push(k); store.set('reef.log', JSON.stringify(LOG));
+  const n = ORDER.filter(q => L.includes(q)).length;
+  setTimeout(() => toastMsg(n === ORDER.length ? `Logbook complete for ${REGION.name}` : `New in your logbook · ${n} of ${ORDER.length} here`), 400);
+  renderInfoLists();
+}
+function shareLog() {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
+  g.fillStyle = '#03121c'; g.fillRect(0, 0, 1080, 1350);
+  const hh = 560, sw = canvas.width, sh = canvas.height, k = Math.max(1080 / sw, hh / sh);
+  g.save(); g.beginPath(); g.rect(0, 0, 1080, hh); g.clip(); g.drawImage(canvas, (1080 - sw * k) / 2, (hh - sh * k) / 2, sw * k, sh * k); g.restore();
+  const fade = g.createLinearGradient(0, hh - 220, 0, hh); fade.addColorStop(0, 'rgba(3,18,28,0)'); fade.addColorStop(1, '#03121c'); g.fillStyle = fade; g.fillRect(0, hh - 220, 1080, 222);
+  g.fillStyle = '#f2efe8'; g.font = '500 22px Inter, system-ui'; g.fillText('DAILIES  ·  NO. 001 — REEF', 72, 640);
+  g.font = '400 92px "Instrument Serif", Georgia, serif'; g.fillText('My reef logbook', 72, 730);
+  let tot = 0, got = 0, y = 820;
+  for (const id of REGION_ORDER) {
+    const O = orderOf(REGIONS[id]), n = O.filter(q => logged(id).includes(q)).length; tot += O.length; got += n;
+    g.fillStyle = id === REGION_ID ? '#f2efe8' : 'rgba(242,239,232,.78)'; g.font = '400 40px "Instrument Serif", Georgia, serif'; g.fillText(REGIONS[id].name, 72, y);
+    g.font = '500 24px Inter, system-ui'; g.textAlign = 'right'; g.fillText(`${n} / ${O.length}`, 1008, y); g.textAlign = 'left';
+    g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(72, y + 18, 936, 6); g.fillStyle = '#7fe3d0'; g.fillRect(72, y + 18, 936 * n / O.length, 6);
+    y += 84;
+  }
+  g.fillStyle = 'rgba(242,239,232,.7)'; g.font = '400 24px Inter, system-ui'; g.fillText(`${got} of ${tot} creatures found  ·  dailies-art.github.io/001-reef`, 72, 1300);
+  c.toBlob(b => {
+    if (!b) return;
+    const f = new File([b], `reef-logbook-${stamp()}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'My reef logbook' }).catch(() => {});
+    else { download(b, f.name); toastMsg('Logbook card saved'); }
+  }, 'image/png');
+}
+
+// ── night dive: a torch follows your finger; a blue light makes the corals fluoresce
+const torch = { x: 0, y: 0, k: 0, blue: 0, idle: 9 };
+let blueOn = false, FLUO = null, flDirty = true;
+const FL = document.createElement('canvas'), FLX = document.createElement('canvas');
+const FLUOC = [[60, 255, 120], [60, 255, 120], [110, 255, 70], [50, 225, 255], [255, 150, 40], [255, 70, 100]];
+function updateTorch(dt) {
+  torch.k = sstep(.3, .85, NIGHT);
+  if (ptr.on) torch.idle = 0; else torch.idle += dt;
+  const live = torch.idle < 3, tx = live ? ptr.x : W * (.5 + .3 * Math.sin(time * .11)), ty = live ? ptr.y : H * (.62 + .12 * Math.sin(time * .17 + 1));
+  if (!torch.x && !torch.y) { torch.x = W * .5; torch.y = H * .6; }
+  const e = Math.min(1, dt * (live ? 9 : 1.2)); torch.x += (tx - torch.x) * e; torch.y += (ty - torch.y) * e;
+  torch.blue += ((blueOn && NIGHT > .3 ? 1 : 0) - torch.blue) * Math.min(1, dt * 3);
+}
+function buildFluo() {
+  flDirty = false; const q = .5;
+  FL.width = Math.max(1, W * q | 0); FL.height = Math.max(1, H * q | 0); FLX.width = FL.width; FLX.height = FL.height;
+  const c = FL.getContext('2d'); c.setTransform(q, 0, 0, q, 0, 0); c.clearRect(0, 0, W, H);
+  for (const d of coralDraws) {
+    if (d.ty === 'urchin' || d.ty === 'algae' || d.ty === 'barrel' || d.ty === 'tube' || d.ty === 'rod') continue;
+    FLUO = FLUOC[d.sd % FLUOC.length];
+    try { coralRaw(c, d.ty, d.x, d.y, d.s, 0, mulberry32(d.sd), 1); } finally { FLUO = null; }
+  }
+}
+function drawFluo(x, y, r, a) {
+  if (flDirty) buildFluo();
+  const q = .5, c = FLX.getContext('2d');
+  c.globalCompositeOperation = 'copy'; c.drawImage(FL, 0, 0);
+  c.globalCompositeOperation = 'destination-in';
+  const g = c.createRadialGradient(x * q, y * q, 0, x * q, y * q, r * q); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.7, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.fillRect(0, 0, FLX.width, FLX.height);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(FLX, 0, 0, W, H); ctx.globalAlpha = 1;
+}
+function drawTorch() {
+  const k = torch.k; if (k < .02) return;
+  const x = torch.x, y = torch.y, b = torch.blue, r = Math.min(W, H) * .3 * (1 + .03 * Math.sin(time * 2.1));
+  const col = [lerp(255, 60, b), lerp(236, 110, b), lerp(205, 255, b)].map(v => v | 0).join(',');
+  let g = ctx.createRadialGradient(x, y, r * .45, x, y, r * 2.6);
+  g.addColorStop(0, 'rgba(0,3,10,0)'); g.addColorStop(1, `rgba(0,3,10,${(.62 + .25 * b) * k})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // the beam through the water, from a diver just behind the glass
+  const ox = W * .5 + (x - W * .5) * .3, oy = H * 1.12, d = Math.hypot(x - ox, y - oy);
+  ctx.save(); ctx.translate(ox, oy); ctx.rotate(Math.atan2(y - oy, x - ox));
+  g = ctx.createLinearGradient(0, 0, d, 0); g.addColorStop(0, `rgba(${col},${.09 * k})`); g.addColorStop(1, `rgba(${col},${.025 * k})`);
+  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -14 * U); ctx.lineTo(d, -r * .75); ctx.lineTo(d, r * .75); ctx.lineTo(0, 14 * U); ctx.fill(); ctx.restore();
+  // where it lands, colour comes back
+  const w = k * (1 - b * .6);
+  ctx.globalCompositeOperation = 'color-dodge';
+  g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${.48 * w})`); g.addColorStop(.6, `rgba(${col},${.22 * w})`); g.addColorStop(1, `rgba(${col},0)`);
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  ctx.globalCompositeOperation = 'lighter';
+  g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${.07 * k})`); g.addColorStop(1, `rgba(${col},0)`);
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  if (b > .02) drawFluo(x, y, r * 1.15, b * k * 1.1);
+  ctx.globalCompositeOperation = 'source-over';
+  // coral polyps open at night to feed
+  const r2 = r * r; ctx.fillStyle = `rgba(250,238,205,${.55 * k * (1 - b)})`;
+  for (let i = 0; i < grazeSpots.length; i += 2) {
+    const p = grazeSpots[i], dx = p.x - x, dy = p.y - y; if (dx * dx + dy * dy > r2) continue;
+    const s = depthScale(p.z) * U;
+    for (let j = 0; j < 4; j++) { const a = j * 1.7 + i; dot(p.x + Math.cos(a) * 5 * s, p.y - 2 * s + Math.sin(a) * 2.5 * s, (.7 + .35 * Math.sin(time * 2 + i + j)) * s); }
+  }
+}
+function toggleBlue() {
+  blueOn = !blueOn; $('#bBlue').setAttribute('aria-pressed', blueOn);
+  if (blueOn && nightTarget < .5) toggleNight();
+  toastMsg(blueOn ? 'Blue light · the corals fluoresce' : 'White light');
+}
 const whereEl = $('#where'), whereOpen = () => whereEl.classList.contains('open');
 function renderRegionList() {
   $('#wList').innerHTML = REGION_ORDER.map(id => `<button data-r="${id}" class="${id === REGION_ID ? 'on' : ''}"><b>${REGIONS[id].name}</b><span>${REGIONS[id].sub}</span></button>`).join('');
@@ -3718,7 +3981,9 @@ function maybeAsk() {
   setTimeout(() => { if (!cardOpen() && !infoEl.classList.contains('open') && !document.body.classList.contains('clean') && !rec) openWhere(); }, 1600);
 }
 function renderInfoLists() {
-  const li = k => { const [n, l] = nameOf(k); return `<li data-k="${k}"><b>${n}</b><i>${l}${nightOnly(k) ? ' · night' : ''}</i></li>`; };
+  const L = logged(), got = ORDER.filter(k => L.includes(k)).length;
+  const li = k => { const [n, l] = nameOf(k); return `<li data-k="${k}"${L.includes(k) ? ' class="got"' : ''}><b>${n}</b><i>${l}${nightOnly(k) ? ' · night' : ''}</i></li>`; };
+  $('#iLog').innerHTML = `<div class="lg"><b>${got}</b> of ${ORDER.length} found here</div><div class="lb"><i style="width:${(got / ORDER.length * 100).toFixed(1)}%"></i></div><p>Tap creatures in the tank to stamp them in your logbook. Night species and visitors are the rare finds. It stays on this device.</p>${Object.keys(LOG).length ? '<button id="iShare">Share logbook card</button>' : ''}`;
   $('#iRes').innerHTML = ORDER.filter(k => !isVisitor(k)).map(li).join('');
   $('#iVis').innerHTML = ORDER.filter(isVisitor).map(li).join('');
   $('#iRegion').textContent = REGION.name;
@@ -3728,9 +3993,7 @@ function applyRegion(id, boot) {
   REGION_ID = REGIONS[id] ? id : 'aquarium'; REGION = REGIONS[REGION_ID];
   const SCH = new Set([REGION.school, ...(REGION.schools || [])]);
   for (const k in SPECIES) { const s = SPECIES[k]; s.school = SCH.has(k) || !!(s.group && SCH.has(s.group.key)); }
-  const fk = Object.keys(REGION.fish).filter(k => k !== REGION.school && !SPECIES[k].nightOnly), nk = Object.keys(REGION.fish).filter(k => SPECIES[k].nightOnly);
-  fk.splice(Math.min(3, fk.length), 0, REGION.school);
-  ORDER = [...fk, ...(REGION.anem ? [REGION.anem] : []), ...(REGION.res || []), ...nk, REGION.shark, 'turtle', REGION.ray, 'jelly', ...(REGION.extra || []).map(k => k === 'hammers' ? 'hammer' : k)];
+  ORDER = orderOf(REGION);
   sel.spec = {}; sel.box = {};
   closeCard(); renderInfoLists();
   $('#bWhere').dataset.tip = `${REGION.name} · L`;
@@ -3846,7 +4109,7 @@ function rebuild(initial) {
 }
 window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (innerWidth !== lastW || innerHeight !== lastH) rebuild(false); }, 180); });
 const hr = new Date().getHours();
-if (params.get('night') === '1' || (params.get('night') !== '0' && (hr >= 21 || hr < 6))) { nightTarget = NIGHT = 1; $('#bNight').setAttribute('aria-pressed', 'true'); }
+if (params.get('night') === '1' || (params.get('night') !== '0' && (hr >= 21 || hr < 6))) { nightTarget = NIGHT = 1; $('#bNight').setAttribute('aria-pressed', 'true'); $('#bBlue').hidden = false; }
 applyRegion(params.get('region') || store.get('reef.region') || 'aquarium', true);
 if (params.has('clean')) document.body.classList.add('clean', 'started');
 // show the region's line-up first, then grow the reef once that has painted (capture modes skip it)
@@ -3863,7 +4126,7 @@ function boot() {
   }
 }
 if (useLoader) requestAnimationFrame(() => setTimeout(boot, 30)); else boot();
-window.__reef = { caves: () => caveSpots.length, shelters: () => shelterSpots.length, schools, hideLoader, loaderOn, applyRegion, nearestRegion, openWhere, REGIONS, region: () => REGION_ID, select, meet, drawPortrait, closeCard, hitTest, sel, anemone: () => anemone, perf, fish, visitors, spawnVisitor, feed, startleAt, get W() { return W; }, get H() { return H; }, canvas };
+window.__reef = { toggleBlue, torch, reefHit, logFind, shareLog, renderInfoLists, get coralDraws() { return coralDraws; }, log: () => LOG, caves: () => caveSpots.length, shelters: () => shelterSpots.length, schools, hideLoader, loaderOn, applyRegion, nearestRegion, openWhere, REGIONS, region: () => REGION_ID, select, meet, drawPortrait, closeCard, hitTest, sel, anemone: () => anemone, perf, fish, visitors, spawnVisitor, feed, startleAt, get W() { return W; }, get H() { return H; }, canvas };
 })();
 </script>
 </body>

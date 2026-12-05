@@ -1,21 +1,33 @@
 # Instagram — No. 001 · Reef
 
-**Post:** carousel of `001-reef-instagram-day.jpg` then `001-reef-instagram-night.jpg`.
-For a Reel, open `…/001-reef/?frame=9x16&clean`, turn on sound (S), press R, and feed the fish while it records.
+**Post:** a carousel of the eight stills in this folder, in order:
+
+1. `001-reef-01-indopacific-day.jpg` — feeding time on an Indo-Pacific reef
+2. `001-reef-02-redsea-day.jpg` — Red Sea wall
+3. `001-reef-03-hawaii-day.jpg` — Hawaiian lava boulders and arch
+4. `001-reef-04-caribbean-day.jpg` — Caribbean patch reef and sea rods
+5. `001-reef-05-eastpacific-hammerheads.jpg` — a school of hammerheads in the Eastern Pacific
+6. `001-reef-06-night-torch.jpg` — night dive by torchlight
+7. `001-reef-07-night-bluelight.jpg` — corals fluorescing under a blue light
+8. `001-reef-08-bleaching.jpg` — the same kind of reef after a marine heatwave
+
+To re-render them: `node .claude/skills/web-art-piece/scripts/kit.mjs <outdir> http://localhost:8731/001-reef/ instagram/001-reef/variants.json`.
+
+**Reel:** open `…/001-reef/?frame=9x16&clean`, turn on sound (S), press R, then feed the fish, switch to night (N) and sweep the torch around while it records.
 
 ## Caption
 
 No. 001 — Reef 🐠
 
-A reef aquarium that never needs cleaning. Every fish is drawn from nothing, sixty times a second. No images, no 3D models. Each one is a flexing spine, a handful of curves and a lot of small decisions.
+A coral reef that lives in your browser. Every fish is drawn from nothing, sixty times a second: no images, no 3D models, just a flexing spine, a handful of curves and a lot of small decisions. It stocks itself from the reef nearest you, from the Red Sea to Hawaiʻi.
 
-Tap the glass to feed them. Swipe fast and the porcupinefish puffs up. Hold still and the curious ones come to look. Turn the lights off and the jellies glow.
+Tap anything to meet it and add it to your logbook. Turn the lights off for a night dive with a torch, and switch on the blue light to see the corals glow. Then drag the heat-stress slider and watch what a marine heatwave does to a reef.
 
 Live in your browser → link in bio
 
-Made with: canvas, a WebGL caustics shader, boids flocking and steering behaviours.
+Made with: canvas, a WebGL caustics shader, boids, steering behaviours, colour-dodge lighting and the Web Audio API.
 
-#generativeart #creativecoding #webgl #javascript #aquarium #reeftank #proceduralart #dailyart #codeart #interactiveart
+#generativeart #creativecoding #webgl #javascript #coralreef #coralbleaching #proceduralart #dailyart #interactiveart #oceanconservation
 
 ## Account setup (do this yourself)
 

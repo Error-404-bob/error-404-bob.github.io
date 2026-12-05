@@ -26,7 +26,7 @@ Tap anything to meet it and add it to your logbook, then pick a food (flakes, pe
 
 Live in your browser → link in bio
 
-Made with: canvas, a WebGL caustics shader, boids, steering behaviours, colour-dodge lighting and the Web Audio API.
+Made with: canvas, a WebGL caustics shader, boids, steering behaviours, a diver's lamp lit in the shader and the Web Audio API.
 
 #generativeart #creativecoding #webgl #javascript #coralreef #coralbleaching #proceduralart #dailyart #interactiveart #oceanconservation
 

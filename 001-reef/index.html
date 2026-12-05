@@ -296,8 +296,8 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
     <li><b>A generative reef.</b> Rocks, corals, sponges and sea fans are grown once per visit from a seeded random number generator. Each region gets its own landscape: a Red Sea reef wall hung with sea fans in clear blue water, a Caribbean patch reef with a swaying forest of sea rods and a seagrass meadow, Hawaiian lava boulders and an arch on dark sand, and granite boulders under swaying sargassum in the green Eastern Pacific.</li>
     <li><b>Living colour.</b> Fish are shaded for volume and lose red with depth and distance, the way water absorbs it, while their fins stay translucent.</li>
     <li><b>Reef life.</b> Night fish sleep in dens by day and come out after dark. Parrotfish wrap themselves in a mucus cocoon to sleep, cleaner wrasse run a cleaning station that other fish queue at, clownfish defend their anemone and the sohal surgeonfish chases grazers off its algae garden, and the octopus matches the rock behind it and inks when startled.</li>
-    <li><b>Night dive.</b> At night your pointer becomes a torch, drawn with colour-dodge blending so that colour returns only inside the beam. The blue light redraws every coral into a mask in its fluorescent-protein colours, the greens, cyans and reds that real corals glow under a blue torch.</li>
-    <li><b>Depth and heat.</b> The depth slider takes light away colour by colour, reds first, as water does. Heat stress is measured in degree heating weeks and follows NOAA Coral Reef Watch's alert levels: bleaching from about 4, corals dying from 8, and the fish leave as their reef goes.</li>
+    <li><b>Night dive.</b> At night your pointer becomes a torch. It is a real light in the scene: the WebGL shader lights the rock, coral and sand it falls on, and each fish is lit by its distance from the beam, so true colours come back only where the light lands while the water stays dark. Marine snow sparkles as it drifts through the beam. The blue light redraws every coral into a mask in its fluorescent-protein colours, the greens, cyans and reds that real corals glow under a blue torch.</li>
+    <li><b>Depth and heat.</b> The depth slider takes light away colour by colour, reds first, as water does. Below about 20 m the surface, sun rays and dancing caustics fade out, and the dive light brings colour back wherever you point it. Heat stress is measured in degree heating weeks and follows NOAA Coral Reef Watch's alert levels: bleaching from about 4, corals dying from 8, and the fish leave as their reef goes.</li>
     <li><b>The deep reef.</b> Below 25 m the corals flatten into plates to catch the dim light, and fish of the twilight zone join the cast: swallowtail angelfish, firefish, basslets and, in the Galápagos, the red-lipped batfish walking on its fins.</li>
     <li><b>Feeding.</b> Five foods sink in different ways: flakes drift down, pellets drop to the sand, mysis shrimp hang in mid-water, nori is clipped on for the grazers, and krill is for the hunters. Each fish has its own favourites, so what you drop decides who comes.</li>
     <li><b>Learning.</b> Every creature and coral has a field-guide card, and the card draws the food web around it. Your logbook keeps what you've found on this device only, and spot-it sets you questions to answer by tapping.</li>
@@ -383,14 +383,25 @@ function waterAt(y, night = NIGHT) {
 let FR = 0, FG = 0, FB = 0, FA = 0, LK = 1, TR = 1, TG = 1, TB = 1;
 // colour grade: a little more contrast and saturation than the raw palette (about 10%)
 const GRADE_S = 1.1, GRADE_C = 1.1;
-function setFog(z, y, dark = 0) {
+// ── depth and the diver's lamp. DT tints everything by depth (reds go first); DSUN is how much sunlight
+// still reaches; LAMP lights what it falls on, restoring true colours near the beam instead of washing the screen.
+const DT = [1, 1, 1], LAMP = { k: 0, x: 0, y: 0, r: 1, c: [1, .94, .84] };
+let DSUN = 1;
+function lampAt(x, y, z) {
+  if (LAMP.k < .01 || x === undefined) return 0;
+  const dx = (x - LAMP.x) / LAMP.r, dy = (y - LAMP.y) / LAMP.r;
+  return LAMP.k * Math.exp(-(dx * dx + dy * dy) * 1.7) * (1 - .45 * clamp(z / DEPTH, 0, 1));
+}
+function setFog(z, y, dark = 0, x) {
   if (PORTRAIT) { FR = FG = FB = 0; FA = 0; LK = 1; TR = TG = TB = 1; return; }
-  const w = waterAt(y); FR = w[0]; FG = w[1]; FB = w[2];
+  const w = waterAt(y); FR = w[0] * DT[0]; FG = w[1] * DT[1]; FB = w[2] * DT[2];
   FA = fogOf(z);
   LK = (1 - .42 * clamp(y / H, 0, 1)) * lerp(1, .36, NIGHT) * (1 - dark);
   // water soaks up red first: deeper and farther things lose warmth
   const dep = clamp(y / H, 0, 1) * .6 + clamp(z / DEPTH, 0, 1) * .4;
-  TR = lerp(1 - .16 * dep, .6, NIGHT); TG = lerp(1 - .03 * dep, .8, NIGHT); TB = lerp(1 + .05 * dep, 1.15, NIGHT);
+  TR = lerp(1 - .16 * dep, .6, NIGHT) * DT[0]; TG = lerp(1 - .03 * dep, .8, NIGHT) * DT[1]; TB = lerp(1 + .05 * dep, 1.15, NIGHT) * DT[2];
+  const li = lampAt(x, y, z);
+  if (li > .004) { LK = lerp(LK, 1.02 * (1 - dark * .6), li); TR = lerp(TR, LAMP.c[0], li); TG = lerp(TG, LAMP.c[1], li); TB = lerp(TB, LAMP.c[2], li); FA *= 1 - .6 * li; }
 }
 function C(c, a = 1) {
   const g = 1 - FA, k = LK, r = c[0] * k * TR * g + FR * FA, gg = c[1] * k * TG * g + FG * FA, b = c[2] * k * TB * g + FB * FA;
@@ -1286,7 +1297,7 @@ function drawFin(f, fin, L, amp, ph, k) {
 
 function drawFish(f) {
   const sp = f.sp, sc = depthScale(f.z), L = sp.L * U * f.size;
-  setFog(f.z, f.y, f.dark || 0);
+  setFog(f.z, f.y, f.dark || 0, f.x);
   const cy = Math.cos(f.yaw), sy = Math.sin(f.yaw), cp = Math.cos(f.pitch), sn = Math.sin(f.pitch);
   FX = cp * cy * sc; FY = -sn * sc; UX = -sn * cy * sc; UY = -cp * sc; LX = -sy * sc; OX = f.x; OY = f.y;
   const amp = sp.wave * f.beat * swimK(f), ph = f.phase, k = sp.k || 5.2, ex = sp.ex || 2, infl = f.infl;
@@ -1756,7 +1767,7 @@ class Grass {
   }
   draw() {
     const sc = depthScale(this.z), by = floorY(this.z) + 3 * sc;
-    setFog(Math.max(0, this.z), by - 60 * U * sc, this.z < 0 ? .5 : 0);
+    setFog(Math.max(0, this.z), by - 60 * U * sc, this.z < 0 ? .5 : 0, this.x);
     for (const b of this.bl) {
       let x = this.x + b.o * U * sc, y = by;
       const segL = b.len * U * sc / b.seg, L = [], Rr = [];
@@ -1796,7 +1807,7 @@ class Gorgonian {
   }
   draw() {
     const sc = depthScale(this.z), k = U * sc, by = floorY(this.z) + 2 * sc, fan = this.kind === 'fan';
-    setFog(Math.max(0, this.z), by - this.h * .5 * k, this.z < 0 ? .5 : 0);
+    setFog(Math.max(0, this.z), by - this.h * .5 * k, this.z < 0 ? .5 : 0, this.x);
     const sw = (.09 * Math.sin(time * .55 + this.ph) + .03 * Math.sin(time * 1.3 + this.ph * 1.7) + current * .7) * (fan ? .12 : .25);
     for (let i = 0; i < this.b.length; i++) {
       const b = this.b[i], root = b.p < 0, a = (root ? 0 : this.A[b.p]) + b.a + sw * (b.lv + 1);
@@ -1830,7 +1841,7 @@ class Kelp {
   }
   draw() {
     const sc = depthScale(this.z), k = U * sc, by = floorY(this.z) + 2 * sc;
-    setFog(Math.max(0, this.z), by - 120 * k, this.z < 0 ? .5 : 0);
+    setFog(Math.max(0, this.z), by - 120 * k, this.z < 0 ? .5 : 0, this.x);
     for (const b of this.st) {
       let x = this.x + b.o * k, y = by; const segL = b.len * k / b.seg, P = [x, y, 0];
       for (let i = 1; i <= b.seg; i++) {
@@ -1871,7 +1882,7 @@ class Anemone {
   topY() { return this.baseY() - 74 * U * depthScale(this.z); }
   draw() {
     const sc = depthScale(this.z), S = 64 * U * sc, bx = this.x, by = this.baseY(), fy = this.floorAt();
-    setFog(this.z, by);
+    setFog(this.z, by, 0, this.x);
     // rock pedestal
     const rg = ctx.createLinearGradient(0, by - S * .45, 0, fy + 4);
     rg.addColorStop(0, C([128, 100, 104])); rg.addColorStop(.5, C([92, 70, 78])); rg.addColorStop(1, C([44, 34, 40]));
@@ -1930,7 +1941,7 @@ class Bubbles {
   }
   draw() {
     for (const b of this.b) {
-      setFog(this.z, b.y);
+      setFog(this.z, b.y, 0, b.x);
       ctx.fillStyle = `rgba(220,245,255,${.08 * (1 - NIGHT * .6)})`; dot(b.x, b.y, b.r);
       ctx.strokeStyle = `rgba(230,250,255,${.55 * (1 - NIGHT * .6)})`; ctx.lineWidth = Math.max(.6, b.r * .22); ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, TAU); ctx.stroke();
       ctx.fillStyle = `rgba(255,255,255,${.85 * (1 - NIGHT * .5)})`; dot(b.x - b.r * .35, b.y - b.r * .35, b.r * .28);
@@ -1970,7 +1981,7 @@ class Flake {
     } else { this.lt += dt; if (this.lt > K.life) this.dead = true; }
   }
   draw() {
-    setFog(this.z, this.y); const K = FOOD[this.kind], k = U * depthScale(this.z), s = this.s * k;
+    setFog(this.z, this.y, 0, this.x); const K = FOOD[this.kind], k = U * depthScale(this.z), s = this.s * k;
     const a = this.kind === 'nori' ? clamp((K.life - this.lt) / 3, 0, 1) * clamp(this.life * 3, 0, 1) : this.landed ? clamp(1 - (this.lt - (K.life - 3)) / 3, 0, 1) : 1;
     if (this.kind === 'flakes') {
       ctx.fillStyle = C(this.c, a); ctx.beginPath();
@@ -2030,8 +2041,8 @@ function drawSnow(near) {
   for (const p of snow) {
     if ((p.z < 200) !== near) continue;
     const sc = depthScale(p.z), r = p.r * U * sc * (p.z < 0 ? 2.2 : 1);
-    const a = (p.z < 0 ? .16 : .38) * (1 - fogOf(p.z)) * lerp(1, .5, NIGHT);
-    ctx.fillStyle = NIGHT > .5 ? `rgba(150,200,255,${a})` : `rgba(235,248,255,${a})`;
+    const li = lampAt(p.x, p.y, Math.max(0, p.z)), a = (p.z < 0 ? .16 : .38) * (1 - fogOf(p.z)) * lerp(1, .5, NIGHT) * lerp(.55 + .45 * DSUN, 2.2, li);
+    ctx.fillStyle = li > .15 ? `rgba(${LAMP.c.map(v => Math.min(255, v * 240) | 0).join(',')},${Math.min(1, a)})` : NIGHT > .5 ? `rgba(150,200,255,${a})` : `rgba(235,248,255,${a})`;
     dot(p.x, p.y, Math.max(.5, r));
   }
 }
@@ -2112,7 +2123,7 @@ class Turtle {
     if ((this.dir > 0 && this.x > W + 300 * U) || (this.dir < 0 && this.x < -300 * U)) this.done = true;
   }
   draw() {
-    setFog(this.z, this.y);
+    setFog(this.z, this.y, 0, this.x);
     const s = depthScale(this.z) * U * this.size, d = this.dir;
     const skin = [116, 112, 74], skinD = [76, 72, 48], pale = [214, 205, 160];
     ctx.save(); ctx.translate(this.x, this.y); ctx.scale(s * d, s); ctx.rotate(this.tilt);
@@ -2204,7 +2215,7 @@ class Ray {
     if ((this.dir > 0 && this.x > W + 700 * U) || (this.dir < 0 && this.x < -700 * U)) this.done = true;
   }
   draw() {
-    setFog(this.z, this.y);
+    setFog(this.z, this.y, 0, this.x);
     const s = depthScale(this.z) * U * this.size, d = this.dir, X = this.x, Y = this.y, ph = this.ph;
     const fl = 1 - (this.flat || 0), lift = y => Math.sin(ph - Math.abs(y) / 150 * 1.6) * Math.pow(Math.abs(y) / 150, 1.5) * 52 * fl;
     const P = (x, y, h = 0) => [X + d * x * s, Y + (y * .36 - (h + lift(y)) * .9) * s];
@@ -2244,7 +2255,7 @@ class Jelly {
     if (this.y < -this.r * 4 || this.x < -200 || this.x > W + 200) this.done = true;
   }
   draw() {
-    setFog(this.z, this.y);
+    setFog(this.z, this.y, 0, this.x);
     const s = depthScale(this.z) * U * this.size * 40, c = Math.pow(Math.max(0, Math.sin(this.ph)), 2);
     const rw = s * (1 - .2 * c), rh = s * .6 * (1 + .25 * c), o = 1 - FA * .7;
     ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.tilt);
@@ -2314,7 +2325,7 @@ class Octopus {
     puff(this.x, this.y, this.z, 34, 'ink');
   }
   draw() {
-    setFog(this.z, this.y);
+    setFog(this.z, this.y, 0, this.x);
     const s = depthScale(this.z) * U * this.size, X = this.x, Y = this.y, d = this.dir, j = this.jet > 0;
     const moveC = [168, 74, 58], col = [0, 1, 2].map(i => lerp(lerp(moveC[i], this.rock[i] * 1.1, this.cam), 238, this.flash * .8)), dk = col.map(v => v * .55);
     ctx.lineCap = 'round';
@@ -2361,7 +2372,7 @@ class Lobster {
     } else { this.x += (this.home.x - this.x) * Math.min(1, dt * .4); this.y += (this.home.y - this.y) * Math.min(1, dt * .4); this.walk = Math.hypot(this.home.x - this.x, this.home.y - this.y) > 6 * U ? 1 : 0; if (this.walk) this.dir = this.home.x > this.x ? 1 : -1; }
   }
   draw() {
-    setFog(this.z, this.y);
+    setFog(this.z, this.y, 0, this.x);
     const s = depthScale(this.z) * U * 1.15, X = this.x, Y = this.y, d = this.dir, P = (x, y) => [X + d * x * s, Y + y * s];
     // the long, spiny antennae (all that shows by day)
     ctx.lineCap = 'round';
@@ -2401,7 +2412,7 @@ class SeaLion {
     if ((this.dir > 0 && this.x > W + 340 * U) || (this.dir < 0 && this.x < -340 * U)) this.done = true;
   }
   draw() {
-    setFog(this.z, this.y);
+    setFog(this.z, this.y, 0, this.x);
     const s = depthScale(this.z) * U * 1.1;
     ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.ang); if (Math.cos(this.ang) < 0) ctx.scale(1, -1);
     const fl = Math.sin(this.ph) * .7;
@@ -2989,7 +3000,7 @@ let glOK = false, prog = null, uni = {}, rockTex = null, glScale = 1;
 const VS = `attribute vec2 p;varying vec2 vUv;void main(){vUv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
 const FS = `precision highp float;
 varying vec2 vUv;
-uniform vec2 uRes;uniform float uTime,uNight,uFB,uFF,uHz,uSurf,uSun,uClear,uWarm;uniform vec3 uWT,uWM,uWD,uSA,uSB;uniform sampler2D uRock;
+uniform vec2 uRes;uniform float uTime,uNight,uFB,uFF,uHz,uSurf,uSun,uClear,uWarm;uniform vec3 uWT,uWM,uWD,uSA,uSB,uTint,uLampC;uniform vec4 uLamp;uniform float uDeep;uniform sampler2D uRock;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 hash2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
@@ -3007,18 +3018,20 @@ void main(){
  vec2 uv=vUv;float asp=uRes.x/uRes.y;float t=uTime;float y=uv.y;
  vec3 dT=uWT,dM=uWM,dD=uWD;
  vec3 nT=vec3(.063,.165,.306),nM=vec3(.02,.07,.165),nD=vec3(.008,.027,.075);
- vec3 cT=mix(dT,nT,uNight),cM=mix(dM,nM,uNight),cD=mix(dD,nD,uNight);
+ vec3 cT=mix(dT,nT,uNight)*uTint,cM=mix(dM,nM,uNight)*uTint,cD=mix(dD,nD,uNight)*uTint;
+ vec2 lq=(uv-uLamp.xy)*vec2(asp,1.)/uLamp.z;float LI=uLamp.w*exp(-dot(lq,lq)*1.7);
+ float sunK=1.-uDeep;
  vec3 col=mix(cT,cM,smoothstep(0.,.55,y));col=mix(col,cD,smoothstep(.45,1.,y));
  // a spotlight of sun under a drifting source
  float cone=exp(-pow((uv.x-uSun-y*.1)*asp*1.15,2.));
- col*=mix(1.,.66+.5*cone,1.-uNight*.6);
+ col*=mix(1.,.66+.5*cone,(1.-uNight*.6)*sunK);
  col*=1.-.22*uWarm;
  float cloud=.8+.2*smoothstep(.3,.72,fbm(vec2(uv.x*asp*1.1+t*.022,uv.y*1.4-t*.008)));
  vec3 water=col;
  // god rays fan out from the sun above the surface
  vec2 dv=vec2((uv.x-uSun)*asp,y+.35);float ang=atan(dv.x,dv.y);
  float rays=1.1*pow(noise(vec2(ang*7.,t*.1)),2.5)+.8*pow(noise(vec2(ang*19.+5.,t*.17)),4.)+.5*pow(noise(vec2(ang*41.+11.,t*.23)),6.);
- rays*=smoothstep(1.,0.,y)*smoothstep(0.,.07,y)*(.3+.7*cone);
+ rays*=smoothstep(1.,0.,y)*smoothstep(0.,.07,y)*(.3+.7*cone)*sunK*sunK;
  col+=rays*cloud*mix(mix(vec3(.62,.9,1.),vec3(1.,.8,.52),uWarm*.7),vec3(.3,.45,.75),uNight)*mix(.46*uClear,.16,uNight);
  // sand floor
  if(y>uFB-.02){
@@ -3030,11 +3043,13 @@ void main(){
   float near=smoothstep(uFB,1.,y);
   sand*=.84+.15*rip*(.35+.65*near);
   sand*=.93+.07*hash(floor(uv*uRes));
-  float lit=mix(1.,.3,uNight);
+  vec3 salb=sand;
+  float lit=mix(1.,.3,uNight)*sunK;
   vec3 ca=caust(fp*6.5,t*.85);
   ca=mix(vec3(dot(ca,vec3(.333)))*.5,ca,near)*(.3+.7*near)*cloud;
   float pool=exp(-pow((uv.x-uSun-(y-uHz)*.3)*asp*.8,2.));
-  sand=sand*(.44+.26*lit)*mix(1.,.6+.75*pool,lit)*mix(vec3(1.),vec3(.45,.6,1.),uNight)+ca*(.18+.5*pool)*lit*uClear*mix(vec3(1.,.98,.9),vec3(.5,.75,1.),uNight);
+  sand=sand*(.44+.26*mix(1.,.3,uNight))*mix(1.,.6+.75*pool,lit)*mix(vec3(1.),vec3(.45,.6,1.),uNight)+ca*(.18+.5*pool)*lit*uClear*mix(vec3(1.,.98,.9),vec3(.5,.75,1.),uNight);
+  sand=sand*uTint+salb*uLampC*LI*(.35+.6*near);
   float fog=smoothstep(uFB+.2,uFB,y);
   sand=mix(sand,water*.97,fog*.92+.1);
   col=mix(col,sand,smoothstep(uFB-.015,uFB+.025,y));
@@ -3047,13 +3062,15 @@ void main(){
   float h0=fbm(bp),hx=fbm(bp+vec2(.12,0.)),hy=fbm(bp+vec2(0.,.12));
   vec3 nr=normalize(vec3((h0-hx)*4.,(h0-hy)*4.,.3));
   float df=clamp(dot(nr,normalize(vec3(-.2,-.7,.7))),0.,1.);
+  vec3 ralb=rc*(.5+.65*df);
   float sat=max(rc.r,max(rc.g,rc.b))-min(rc.r,min(rc.g,rc.b)),bs=1.-.72*smoothstep(.07,.28,sat);
   rc*=mix(.96,(.42+.9*df)*(.78+.38*smoothstep(.25,.7,h0)),bs);
-  rc*=mix(1.,.7+.5*cone,1.-uNight);
+  rc*=mix(1.,.7+.5*cone,(1.-uNight)*sunK);
   vec2 rp=vec2(uv.x*asp,uv.y)*24.;rp+=(vec2(noise(rp*.6+t*.12),noise(rp*.6-t*.1+5.2))-.5)*1.2;
   float ca=cl(rp,t*.8);
-  rc+=vec3(1.,.97,.9)*ca*lum*(.06+.16*cone)*uClear*cloud*mix(1.,.15,uNight);
+  rc+=vec3(1.,.97,.9)*ca*lum*(.06+.16*cone)*uClear*cloud*mix(1.,.15,uNight)*sunK;
   rc*=mix(vec3(1.),vec3(.22,.32,.55),uNight);
+  rc=rc*uTint+ralb*uLampC*LI*.95;
   col=mix(col,rc,rk.a);
  }
  // underside of the surface: the sky squeezed into a bright window overhead (Snell's window),
@@ -3063,11 +3080,12 @@ void main(){
   float bandm=smoothstep(uSurf+.075,uSurf-.01+wv*.025,y);
   float sh=fbm(vec2(uv.x*asp*14.,t*.6+y*40.)),sh2=fbm(vec2(uv.x*asp*30.-t*.4,y*60.+t*.9));
   float win=exp(-pow((uv.x-uSun)*asp*1.9,2.))*(1.-uNight*.75);
-  vec3 sky=mix(vec3(.9,.98,1.),vec3(1.,.88,.7),uWarm*.6)*(.72+.5*sh);
+  vec3 sky=mix(vec3(.9,.98,1.),vec3(1.,.88,.7),uWarm*.6)*(.72+.5*sh)*mix(vec3(1.),uTint,.7);
   vec3 mirror=mix(cD*1.5,cM*1.25,.4+.6*sh2);
   vec3 surf=mix(mirror,sky,smoothstep(.15,.7,win+(sh2-.5)*.25));
-  col=mix(col,surf,bandm*mix(.9,.6,uNight));
+  col=mix(col,surf,bandm*mix(.9,.6,uNight)*(1.-uDeep*.9));
  }
+ col+=uLampC*LI*.03;
  col+=(hash(uv*uRes+fract(t)*91.)-.5)/180.;
  col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,1.1);col=(col-.5)*1.1+.5;
  gl_FragColor=vec4(clamp(col,0.,1.),1.);
@@ -3081,7 +3099,7 @@ function initGL() {
   gl.useProgram(prog);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  for (const n of ['uRes', 'uTime', 'uNight', 'uFB', 'uFF', 'uHz', 'uSurf', 'uSun', 'uClear', 'uWarm', 'uWT', 'uWM', 'uWD', 'uSA', 'uSB', 'uRock']) uni[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uTime', 'uNight', 'uFB', 'uFF', 'uHz', 'uSurf', 'uSun', 'uClear', 'uWarm', 'uWT', 'uWM', 'uWD', 'uSA', 'uSB', 'uRock', 'uTint', 'uLampC', 'uLamp', 'uDeep']) uni[n] = gl.getUniformLocation(prog, n);
   rockTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, rockTex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -3099,6 +3117,8 @@ function renderGL() {
   gl.uniform2f(uni.uRes, glc.width, glc.height); gl.uniform1f(uni.uTime, time); gl.uniform1f(uni.uNight, NIGHT);
   gl.uniform1f(uni.uFB, floorBack / H); gl.uniform1f(uni.uFF, floorFront / H); gl.uniform1f(uni.uHz, horizonY / H); gl.uniform1f(uni.uSurf, surfaceY / H); gl.uniform1f(uni.uSun, SUN); gl.uniform1f(uni.uClear, CLEAR); gl.uniform1f(uni.uWarm, WARM * (1 - NIGHT));
   gl.uniform3fv(uni.uWT, GLH.wt); gl.uniform3fv(uni.uWM, GLH.wm); gl.uniform3fv(uni.uWD, GLH.wd); gl.uniform3fv(uni.uSA, GLH.sa); gl.uniform3fv(uni.uSB, GLH.sb);
+  gl.uniform3fv(uni.uTint, DT); gl.uniform3fv(uni.uLampC, LAMP.c); gl.uniform1f(uni.uDeep, 1 - DSUN);
+  gl.uniform4f(uni.uLamp, LAMP.x / W, LAMP.y / H, LAMP.r / H, LAMP.k);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rockTex);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
@@ -3109,6 +3129,7 @@ function renderFallback() {
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = `rgba(${lerp(GLH.sb[0] * 210, 40, NIGHT) | 0},${lerp(GLH.sb[1] * 210, 45, NIGHT) | 0},${lerp(GLH.sb[2] * 210, 70, NIGHT) | 0},1)`; ctx.fillRect(0, floorBack, W, H - floorBack);
   ctx.globalAlpha = lerp(1, .35, NIGHT); ctx.drawImage(RC, 0, 0, W, H); ctx.globalAlpha = 1;
+  if (DT[0] < .97) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${DT.map(v => v * 255 | 0).join(',')})`; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }
 }
 
 // ───────────────────────────────────────────── scene setup
@@ -3255,9 +3276,8 @@ function render(dt) {
   drawPuffs();
   drawBeams();
   drawSnow(true);
-  ctx.drawImage(FGC, 0, 0, W, H);
-  if (NIGHT > .01) { ctx.globalAlpha = NIGHT; ctx.drawImage(FGN, 0, 0, W, H); ctx.globalAlpha = 1; }
-  drawDepth();
+  ctx.drawImage(fgImg(FGC, 'c'), 0, 0, W, H);
+  if (NIGHT > .01) { ctx.globalAlpha = NIGHT; ctx.drawImage(fgImg(FGN, 'n'), 0, 0, W, H); ctx.globalAlpha = 1; }
   drawTorch();
   drawSparks();
   drawRing(dt);
@@ -3284,7 +3304,7 @@ function updateFar(dt) {
 function drawFar() {
   if (!farFish.length || NIGHT > .95) return;
   const w = waterAt(farT.y), a = .5 * (1 - NIGHT);
-  ctx.fillStyle = `rgba(${w[0] * .5 | 0},${w[1] * .55 | 0},${w[2] * .62 | 0},${a})`;
+  ctx.fillStyle = `rgba(${w[0] * .5 * DT[0] | 0},${w[1] * .55 * DT[1] | 0},${w[2] * .62 * DT[2] | 0},${a})`;
   for (const f of farFish) {
     const d = f.vx >= 0 ? 1 : -1, l = 5.5 * U, h = 1.7 * U, wag = Math.sin(f.ph) * h * .6;
     ctx.beginPath(); ctx.ellipse(f.x, f.y, l, h, 0, 0, TAU); ctx.moveTo(f.x - d * l * .8, f.y);
@@ -4297,6 +4317,15 @@ function updateTorch(dt) {
   if (!torch.x && !torch.y) { torch.x = W * .5; torch.y = H * .6; }
   const e = Math.min(1, dt * (live ? 9 : 1.2)); torch.x += (tx - torch.x) * e; torch.y += (ty - torch.y) * e;
   torch.blue += ((blueOn && NIGHT > .3 ? 1 : 0) - torch.blue) * Math.min(1, dt * 3);
+  // depth: colour and sunlight fade smoothly as the slider moves
+  const tt = depthTint(DIVE.depth), ke = Math.min(1, dt * 3);
+  for (let i = 0; i < 3; i++) DT[i] += (tt[i] - DT[i]) * ke;
+  DSUN += (Math.exp(-Math.max(0, DIVE.depth - 8) / 20) - DSUN) * ke;
+  // one lamp: the night torch, or the dive light by day. It matters less where daylight is still strong.
+  const amb = (1 - NIGHT) * DSUN, want = Math.max(torch.k, DIVE.light ? 1 : 0) * (1 - .7 * amb) * (1 - .5 * torch.blue);   // a blue torch is dim: the glow is the point
+  LAMP.k += (want - LAMP.k) * Math.min(1, dt * 4);
+  LAMP.x = torch.x; LAMP.y = torch.y; LAMP.r = Math.min(W, H) * .3 * (1 + .025 * Math.sin(time * 2.1));
+  const b = torch.blue; LAMP.c[0] = lerp(1.1, .22, b); LAMP.c[1] = lerp(1.02, .36, b); LAMP.c[2] = lerp(.9, .95, b);
 }
 function buildFluo() {
   flDirty = false; const q = .5;
@@ -4318,29 +4347,33 @@ function drawFluo(x, y, r, a) {
   ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(FLX, 0, 0, W, H); ctx.globalAlpha = 1;
 }
 function drawTorch() {
-  const k = torch.k; if (k < .02) return;
-  const x = torch.x, y = torch.y, b = torch.blue, r = Math.min(W, H) * .3 * (1 + .03 * Math.sin(time * 2.1));
-  const col = [lerp(255, 60, b), lerp(236, 110, b), lerp(205, 255, b)].map(v => v | 0).join(',');
-  let g = ctx.createRadialGradient(x, y, r * .45, x, y, r * 2.6);
-  g.addColorStop(0, 'rgba(0,3,10,0)'); g.addColorStop(1, `rgba(0,3,10,${(.62 + .25 * b) * k})`);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  // the beam through the water, from a diver just behind the glass
-  const ox = W * .5 + (x - W * .5) * .3, oy = H * 1.12, d = Math.hypot(x - ox, y - oy);
-  ctx.save(); ctx.translate(ox, oy); ctx.rotate(Math.atan2(y - oy, x - ox));
-  g = ctx.createLinearGradient(0, 0, d, 0); g.addColorStop(0, `rgba(${col},${.09 * k})`); g.addColorStop(1, `rgba(${col},${.025 * k})`);
-  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -14 * U); ctx.lineTo(d, -r * .75); ctx.lineTo(d, r * .75); ctx.lineTo(0, 14 * U); ctx.fill(); ctx.restore();
-  // where it lands, colour comes back
-  const w = k * (1 - b * .6);
-  ctx.globalCompositeOperation = 'color-dodge';
-  g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${.48 * w})`); g.addColorStop(.6, `rgba(${col},${.22 * w})`); g.addColorStop(1, `rgba(${col},0)`);
-  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  const k = LAMP.k; if (k < .02) return;
+  const x = LAMP.x, y = LAMP.y, r = LAMP.r, b = torch.blue, c = LAMP.c.map(v => Math.min(255, v * 232) | 0).join(',');
+  let g;
+  // at night the world outside the beam falls away a little, so the eye goes to what the light finds
+  if (torch.k > .02) {
+    g = ctx.createRadialGradient(x, y, r * .7, x, y, r * 3); g.addColorStop(0, 'rgba(0,3,10,0)'); g.addColorStop(1, `rgba(0,3,10,${(.34 + .2 * b) * torch.k})`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  // the beam: light scattered by the water between the diver and the spot. Stacked cones give it a soft edge.
+  const ox = W * .5 + (x - W * .5) * .35, oy = H + r * .5, d = Math.hypot(x - ox, y - oy);
+  ctx.save(); ctx.translate(ox, oy); ctx.rotate(Math.atan2(y - oy, x - ox)); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 4; i++) {
+    const sw = .3 + i * .2;
+    g = ctx.createLinearGradient(0, 0, d * 1.15, 0);
+    g.addColorStop(0, `rgba(${c},${.004 * k})`); g.addColorStop(.8, `rgba(${c},${.024 * k})`); g.addColorStop(1, `rgba(${c},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -8 * U * sw); ctx.lineTo(d * 1.15, -r * sw * 1.1); ctx.lineTo(d * 1.15, r * sw * 1.1); ctx.lineTo(0, 8 * U * sw); ctx.fill();
+  }
+  ctx.restore();
+  // a faint glow in the water where it lands
   ctx.globalCompositeOperation = 'lighter';
-  g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${.07 * k})`); g.addColorStop(1, `rgba(${col},0)`);
+  g = ctx.createRadialGradient(x, y, 0, x, y, r * .9); g.addColorStop(0, `rgba(${c},${.05 * k})`); g.addColorStop(1, `rgba(${c},0)`);
   ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-  if (b > .02) drawFluo(x, y, r * 1.15, b * k * 1.1);
+  if (b > .02) drawFluo(x, y, r * 1.15, b * torch.k * 1.1);
   ctx.globalCompositeOperation = 'source-over';
   // coral polyps open at night to feed
-  const r2 = r * r; ctx.fillStyle = `rgba(250,238,205,${.55 * k * (1 - b)})`;
+  const pk = torch.k * (1 - b); if (pk < .02) return;
+  const r2 = r * r * 1.4; ctx.fillStyle = `rgba(250,238,205,${.55 * pk})`;
   for (let i = 0; i < grazeSpots.length; i += 2) {
     const p = grazeSpots[i], dx = p.x - x, dy = p.y - y; if (dx * dx + dy * dy > r2) continue;
     const s = depthScale(p.z) * U;
@@ -4428,7 +4461,7 @@ $('#bGuide').onclick = guideBtn; $('#bWhere').onclick = () => whereOpen() ? clos
 
 // light from above: soft volumetric shafts drawn over the fish
 function drawBeams() {
-  const a0 = 1 - NIGHT; if (a0 < .02) return;
+  const a0 = (1 - NIGHT) * DSUN * DSUN; if (a0 < .02) return;
   const sx = SUN * W;
   ctx.save(); ctx.globalCompositeOperation = 'screen';
   for (let i = 0; i < 6; i++) {
@@ -4545,15 +4578,19 @@ function drawBleach() {
 }
 // water filters light: red is gone within the first few metres, then orange and yellow, leaving blue
 function depthTint(d) { d = Math.max(0, d - 6); const dim = Math.exp(-.009 * d); return [Math.exp(-.075 * d) * dim, Math.exp(-.022 * d) * dim, Math.exp(-.008 * d) * dim]; }
-function drawDepth() {
-  if (DIVE.depth < 7) return;
-  const t = depthTint(DIVE.depth), c = `rgb(${t.map(v => v * 255 | 0).join(',')})`;
-  ctx.globalCompositeOperation = 'multiply';
-  if (DIVE.light && NIGHT < .3) {
-    const r = Math.min(W, H) * .34, g = ctx.createRadialGradient(torch.x, torch.y, 0, torch.x, torch.y, r * 1.5);
-    g.addColorStop(0, '#fff'); g.addColorStop(.45, '#fff'); g.addColorStop(1, c); ctx.fillStyle = g;
-  } else ctx.fillStyle = c;
-  ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
+const FGT = {};
+function fgImg(src, key) {   // the foreground plants, tinted for depth (cached while the depth holds still)
+  if (DT[0] > .97) return src;
+  const sig = DT.map(v => (v * 60) | 0).join() + ':' + reefGen + ':' + src.width + 'x' + src.height;
+  const o = FGT[key] || (FGT[key] = { c: document.createElement('canvas'), sig: '' });
+  if (o.sig !== sig) {
+    o.sig = sig; const c = o.c; c.width = src.width; c.height = src.height; const g = c.getContext('2d');
+    g.globalCompositeOperation = 'copy'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);   // on black, so soft edges darken instead of glowing
+    g.globalCompositeOperation = 'source-over'; g.drawImage(src, 0, 0);
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${DT.map(v => v * 255 | 0).join(',')})`; g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-over';
+  }
+  return o.c;
 }
 function diveNote() {
   if (!diveOpen()) return;

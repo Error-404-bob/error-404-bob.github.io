@@ -4,7 +4,7 @@ A new web artwork every day. Each piece is a single page built around one techni
 
 | No. | Piece | Techniques |
 | --- | --- | --- |
-| 001 | [Reef](001-reef/) — a living reef, stocked from your nearest reef | Procedural fish on flexing 3D spines, boids, steering and reef behaviours (dens, cleaning stations, territories), WebGL caustics and sun shafts, a seeded generative reef per region, night dive with colour-dodge torch and coral fluorescence, depth and heat-stress (bleaching) sliders with deep-reef species below 25 m, five food types with per-species preferences, field-guide cards with food webs, logbook, Web Audio soundscape |
+| 001 | [Reef](001-reef/) — a living reef, stocked from your nearest reef | Procedural fish on flexing 3D spines, boids, steering and reef behaviours (dens, cleaning stations, territories), WebGL caustics and sun shafts, a seeded generative reef per region, night dive with diver's lamp lit in the shader and coral fluorescence, depth and heat-stress (bleaching) sliders with deep-reef species below 25 m, five food types with per-species preferences, field-guide cards with food webs, logbook, Web Audio soundscape |
 
 ## Running locally
 

@@ -228,7 +228,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
     <li><b>Caustics.</b> A WebGL fragment shader layers animated Voronoi cells with a slight chromatic split to paint sunlight on the sand and rock.</li>
     <li><b>Your local reef.</b> If you allow it, the browser's location is matched in the page to the nearest of five coral-reef regions, each with its own fish, visitors and coral mix. Nothing is sent anywhere, and only the region is remembered.</li>
     <li><b>Light.</b> Sun shafts radiate from a drifting sun, pool on the sand and catch the fish as soft volumetric beams drawn over the scene.</li>
-    <li><b>A generative reef.</b> Rocks, corals, sponges and sea fans are grown once per visit from a seeded random number generator. Each region gets its own habitat: Red Sea table corals in clear blue water, Caribbean sea rods and barrel sponges, Hawaiian cauliflower coral on dark basalt, green Eastern Pacific water with urchins and algae.</li>
+    <li><b>A generative reef.</b> Rocks, corals, sponges and sea fans are grown once per visit from a seeded random number generator. Each region gets its own landscape: a Red Sea reef wall hung with sea fans in clear blue water, a Caribbean patch reef with a swaying forest of sea rods and a seagrass meadow, Hawaiian lava boulders and an arch on dark sand, and granite boulders under swaying sargassum in the green Eastern Pacific.</li>
     <li><b>Living colour.</b> Fish are shaded for volume and lose red with depth and distance, the way water absorbs it, while their fins stay translucent.</li>
     <li><b>Synthesised sound.</b> Water and bubbles are generated live with the Web Audio API. No recordings are used.</li>
   </ul>
@@ -300,6 +300,8 @@ function waterAt(y, night = NIGHT) {
 }
 // per-draw fog state
 let FR = 0, FG = 0, FB = 0, FA = 0, LK = 1, TR = 1, TG = 1, TB = 1;
+// colour grade: a little more contrast and saturation than the raw palette (about 10%)
+const GRADE_S = 1.1, GRADE_C = 1.1;
 function setFog(z, y, dark = 0) {
   if (PORTRAIT) { FR = FG = FB = 0; FA = 0; LK = 1; TR = TG = TB = 1; return; }
   const w = waterAt(y); FR = w[0]; FG = w[1]; FB = w[2];
@@ -310,8 +312,9 @@ function setFog(z, y, dark = 0) {
   TR = lerp(1 - .16 * dep, .6, NIGHT); TG = lerp(1 - .03 * dep, .8, NIGHT); TB = lerp(1 + .05 * dep, 1.15, NIGHT);
 }
 function C(c, a = 1) {
-  const g = 1 - FA, k = LK;
-  return 'rgba(' + ((c[0] * k * TR * g + FR * FA) | 0) + ',' + ((c[1] * k * TG * g + FG * FA) | 0) + ',' + ((c[2] * k * TB * g + FB * FA) | 0) + ',' + a + ')';
+  const g = 1 - FA, k = LK, r = c[0] * k * TR * g + FR * FA, gg = c[1] * k * TG * g + FG * FA, b = c[2] * k * TB * g + FB * FA;
+  const l = .299 * r + .587 * gg + .114 * b, m = GRADE_S * GRADE_C, o = (l * (1 - GRADE_S) - 128) * GRADE_C + 128;
+  return 'rgba(' + ((r * m + o) | 0) + ',' + ((gg * m + o) | 0) + ',' + ((b * m + o) | 0) + ',' + a + ')';
 }
 
 // ───────────────────────────────────────────── species
@@ -1198,6 +1201,83 @@ class Grass {
     }
   }
 }
+// a gorgonian: sea rods and plumes (Caribbean) or a flat sea fan (Red Sea) that sways with the surge
+class Gorgonian {
+  constructor(x, z, h, pal, kind = 'rod') {
+    this.x = x; this.z = z; this.h = h; this.kind = kind; this.ph = R(0, TAU); this.c = hex(pick(pal)); this.b = [];
+    const fan = kind === 'fan';
+    const mk = (p, a, l, w, lv) => {
+      const i = this.b.length; this.b.push({ p, a, l, w, lv });
+      if (fan) { if (lv < 6) for (let j = 0; j < 2; j++) mk(i, (j - .5) * .46 + R(-.1, .1), l * R(.78, .9), w * .74, lv + 1); }
+      else if (lv < 3) { const nb = lv === 0 ? 2 : Math.random() < .55 ? 2 : 1; for (let j = 0; j < nb; j++) mk(i, nb === 1 ? R(-.15, .15) : (j - .5) * R(.35, .6), l * R(.62, .8), w * .8, lv + 1); }
+    };
+    if (fan) mk(-1, R(-.1, .1), h * .2, 4.2, 0);
+    else { const ns = 3 + (Math.random() * 3 | 0); for (let i = 0; i < ns; i++) mk(-1, (i - (ns - 1) / 2) * R(.16, .28), h * R(.3, .42), kind === 'plume' ? 3 : 4.2, 0); }
+    this.X = new Float32Array(this.b.length); this.Y = new Float32Array(this.b.length); this.A = new Float32Array(this.b.length);
+    this.lv = Math.max(...this.b.map(b => b.lv));
+  }
+  draw() {
+    const sc = depthScale(this.z), k = U * sc, by = floorY(this.z) + 2 * sc, fan = this.kind === 'fan';
+    setFog(Math.max(0, this.z), by - this.h * .5 * k, this.z < 0 ? .5 : 0);
+    const sw = (.09 * Math.sin(time * .55 + this.ph) + .03 * Math.sin(time * 1.3 + this.ph * 1.7) + current * .7) * (fan ? .12 : .25);
+    for (let i = 0; i < this.b.length; i++) {
+      const b = this.b[i], root = b.p < 0, a = (root ? 0 : this.A[b.p]) + b.a + sw * (b.lv + 1);
+      const x0 = root ? this.x : this.X[b.p], y0 = root ? by : this.Y[b.p];
+      this.A[i] = a; this.X[i] = x0 + Math.sin(a) * b.l * k; this.Y[i] = y0 - Math.cos(a) * b.l * k;
+    }
+    const path = lv => { ctx.beginPath(); for (let i = 0; i < this.b.length; i++) { const b = this.b[i]; if (lv >= 0 && b.lv !== lv) continue; ctx.moveTo(b.p < 0 ? this.x : this.X[b.p], b.p < 0 ? by : this.Y[b.p]); ctx.lineTo(this.X[i], this.Y[i]); } };
+    ctx.lineCap = 'round';
+    if (fan) { // the fine mesh between the branches reads as a translucent sheet
+      const tips = []; for (let i = 0; i < this.b.length; i++) if (this.b[i].lv === this.lv) tips.push(i);
+      tips.sort((a, q) => Math.atan2(this.X[a] - this.x, by - this.Y[a]) - Math.atan2(this.X[q] - this.x, by - this.Y[q]));
+      ctx.beginPath(); ctx.moveTo(this.x, by); for (const i of tips) ctx.lineTo(this.X[i], this.Y[i]); ctx.closePath();
+      ctx.fillStyle = C(this.c, .3); ctx.fill();
+    }
+    for (let lv = 0; lv <= this.lv; lv++) {
+      const w = this.b.find(b => b.lv === lv).w;
+      path(lv); ctx.lineWidth = Math.max(fan ? 1.1 : .6, w * k); ctx.strokeStyle = C(this.c.map(v => Math.min(255, v * (.62 + lv * .1)))); ctx.stroke();
+    }
+    if (!fan) { // fuzzy polyps along the branches
+      path(-1); ctx.setLineDash([.9 * k, 2.4 * k]); ctx.lineWidth = (this.kind === 'plume' ? 4.2 : 4.6) * k; ctx.strokeStyle = C(this.c.map(v => Math.min(255, v * 1.35 + 18)), .45); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+}
+// sargassum: tall brown algae with leafy blades and little air bladders, swaying in the surge
+class Kelp {
+  constructor(x, z, h) {
+    this.x = x; this.z = z; this.st = [];
+    const n = 3 + (Math.random() * 2 | 0);
+    for (let i = 0; i < n; i++) this.st.push({ o: R(-12, 12), len: h * R(.6, 1.05), ph: R(0, TAU), lean: R(-.14, .14), seg: 16, lf: R(0, TAU), c: hex(pick(['#a8802a', '#b8902e', '#987024', '#c49a34', '#8a6a22'])) });
+    this.st.sort((a, b) => a.len - b.len);
+  }
+  draw() {
+    const sc = depthScale(this.z), k = U * sc, by = floorY(this.z) + 2 * sc;
+    setFog(Math.max(0, this.z), by - 120 * k, this.z < 0 ? .5 : 0);
+    for (const b of this.st) {
+      let x = this.x + b.o * k, y = by; const segL = b.len * k / b.seg, P = [x, y, 0];
+      for (let i = 1; i <= b.seg; i++) {
+        const u = i / b.seg, ang = b.lean + (.16 * Math.sin(time * .6 + b.ph + i * .22) + .05 * Math.sin(time * 1.7 + b.ph * 2 + i * .4) + current * 1.2) * u * 1.6;
+        x += Math.sin(ang) * segL; y -= Math.cos(ang) * segL; P.push(x, y, ang);
+      }
+      ctx.strokeStyle = C(b.c.map(v => v * .55)); ctx.lineWidth = Math.max(.7, 2 * k); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(P[0], P[1]); for (let i = 3; i < P.length; i += 3) ctx.lineTo(P[i], P[i + 1]); ctx.stroke();
+      ctx.beginPath();
+      for (let i = 1; i <= b.seg; i++) {
+        const px = P[i * 3], py = P[i * 3 + 1], ang = P[i * 3 + 2];
+        for (const side of [-1, 1]) {
+          if ((i + (side > 0 ? 1 : 0)) % 2) continue;
+          const la = ang + side * (.85 + .2 * Math.sin(time * 1.1 + i + b.lf)), L = (12 + 5 * Math.sin(b.lf + i * 1.7)) * k * (1 - i / b.seg * .3);
+          const cx = px + Math.sin(la) * L * .5, cy = py - Math.cos(la) * L * .5, rot = la - Math.PI / 2;
+          ctx.moveTo(cx + Math.cos(rot) * L * .5, cy + Math.sin(rot) * L * .5); ctx.ellipse(cx, cy, L * .5, L * .2, rot, 0, TAU);
+        }
+      }
+      ctx.fillStyle = C(b.c); ctx.fill();
+      ctx.fillStyle = C(b.c.map(v => Math.min(255, v * 1.3))); ctx.beginPath();
+      for (let i = 2; i <= b.seg; i += 3) { const px = P[i * 3], py = P[i * 3 + 1], r = 1.7 * k; ctx.moveTo(px + r + 2 * k, py); ctx.arc(px + 2 * k, py, r, 0, TAU); }
+      ctx.fill();
+    }
+  }
+}
 class Anemone {
   constructor(x, z, key = 'anemone') {
     this.x = x; this.z = z; this.t = []; this.key = key;
@@ -1617,27 +1697,27 @@ const HAB = {
     rock: ['#9a8670', '#8a7864', '#a8927a', '#7a6c5e', '#94806c'],
     tex: ['#c85a8a', '#a84a9a', '#e07aa8', '#9a7a5a', '#6a8a4a', '#d8c0a0', '#2a1e1c', '#e8a060', '#c8b8a0'],
     coral: { branch: ['#b89a7a', '#a8c0d0', '#c8a8c8', '#d0b890'], soft: ['#e8508a', '#c040a8', '#f06040', '#9a3ac8', '#ff8ab8'], table: ['#b0987a', '#a0b0a0', '#c4ac8a'], fan: ['#c83a4a', '#e07a3a', '#a83a8a'] },
-    grass: ['#4f8f3f', '#5c8c34'], red: ['#8a3a3a'], gn: .45, gh: .8,
-    fg: ['soft', 'table', 'branch'], corner: 'soft', far: .8 },
+    grass: ['#4f8f3f', '#5c8c34'], red: ['#8a3a3a'],
+    fg: ['soft', 'table', 'branch'], corner: 'soft', far: .8, land: 'wall', gn: 1, gh: 1 },
   hawaii: { water: [[60, 168, 228], [12, 80, 158], [4, 30, 84]], sand: ['#7e7a72', '#c4b8a0'], turb: .85, clear: 1.12,
     rock: ['#3e3a38', '#4a4441', '#35322f', '#55504a', '#423c38'],
     tex: ['#c87a8a', '#8a6a7a', '#5a6a3a', '#6a7a4a', '#3a4a2a', '#1a1616', '#a89070', '#d8a0a8'],
     coral: { cauli: ['#d8c0a8', '#c8a090', '#e0c8b0', '#b89878'], lobe: ['#c8c070', '#a8b070', '#d0b880', '#9aa868'], branch: ['#c8b080', '#b8a878', '#d0c090'], pencil: ['#a83a2a', '#c04a30', '#8a2a22'], urchin: ['#1a1420', '#2a1830'] },
-    grass: ['#6a3a3a', '#8a4a3a', '#4a6a3a', '#5a7a3a'], red: ['#7a2e3e', '#8a3a3a'], gn: .6, gh: .45,
-    fg: ['lobe', 'cauli'], corner: 'cauli', far: .55,
+    grass: ['#6a3a3a', '#8a4a3a', '#4a6a3a', '#5a7a3a'], red: ['#7a2e3e', '#8a3a3a'], gn: 1, gh: 1,
+    fg: ['lobe', 'cauli'], corner: 'cauli', far: .55, land: 'lava',
     pebbles: ['#3a3634', '#4a4440', '#2e2a28', '#6a625a', '#8a8070', '#55504a', '#c8bca8'] },
   caribbean: { water: [[88, 200, 200], [22, 124, 146], [8, 60, 80]], sand: ['#d2c8b0', '#faf4e2'], turb: 1.05, clear: 1,
     rock: ['#8c8070', '#7c7264', '#968876', '#6e665a'],
     tex: ['#b85a8a', '#8a5a9a', '#d8a040', '#6f9a3a', '#4d7a2e', '#22181a', '#d8c0a0', '#c88a40'],
     coral: { fan: ['#8e3fb0', '#a8429a', '#6a3a9a', '#c05a9a', '#d8a040'], tube: ['#e8c030', '#8a4fb8', '#4b8fd0', '#d9622b', '#c74b6b'], brain: ['#b8a86a', '#9fb36a', '#c8a070'] },
-    grass: ['#4a7a3a', '#5a8a3a', '#3e6e34', '#6a9a3a'], red: ['#8a3a3a', '#a04a3a'], gn: 1.3, gh: 1,
-    fg: ['rod', 'tube', 'fan'], corner: 'fan', far: .7 },
+    grass: ['#4a7a3a', '#5a8a3a', '#3e6e34', '#6a9a3a', '#55843a'], red: ['#8a3a3a', '#a04a3a'], gn: 1, gh: 1,
+    fg: ['rod', 'tube', 'fan'], corner: 'fan', far: .7, land: 'spur' },
   eastpacific: { water: [[84, 168, 160], [22, 98, 106], [8, 44, 54]], sand: ['#8a8070', '#b8ac94'], turb: 1.35, clear: .78,
     rock: ['#5e5a54', '#6a645c', '#4e4a46', '#726a60', '#585048'],
     tex: ['#c87a8a', '#a85a6a', '#6a7a3a', '#4a5a2a', '#e0e0d0', '#1a1616', '#d87a40', '#8a6a4a'],
     coral: { cauli: ['#c8a890', '#b89880', '#d0b098'], fan: ['#e0a030', '#d8702a', '#c84a3a', '#e8c050'], polyp: ['#ff8a2a', '#f07020', '#ffa040'] },
-    grass: ['#6a5a24', '#7a6a2a', '#5a4a1e', '#8a7030'], red: ['#7a3a2a', '#6a2e22'], gn: 1, gh: 1.35,
-    fg: ['algae', 'urchin', 'fan'], corner: 'algae', far: .6, snow: 1.8,
+    grass: ['#6a5a24', '#7a6a2a', '#5a4a1e', '#8a7030'], red: ['#7a3a2a', '#6a2e22'], gn: 1, gh: 1,
+    fg: ['algae', 'urchin', 'fan'], corner: 'algae', far: .6, snow: 1.8, land: 'boulders',
     pebbles: ['#6a645c', '#7a7268', '#4e4a46', '#8c8478', '#5a544c', '#a89a8a', '#3e3a36'] },
 };
 const BASE_CORAL = Object.assign({}, CORAL, {
@@ -1659,14 +1739,54 @@ function applyHabitat() {
   GLH.wt = f(h.water[0], .92); GLH.wm = f(h.water[1], .88); GLH.wd = f(h.water[2], .62);
   GLH.sa = f(hex(h.sand[0]), 1); GLH.sb = f(hex(h.sand[1]), 1);
 }
+const LANDS = {
+  // a fringing-reef wall that drops away on the left, open blue on the right
+  wall: p => p ? [
+    { x: .08, z: 1, w: .52, h: .6, rows: 7, taper: .04, coral: 1.25 }, { x: .32, z: .92, w: .2, h: .26, rows: 3, taper: .15 },
+    { x: .86, z: 1, w: .28, h: .14 }, { x: .64, z: .86, w: .22, h: .05, rows: 1, coral: 1.6 },
+  ] : [
+    { x: .07, z: 1, w: .34, h: .76, rows: 8, taper: .035, coral: 1.25 }, { x: .23, z: .93, w: .14, h: .42, rows: 4, taper: .12, coral: 1.2 },
+    { x: .83, z: 1, w: .15, h: .2, coral: 1.2 }, { x: .6, z: .86, w: .16, h: .06, rows: 1, coral: 1.7 },
+  ],
+  // smooth basalt boulders and a lava arch, with only scattered coral
+  lava: p => p ? [
+    { x: .24, z: 1, w: .56, h: .17, style: 'lava', coral: .4 }, { x: .76, z: 1, w: .5, h: .3, style: 'arch', coral: .35 },
+    { x: .58, z: .86, w: .3, h: .09, style: 'lava', coral: .4 },
+  ] : [
+    { x: .2, z: 1, w: .42, h: .3, style: 'lava', coral: .4 }, { x: .73, z: 1, w: .34, h: .5, style: 'arch', coral: .35 },
+    { x: .47, z: .86, w: .22, h: .15, style: 'lava', coral: .4 }, { x: .97, z: .82, w: .14, h: .2, style: 'lava', coral: .3 },
+  ],
+  // low spurs of reef, crowded with sea fans and rods
+  spur: p => p ? [
+    { x: .18, z: 1, w: .6, h: .1, rows: 2, taper: .25, coral: 1.6 }, { x: .82, z: 1, w: .55, h: .09, rows: 2, taper: .25, coral: 1.6 },
+    { x: .5, z: .9, w: .4, h: .05, rows: 1, coral: 1.8 },
+  ] : [
+    { x: .16, z: 1, w: .44, h: .17, rows: 2, taper: .2, coral: 1.6 }, { x: .76, z: 1, w: .5, h: .15, rows: 2, taper: .2, coral: 1.6 },
+    { x: .47, z: .9, w: .3, h: .08, rows: 1, coral: 1.8 }, { x: .99, z: .84, w: .12, h: .12, rows: 2, coral: 1.4 },
+  ],
+  // piles of rounded granite boulders
+  boulders: p => p ? [
+    { x: .16, z: 1, w: .6, h: .24, style: 'boulder', coral: .6 }, { x: .84, z: 1, w: .55, h: .2, style: 'boulder', coral: .6 },
+    { x: .5, z: .88, w: .34, h: .1, style: 'boulder', coral: .5 },
+  ] : [
+    { x: .14, z: 1, w: .4, h: .4, style: 'boulder', coral: .6 }, { x: .82, z: 1, w: .44, h: .34, style: 'boulder', coral: .6 },
+    { x: .5, z: .88, w: .3, h: .18, style: 'boulder', coral: .5 }, { x: .32, z: .82, w: .14, h: .1, style: 'boulder', coral: .4 },
+  ],
+};
+let RSTYLE = null;
+function grade(r, g, b) {
+  const l = .299 * r + .587 * g + .114 * b;
+  return [((l + (r - l) * GRADE_S) - 128) * GRADE_C + 128, ((l + (g - l) * GRADE_S) - 128) * GRADE_C + 128, ((l + (b - l) * GRADE_S) - 128) * GRADE_C + 128];
+}
 function bake(c, fog, y, a = 1, k = 1) {
   const w = waterAt(y, 0), l = k * (1 - .28 * clamp(y / H, 0, 1));
-  return `rgba(${(clamp(c[0] * l, 0, 255) * (1 - fog) + w[0] * fog) | 0},${(clamp(c[1] * l, 0, 255) * (1 - fog) + w[1] * fog) | 0},${(clamp(c[2] * l, 0, 255) * (1 - fog) + w[2] * fog) | 0},${a})`;
+  const q = grade(clamp(c[0] * l, 0, 255) * (1 - fog) + w[0] * fog, clamp(c[1] * l, 0, 255) * (1 - fog) + w[1] * fog, clamp(c[2] * l, 0, 255) * (1 - fog) + w[2] * fog);
+  return `rgba(${clamp(q[0], 0, 255) | 0},${clamp(q[1], 0, 255) | 0},${clamp(q[2], 0, 255) | 0},${a})`;
 }
 function rockBlob(c, b, base, fog, rnd, s, dark = 1) {
-  const n = 40, p1 = rnd() * 6, p2 = rnd() * 6, p3 = rnd() * 6, pts = [];
+  const n = 40, p1 = rnd() * 6, p2 = rnd() * 6, p3 = rnd() * 6, pts = [], wob = RSTYLE ? RSTYLE.wob : 1;
   for (let i = 0; i < n; i++) {
-    const a = i / n * TAU, rr = 1 + .18 * Math.sin(2 * a + p1) + .12 * Math.sin(3 * a + p2) + .07 * Math.sin(5 * a + p3) + .05 * Math.sin(11 * a + p1 * 2) + (rnd() - .5) * .1;
+    const a = i / n * TAU, rr = 1 + wob * (.18 * Math.sin(2 * a + p1) + .12 * Math.sin(3 * a + p2) + .07 * Math.sin(5 * a + p3) + .05 * Math.sin(11 * a + p1 * 2) + (rnd() - .5) * .1);
     let x = b.x + Math.cos(a) * b.rx * rr, y = b.y + Math.sin(a) * b.ry * rr; if (y > base) y = base + (y - base) * .12;
     pts.push([x, y, a]);
   }
@@ -1678,7 +1798,7 @@ function rockBlob(c, b, base, fog, rnd, s, dark = 1) {
   g.addColorStop(0, bake(col, fog, yc, 1, 1.2 * dark)); g.addColorStop(.4, bake(col, fog, yc, 1, .85 * dark)); g.addColorStop(1, bake(col, fog, yc, 1, .3 * dark));
   c.fillStyle = g; c.fill(path);
   c.save(); c.clip(path);
-  const cnt = clamp(b.rx * b.ry / 28, 40, 1400);
+  const cnt = clamp(b.rx * b.ry / 28, 40, 1400) * (RSTYLE ? RSTYLE.tex : 1);
   for (let i = 0; i < cnt; i++) {
     const x = b.x + (rnd() * 2 - 1) * b.rx * 1.2, y = b.y + (rnd() * 2 - 1) * b.ry * 1.2, t = TEX[(rnd() * TEX.length) | 0];
     const shade = clamp(1.3 - (y - (b.y - b.ry)) / (2 * b.ry), .4, 1.3);
@@ -1693,6 +1813,13 @@ function rockBlob(c, b, base, fog, rnd, s, dark = 1) {
     const x = b.x + (rnd() * 2 - 1) * b.rx * .7, y = b.y + (rnd() * 1.4 - .6) * b.ry * .7, r = (3 + rnd() * 7) * s;
     const hg = c.createRadialGradient(x, y, 0, x, y, r); hg.addColorStop(0, `rgba(8,4,8,${.75 * (1 - fog)})`); hg.addColorStop(1, 'rgba(8,4,8,0)');
     c.fillStyle = hg; c.beginPath(); c.ellipse(x, y, r * 1.3, r, 0, 0, TAU); c.fill();
+  }
+  if (RSTYLE && RSTYLE.shine) {  // smooth stone: a broad sheen up top, shade underneath
+    const sg = c.createRadialGradient(b.x - b.rx * .3, b.y - b.ry * .5, 0, b.x - b.rx * .3, b.y - b.ry * .5, b.rx * 1.1);
+    sg.addColorStop(0, `rgba(255,248,232,${.2 * (1 - fog) * dark})`); sg.addColorStop(1, 'rgba(255,248,232,0)');
+    c.fillStyle = sg; c.fillRect(b.x - b.rx * 1.3, b.y - b.ry * 1.3, b.rx * 2.6, b.ry * 2.6);
+    const dg = c.createLinearGradient(0, b.y, 0, b.y + b.ry); dg.addColorStop(0, 'rgba(0,8,14,0)'); dg.addColorStop(1, `rgba(0,8,14,${.45 * (1 - fog)})`);
+    c.fillStyle = dg; c.fillRect(b.x - b.rx * 1.3, b.y, b.rx * 2.6, b.ry * 1.3);
   }
   const ao = c.createLinearGradient(0, base - b.ry * .6, 0, base); ao.addColorStop(0, 'rgba(0,10,20,0)'); ao.addColorStop(1, `rgba(0,10,20,${.45 * (1 - fog)})`);
   c.fillStyle = ao; c.fillRect(b.x - b.rx * 1.5, base - b.ry, b.rx * 3, b.ry);
@@ -1838,7 +1965,7 @@ function buildReef() {
   applyHabitat();
   const rnd = mulberry32(20261205 + (REGION_ID === 'aquarium' ? 0 : REGION_ORDER.indexOf(REGION_ID) * 101 + 7));
   const portrait = H > W * 1.1;
-  const forms = portrait ? [
+  const forms = HABN.land ? LANDS[HABN.land](portrait) : portrait ? [
     { x: .12, z: 1, w: .5, h: .2 }, { x: .88, z: 1, w: .55, h: .24 }, { x: .5, z: 1, w: .6, h: .07 },
     { x: .05, z: .86, w: .3, h: .16 }, { x: .95, z: .84, w: .3, h: .19 },
   ] : [
@@ -1855,9 +1982,31 @@ function buildReef() {
   const types = REGION.reef || ['branch', 'branch', 'fan', 'brain', 'tube', 'polyp', 'polyp', 'leather', 'branch'];
   for (const fm of forms) {
     const z = fm.z * DEPTH, s = depthScale(z) * U, base = floorY(z) + 6 * s, fog = fogOf(z) * .8;
-    const cx = fm.x * W, fw = fm.w * W, fh = fm.h * H, rows = 3, blobs = [];
-    for (let r = 0; r < rows; r++) {
-      const rowW = fw * (1 - r * .3), nIn = Math.max(1, Math.round(rowW / (110 * s)));
+    const cx = fm.x * W, fw = fm.w * W, fh = fm.h * H, rows = fm.rows || 3, taper = fm.taper === undefined ? .3 : fm.taper, blobs = [];
+    RSTYLE = fm.style === 'boulder' ? { wob: .3, tex: .3, shine: 1 } : fm.style ? { wob: .55, tex: .8, shine: 0 } : null;
+    if (fm.style === 'boulder' || fm.style === 'lava') {
+      // a row of rounded boulders with smaller ones resting in the gaps above
+      const row0 = []; let x = cx - fw / 2;
+      while (x < cx + fw / 2) { const r = fh * (fm.style === 'lava' ? .3 + rnd() * .3 : .24 + rnd() * .2); row0.push({ x: x + r * .9, y: base - r * .72, rx: r * 1.05, ry: r * .82, row: 0 }); x += r * (1.4 + rnd() * .4); }
+      blobs.push(...row0);
+      for (let i = 0; i < row0.length - 1; i++) if (rnd() < .7) {
+        const a = row0[i], q = row0[i + 1], r = Math.min(a.rx, q.rx) * (.62 + rnd() * .25);
+        blobs.push({ x: (a.x + q.x) / 2 + (rnd() - .5) * r * .4, y: Math.min(a.y - a.ry, q.y - q.ry) + r * .3, rx: r, ry: r * .8, row: 1 });
+      }
+      if (fh > 120 * s) for (const a of blobs.filter(b => b.row === 1)) if (rnd() < .5) {
+        const r = a.rx * (.55 + rnd() * .2); blobs.push({ x: a.x + (rnd() - .5) * a.rx * .6, y: a.y - a.ry * .9, rx: r, ry: r * .78, row: 2 });
+      }
+    } else if (fm.style === 'arch') {
+      // two lava pillars bridged by a slab, open water showing through
+      // pillars built from stacked lumps, a ragged slab across the top
+      for (const side of [-1, 1]) for (let k = 0; k < 4; k++) {
+        const t = k / 3, w = fw * (.17 - t * .04) * (.85 + rnd() * .3);
+        blobs.push({ x: cx + side * fw * (.34 - t * .05) + (rnd() - .5) * fw * .04, y: base - fh * (.12 + t * .58), rx: w, ry: fh * .2, row: 2 });
+      }
+      for (let k = 0; k < 4; k++) blobs.push({ x: cx + (k - 1.5) * fw * .26 + (rnd() - .5) * fw * .06, y: base - fh * (.84 + (rnd() - .5) * .08), rx: fw * (.2 + rnd() * .08), ry: fh * (.13 + rnd() * .06), row: 1 });
+      blobs.push({ x: cx - fw * .55, y: base - fh * .08, rx: fw * .14, ry: fh * .12, row: 0 }, { x: cx + fw * .6, y: base - fh * .06, rx: fw * .1, ry: fh * .09, row: 0 });
+    } else for (let r = 0; r < rows; r++) {
+      const rowW = fw * (1 - r * taper), nIn = Math.max(1, Math.round(rowW / (110 * s)));
       for (let k = 0; k < nIn; k++) {
         const t = nIn === 1 ? .5 : k / (nIn - 1);
         const rx = rowW / nIn * .72 * (.8 + rnd() * .5), ry = fh / rows * (.7 + rnd() * .55);
@@ -1870,9 +2019,9 @@ function buildReef() {
       if (fm.z <= .92) for (let i = 0; i < tops.length; i += 3) if (tops[i][0] > 50 && tops[i][0] < W - 50) grazeSpots.push({ x: tops[i][0], y: tops[i][1], z: fm.z * DEPTH });
       // colonies cover the rock: some crown the ridge, the rest grow out of the faces
       if (!tops.length) continue;
-      const nc = clamp(Math.round(b.rx * b.ry / (s * s * 700)), 3, 13), spots = [];
+      const nc = Math.round(clamp(Math.round(b.rx * b.ry / (s * s * 700)), 3, 13) * (fm.coral || 1)), spots = [];
       for (let i = 0; i < nc; i++) {
-        if (i < 3) { const p = tops[(rnd() * tops.length) | 0]; spots.push([p[0], p[1] + 3 * s, 1]); continue; }
+        if (i < Math.min(3, nc)) { const p = tops[(rnd() * tops.length) | 0]; spots.push([p[0], p[1] + 3 * s, 1]); continue; }
         for (let t = 0; t < 6; t++) {
           const u = rnd() * 2 - 1, v = -.85 + rnd() * 1.35;
           if (u * u + v * v < .62) { spots.push([b.x + u * b.rx, b.y + v * b.ry, .82 - Math.max(0, v) * .35]); break; }
@@ -1882,6 +2031,7 @@ function buildReef() {
       for (const [x, y, d] of spots) coral(c, types[(rnd() * types.length) | 0], x, y, s * (1.05 + rnd() * .85), fog, rnd, d);
     }
   }
+  RSTYLE = null;
   // pebbles, rubble and shells on the sand
   const np = Math.round(90 * AF);
   for (let i = 0; i < np; i++) {
@@ -2021,7 +2171,8 @@ void main(){
   col=mix(col,surf,bandm*mix(.85,.55,uNight));
  }
  col+=(hash(uv*uRes+fract(t)*91.)-.5)/180.;
- gl_FragColor=vec4(col,1.);
+ col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,1.1);col=(col-.5)*1.1+.5;
+ gl_FragColor=vec4(clamp(col,0.,1.),1.);
 }`;
 function initGL() {
   if (!gl) return false;
@@ -2089,7 +2240,25 @@ function buildScenery() {
   const portrait = H > W * 1.1;
   const sea = HABN.grass, red = HABN.red;
   anemone = REGION.anem ? new Anemone(W * (portrait ? .32 : .36), DEPTH * .3, REGION.anem) : null;
-  scenery = [
+  const land = HABN.land, G = (x, z, n, h, pal, sp) => new Grass(W * x, z < 0 ? z : DEPTH * z, n, h, pal, sp);
+  if (land === 'wall') scenery = [anemone, // Red Sea: big red sea fans on the wall, bare white sand
+    new Gorgonian(W * (portrait ? .4 : .27), DEPTH * .66, 400, ['#e8583a', '#f06a4a', '#d8405a'], 'fan'), new Gorgonian(W * (portrait ? .1 : .13), DEPTH * .5, 330, ['#f06a4a', '#e05040'], 'fan'),
+    G(.62, .48, 4, 50, sea, 10), G(.8, .62, 3, 40, red, 8), G(.92, -40, 6, 150, sea, 22)];
+  else if (land === 'lava') scenery = [anemone, // Hawaiʻi: little tufts of limu between the boulders
+    G(.3, .62, 6, 45, red, 10), G(.55, .45, 7, 38, sea, 12), G(.12, .35, 5, 50, sea, 10), G(.66, .72, 5, 40, red, 8), G(.86, .5, 6, 44, sea, 12), G(.03, -60, 6, 120, sea, 20)];
+  else if (land === 'spur') { // Caribbean: a forest of sea rods and plumes, a turtle-grass meadow in front
+    const rods = ['#6a3a7a', '#8a4a8a', '#7a5a3a', '#a07a4a', '#5a2e5e'], plumes = ['#b89a6a', '#9a7a9a', '#c8a878', '#8a5a8a'];
+    scenery = [anemone];
+    for (const [x, z, h, kd] of [[.06, .93, 250, 'rod'], [.17, .96, 310, 'plume'], [.3, .9, 220, 'rod'], [.42, .72, 170, 'rod'], [.58, .66, 150, 'plume'], [.66, .94, 280, 'rod'], [.79, .91, 330, 'plume'], [.91, .95, 240, 'rod']])
+      scenery.push(new Gorgonian(W * x, DEPTH * z, h, kd === 'rod' ? rods : plumes, kd));
+    for (let i = 0; i < (portrait ? 7 : 10); i++) scenery.push(G((i + .5) / (portrait ? 7 : 10) + R(-.03, .03), R(.12, .46), 13, R(60, 92), sea, 34));
+    scenery.push(new Gorgonian(W * .96, -50, 300, rods, 'rod'), G(.03, -60, 9, 150, sea, 26));
+  } else if (land === 'boulders') { // Eastern Pacific: sargassum swaying off the boulders
+    scenery = [anemone];
+    for (const [x, z, h] of [[.05, .95, 360], [.14, .9, 300], [.24, .97, 380], [.4, .72, 210], [.56, .84, 260], [.72, .95, 340], [.84, .92, 400], [.94, .97, 320]])
+      scenery.push(new Kelp(W * x, DEPTH * z, h * (portrait ? .85 : 1)));
+    scenery.push(G(.3, .55, 6, 70, red, 12), G(.66, .4, 5, 60, sea, 12), new Kelp(W * .95, -50, 420));
+  } else scenery = [
     anemone,
     new Grass(W * .3, DEPTH * .7, 9, 150, sea), new Grass(W * .56, DEPTH * .74, 11, 120, sea, 26), new Grass(W * .71, DEPTH * .66, 8, 170, sea),
     new Grass(W * .14, DEPTH * .42, 9, 130, sea), new Grass(W * .63, DEPTH * .38, 6, 60, red, 10), new Grass(W * .47, DEPTH * .5, 5, 55, red, 8),

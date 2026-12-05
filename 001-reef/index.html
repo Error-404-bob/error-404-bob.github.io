@@ -49,6 +49,8 @@ body.clean .ui{opacity:0!important;pointer-events:none}
 #title .hint i{width:7px;height:7px;border-radius:50%;background:#7fe3d0;box-shadow:0 0 12px #7fe3d0;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 body.started #title{opacity:0;transform:translateY(12px)}
+#title::before{content:'';position:absolute;z-index:-1;left:-16vw;right:-22vw;top:-16vh;bottom:-10vh;background:radial-gradient(closest-side,rgba(2,16,28,.6),rgba(2,16,28,.32) 58%,rgba(2,16,28,0));pointer-events:none}
+@media (max-width:600px){#title::before{left:-30vw;right:-30vw;background:radial-gradient(closest-side,rgba(2,14,24,.8),rgba(2,14,24,.55) 55%,rgba(2,14,24,0))}#title p{color:rgba(238,248,255,.84)}}
 #tag{position:fixed;left:0;top:0;pointer-events:none;padding:6px 11px;border-radius:10px;background:rgba(3,18,28,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);font-size:12.5px;white-space:nowrap;opacity:0;transition:opacity .25s;transform:translate(-50%,-100%)}
 #tag i{font-family:var(--serif);font-size:15px;color:var(--mute);margin-left:7px}
 #tag.on{opacity:1}
@@ -136,7 +138,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 #loader .bar i{display:block;height:100%;width:40%;background:#7fe3d0;border-radius:2px;animation:ldBar 1.1s ease-in-out infinite}
 @keyframes ldBar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 #loader.ready .bar i{animation:none;width:100%;transform:none;transition:width .4s}
-#loader .go{margin-top:14px;font-size:12.5px;color:var(--mute);opacity:0;transition:opacity .5s}
+#loader .go{display:inline-block;margin-top:18px;font-size:13px;letter-spacing:.02em;color:var(--ink);padding:8px 18px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(255,255,255,.07);opacity:0;transition:opacity .5s}
 #loader.ready{cursor:pointer}
 #loader.ready .go{opacity:1}
 @media (max-width:560px){#ldCast{gap:12px 2px;margin:26px auto 24px}#ldCast figure{width:32%}#ldCast canvas{width:100px;height:59px}#ldCast figure:nth-child(n+7){display:none}#loader p{font-size:14px}}
@@ -258,6 +260,9 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const FRAME = params.get('frame');
+const HOUR = params.has('hour') ? +params.get('hour') : new Date().getHours() + new Date().getMinutes() / 60;
+const SUN0 = Math.min(.8, Math.max(.2, .2 + .6 * (HOUR - 6) / 12));
+const WARM = Math.min(1, Math.max(0, 1 - Math.abs(HOUR - 7) / 1.6) + Math.max(0, 1 - Math.abs(HOUR - 18.3) / 1.6));
 const frameEl = $('#frame'), canvas = $('#scene'), mainCtx = canvas.getContext('2d');
 let ctx = mainCtx, PORTRAIT = false;
 const TAU = Math.PI * 2;
@@ -353,7 +358,7 @@ const SPECIES = {
     school: true, cruise: 58, min: 14, max: 170, turn: 3.6, beatF: 6.5, wave: .45, zone: [.15, .6], zPref: [.05, 1], curious: 0,
   },
   clown: {
-    name: 'Ocellaris clownfish', latin: 'Amphiprion ocellaris', L: 46, n: 2, home: 'anemone',
+    name: 'Ocellaris clownfish', latin: 'Amphiprion ocellaris', L: 38, n: 2, home: 'anemone',
     hT: [[0, .07], [.08, .17], [.3, .25], [.55, .23], [.8, .13], [1, .1]],
     hB: [[0, .05], [.1, .15], [.32, .21], [.6, .18], [.85, .1], [1, .09]],
     back: '#e2580f', body: '#f77d22', belly: '#fba35a',
@@ -385,7 +390,7 @@ const SPECIES = {
     cruise: 52, min: 8, max: 150, turn: 2.8, beatF: 4.2, wave: .32, zone: [.2, .75], curious: .5, scales: true,
   },
   yellowtang: {
-    name: 'Yellow tang', latin: 'Zebrasoma flavescens', L: 60, n: 3,
+    name: 'Yellow tang', latin: 'Zebrasoma flavescens', L: 56, n: 3,
     hT: [[0, .04], [.06, .1], [.15, .28], [.35, .42], [.6, .36], [.85, .16], [1, .09]],
     hB: [[0, .03], [.1, .12], [.35, .38], [.62, .3], [.86, .13], [1, .08]],
     snoutV: -.01,
@@ -453,7 +458,7 @@ const SPECIES = {
     cruise: 30, min: 6, max: 110, turn: 3, beatF: 4, wave: .26, zone: [.45, .9], curious: .5, dwell: [4, 12], graze: true,
   },
   puffer: {
-    name: 'Porcupinefish', latin: 'Diodon holocanthus', L: 64, n: 1,
+    name: 'Porcupinefish', latin: 'Diodon holocanthus', L: 74, n: 1,
     hT: [[0, .13], [.1, .22], [.35, .28], [.6, .24], [.85, .13], [1, .09]],
     hB: [[0, .11], [.12, .2], [.38, .26], [.65, .2], [.88, .1], [1, .08]],
     back: '#a48f60', body: '#cdb98e', belly: '#f2eadb',
@@ -496,7 +501,7 @@ const dots = (s0, s1, cols, rows, v0, v1, rs, rv, c, a) => { const o = []; for (
 const eyeBar = (s0, s1, c = '#161616') => ({ p: [[s0, 1.3], [s1, 1.3], [s1 + .03, -1.3], [s0 + .03, -1.3]], c });
 function sergeant(name, latin) {
   return {
-    name, latin, L: 40, hT: P_DAMSEL_T, hB: P_DAMSEL_B,
+    name, latin, L: 46, hT: P_DAMSEL_T, hB: P_DAMSEL_B,
     back: '#c9c24a', body: '#d4dbcf', belly: '#f2f4ee',
     tail: 'forked', tailL: .34, tailH: .5, tailC: '#cdd2c4', tailA: .7,
     fins: [dorsal(.22, .86, [[0, .1], [.15, .17], [.6, .13], [1, .12]], '#bdbd84', .85), anal(.58, .86, [[0, .13], [1, .1]], '#c8ccbc', .8), pelvic(.3, '#d8dccf')],
@@ -537,7 +542,7 @@ Object.assign(SPECIES, {
     cruise: 50, min: 10, max: 160, turn: 3.6, beatF: 6.5, wave: .42, zone: [.2, .65], zPref: [.05, 1], curious: .1,
   },
   redclown: {
-    name: 'Red Sea clownfish', latin: 'Amphiprion bicinctus', L: 50, home: 'anemone',
+    name: 'Red Sea clownfish', latin: 'Amphiprion bicinctus', L: 44, home: 'anemone',
     hT: SPECIES.clown.hT, hB: SPECIES.clown.hB,
     back: '#8e3812', body: '#d4621c', belly: '#f0a040',
     tail: 'rounded', tailL: .26, tailH: .36, tailC: '#f4b23a', tailA: .95,
@@ -559,7 +564,7 @@ Object.assign(SPECIES, {
     graze: true, cruise: 48, min: 8, max: 140, turn: 2.8, beatF: 4.5, wave: .3, zone: [.25, .8], curious: .5, scales: true,
   },
   masked: {
-    name: 'Masked butterflyfish', latin: 'Chaetodon semilarvatus', L: 50, hT: P_BFLY_T, hB: P_BFLY_B,
+    name: 'Masked butterflyfish', latin: 'Chaetodon semilarvatus', L: 58, hT: P_BFLY_T, hB: P_BFLY_B,
     back: '#e4a812', body: '#f6c61e', belly: '#fbd84a',
     tail: 'truncate', tailL: .22, tailH: .34, tailC: '#f4c424', tailA: .9,
     fins: [dorsal(.25, .93, [[0, .12], [.6, .2], [1, .08]], '#f6c020', .92, { edge: '#c27010' }), anal(.42, .92, [[0, .14], [.6, .17], [1, .07]], '#f6c020', .92, { edge: '#c27010' }), pelvic(.3, '#f6c62a')],
@@ -570,7 +575,7 @@ Object.assign(SPECIES, {
     graze: true, cruise: 24, min: 5, max: 100, turn: 2.6, beatF: 3.8, wave: .25, zone: [.35, .8], curious: .5, dwell: [6, 14],
   },
   achilles: {
-    name: 'Achilles tang', latin: 'Acanthurus achilles', L: 54, hT: P_ACAN_T, hB: P_ACAN_B,
+    name: 'Achilles tang', latin: 'Acanthurus achilles', L: 58, hT: P_ACAN_T, hB: P_ACAN_B,
     back: '#111114', body: '#1a1a1f', belly: '#25252b',
     tail: 'lunate', tailL: .26, tailH: .44, tailC: '#26201e', tailA: .97, tailEdge: '#f2eee6',
     fins: [dorsal(.14, .94, [[0, .08], [.3, .14], [.8, .14], [1, .06]], '#16161a', .97, { edge: '#ff8030' }), anal(.45, .94, [[0, .12], [.8, .12], [1, .05]], '#16161a', .97, { edge: '#ff8030' }), pelvic(.27, '#1a1a1f')],
@@ -580,7 +585,7 @@ Object.assign(SPECIES, {
     graze: true, cruise: 56, min: 10, max: 160, turn: 2.8, beatF: 4.6, wave: .32, zone: [.15, .6], curious: .3, scales: true,
   },
   convict: {
-    name: 'Convict tang', latin: 'Acanthurus triostegus', L: 44, hT: P_ACAN_T, hB: P_ACAN_B,
+    name: 'Convict tang', latin: 'Acanthurus triostegus', L: 50, hT: P_ACAN_T, hB: P_ACAN_B,
     back: '#b4bf9e', body: '#d8dcc6', belly: '#f2f2e6',
     tail: 'truncate', tailL: .25, tailH: .42, tailC: '#d2d6c0', tailA: .85,
     fins: [dorsal(.14, .94, [[0, .08], [.3, .13], [.8, .13], [1, .06]], '#c8cdb0', .85), anal(.45, .94, [[0, .12], [1, .06]], '#d0d4bc', .85), pelvic(.27, '#e0e2d0')],
@@ -590,7 +595,7 @@ Object.assign(SPECIES, {
     graze: true, cruise: 50, min: 10, max: 150, turn: 3, beatF: 5, wave: .34, zone: [.45, .88], zPref: [.1, 1], curious: 0,
   },
   milletseed: {
-    name: 'Milletseed butterflyfish', latin: 'Chaetodon miliaris', L: 32, hT: P_BFLY_T, hB: P_BFLY_B,
+    name: 'Milletseed butterflyfish', latin: 'Chaetodon miliaris', L: 40, hT: P_BFLY_T, hB: P_BFLY_B,
     back: '#eeb816', body: '#f8d030', belly: '#fbe070',
     tail: 'truncate', tailL: .22, tailH: .34, tailC: '#f8d838', tailA: .8,
     fins: [dorsal(.25, .93, [[0, .12], [.6, .19], [1, .08]], '#f8cc28', .9), anal(.42, .92, [[0, .14], [.6, .16], [1, .07]], '#f8cc28', .9), pelvic(.3, '#fbd84a')],
@@ -600,7 +605,7 @@ Object.assign(SPECIES, {
     cruise: 34, min: 6, max: 120, turn: 3, beatF: 5, wave: .28, zone: [.15, .6], curious: .4,
   },
   queen: {
-    name: 'Queen angelfish', latin: 'Holacanthus ciliaris', L: 74, hT: P_ANGEL_T, hB: P_ANGEL_B,
+    name: 'Queen angelfish', latin: 'Holacanthus ciliaris', L: 92, hT: P_ANGEL_T, hB: P_ANGEL_B,
     back: '#2c7c98', body: '#86bc4a', belly: '#e6c534',
     tail: 'rounded', tailL: .24, tailH: .38, tailC: '#f6cc1e', tailA: .97,
     fins: [dorsal(.25, .95, [[0, .14], [.5, .24], [.85, .3], [1, .08]], '#2f86b8', .95, { edge: '#f0b020', fil: .45 }), anal(.38, .95, [[0, .16], [.6, .26], [.88, .3], [1, .08]], '#2f86b8', .95, { edge: '#f0b020' }), pelvic(.3, '#f2c21e')],
@@ -611,7 +616,7 @@ Object.assign(SPECIES, {
     graze: true, cruise: 32, min: 6, max: 110, turn: 2.4, beatF: 3.4, wave: .26, zone: [.35, .85], curious: .6,
   },
   atlblue: {
-    name: 'Atlantic blue tang', latin: 'Acanthurus coeruleus', L: 56, hT: P_ACAN_T, hB: P_ACAN_B,
+    name: 'Atlantic blue tang', latin: 'Acanthurus coeruleus', L: 62, hT: P_ACAN_T, hB: P_ACAN_B,
     back: '#2a3490', body: '#3846b2', belly: '#4654ba',
     tail: 'truncate', tailL: .25, tailH: .42, tailC: '#2c3898', tailA: .97, tailEdge: '#7ab0ff',
     fins: [dorsal(.14, .94, [[0, .08], [.3, .14], [.8, .14], [1, .06]], '#26307e', .97, { edge: '#7ab0ff' }), anal(.45, .94, [[0, .12], [1, .06]], '#26307e', .97, { edge: '#7ab0ff' }), pelvic(.27, '#3846b2')],
@@ -623,7 +628,7 @@ Object.assign(SPECIES, {
   sergeant: sergeant('Sergeant major', 'Abudefduf saxatilis'),
   sergeantP: sergeant('Panamic sergeant major', 'Abudefduf troschelii'),
   foureye: {
-    name: 'Foureye butterflyfish', latin: 'Chaetodon capistratus', L: 32, hT: P_BFLY_T, hB: P_BFLY_B,
+    name: 'Foureye butterflyfish', latin: 'Chaetodon capistratus', L: 36, hT: P_BFLY_T, hB: P_BFLY_B,
     back: '#cfcbc0', body: '#e8e6de', belly: '#f8f6f0',
     tail: 'truncate', tailL: .22, tailH: .34, tailC: '#e8e0c4', tailA: .7,
     fins: [dorsal(.25, .93, [[0, .12], [.6, .19], [1, .08]], '#eee0a6', .88), anal(.42, .92, [[0, .14], [.6, .16], [1, .07]], '#f0e4ae', .88), pelvic(.3, '#f2e080')],
@@ -634,7 +639,7 @@ Object.assign(SPECIES, {
     graze: true, cruise: 28, min: 6, max: 110, turn: 3, beatF: 4.2, wave: .26, zone: [.4, .85], curious: .4,
   },
   king: {
-    name: 'King angelfish', latin: 'Holacanthus passer', L: 68, hT: P_ANGEL_T, hB: P_ANGEL_B,
+    name: 'King angelfish', latin: 'Holacanthus passer', L: 78, hT: P_ANGEL_T, hB: P_ANGEL_B,
     back: '#182a46', body: '#22405e', belly: '#2a4a6c',
     tail: 'rounded', tailL: .24, tailH: .38, tailC: '#f2b418', tailA: .97,
     fins: [dorsal(.25, .95, [[0, .14], [.5, .24], [.85, .3], [1, .08]], '#1a2e4c', .95, { edge: '#5aa8e8', fil: .4 }), anal(.38, .95, [[0, .16], [.6, .26], [.88, .3], [1, .08]], '#1a2e4c', .95, { edge: '#5aa8e8' }), pelvic(.3, '#f2f2ee')],
@@ -645,7 +650,7 @@ Object.assign(SPECIES, {
     graze: true, cruise: 34, min: 6, max: 110, turn: 2.4, beatF: 3.4, wave: .26, zone: [.35, .85], curious: .6,
   },
   yellowtail: {
-    name: 'Yellowtail surgeonfish', latin: 'Prionurus punctatus', L: 62, hT: P_ACAN_T, hB: P_ACAN_B,
+    name: 'Yellowtail surgeonfish', latin: 'Prionurus punctatus', L: 90, hT: P_ACAN_T, hB: P_ACAN_B,
     back: '#626a72', body: '#848c94', belly: '#acb2b6',
     tail: 'lunate', tailL: .26, tailH: .44, tailC: '#ffd21a', tailA: .97,
     fins: [dorsal(.14, .94, [[0, .08], [.3, .14], [.8, .14], [1, .06]], '#565c64', .95), anal(.45, .94, [[0, .12], [1, .06]], '#565c64', .95), pelvic(.27, '#6a7078')],
@@ -655,7 +660,7 @@ Object.assign(SPECIES, {
     graze: true, cruise: 50, min: 8, max: 150, turn: 2.8, beatF: 4.4, wave: .32, zone: [.3, .82], curious: .2, scales: true,
   },
   barber: {
-    name: 'Barberfish', latin: 'Johnrandallia nigrirostris', L: 40, hT: P_BFLY_T, hB: P_BFLY_B,
+    name: 'Barberfish', latin: 'Johnrandallia nigrirostris', L: 52, hT: P_BFLY_T, hB: P_BFLY_B,
     back: '#d4bc72', body: '#ecdfb0', belly: '#f6f0d8',
     tail: 'truncate', tailL: .22, tailH: .34, tailC: '#e8d488', tailA: .82,
     fins: [dorsal(.25, .93, [[0, .12], [.6, .19], [1, .08]], '#e8c860', .9, { edge: '#1a1a1a' }), anal(.42, .92, [[0, .14], [.6, .16], [1, .07]], '#e8c860', .9, { edge: '#1a1a1a' }), pelvic(.3, '#f0d870')],
@@ -664,33 +669,62 @@ Object.assign(SPECIES, {
     pats: [{ p: [[0, .45], [.22, .62], [.24, .08], [0, -.12]], c: '#161616' }, { p: [[.18, 1.2], [.9, 1.1], [.9, .8], [.2, .86]], c: '#161616' }],
     cruise: 30, min: 6, max: 110, turn: 3, beatF: 4.2, wave: .26, zone: [.3, .8], curious: .8,
   },
+  bannerfish: {
+    name: 'Red Sea bannerfish', latin: 'Heniochus intermedius', L: 52,
+    hT: [[0, .04], [.06, .08], [.15, .2], [.3, .42], [.5, .46], [.7, .34], [.88, .14], [1, .08]],
+    hB: [[0, .03], [.08, .07], [.18, .2], [.35, .36], [.55, .38], [.75, .26], [.9, .11], [1, .075]],
+    back: '#e6dcc2', body: '#f2ead6', belly: '#f7f2e6',
+    tail: 'truncate', tailL: .22, tailH: .34, tailC: '#f2cc2a', tailA: .92,
+    fins: [dorsal(.24, .6, [[0, .3], [.22, .42], [1, .2]], '#f4f0e6', .95, { sweep: .55, fil: 1 }), dorsal(.6, .94, [[0, .2], [.6, .18], [1, .08]], '#f0c428', .92),
+           anal(.42, .92, [[0, .16], [.6, .2], [1, .08]], '#f0c428', .92), pelvic(.3, '#1a1a1a')],
+    pec: { s: .3, v: -.05, L: .16, c: '#f4e8c0', a: .6 },
+    eye: { s: .16, v: .2, r: .05, iris: '#2a2a2a' },
+    pats: [{ p: [[.12, .6], [.3, 1.3], [.48, 1.3], [.42, .2], [.36, -1.3], [.2, -1.3], [.16, -.2]], c: '#151515' },
+           { p: [[.53, 1.3], [.68, 1.3], [.72, 0], [.7, -1.3], [.56, -1.3], [.58, 0]], c: '#151515' },
+           { p: [[.72, 1.1], [1.05, 1], [1.05, -1], [.74, -1.1]], c: '#f0c428', a: .75 }, { p: [[0, .25], [.1, .3], [.1, -.1], [0, -.05]], c: '#2a2a2a', a: .7 }],
+    cruise: 36, min: 8, max: 120, turn: 2.6, beatF: 3.6, wave: .26, zone: [.25, .7], curious: .5,
+  },
   whitetip: sharkSp('Whitetip reef shark', 'Triaenodon obesus', '#6c6b67', '#8c8a84', '#dedcd6', '#f2f2ee', '#8c8a84', '#f2f2ee', .9),
   reefshark: sharkSp('Caribbean reef shark', 'Carcharhinus perezi', '#667078', '#8c959b', '#e6e8e6', '#4a5056', '#3e4448', '#3e4448', 1.06),
 });
 for (const k in SPECIES) { if (SPECIES[k].L >= 300) SPECIES[k].isShark = true; }
+// labriform: rows with its pectoral fins, the tail only for bursts. balistiform: ripples dorsal and anal fins. tetraodontiform: sculls with small fins
+for (const k of ['chromis', 'clown', 'redclown', 'anthias', 'gramma', 'bluetang', 'yellowtang', 'purpletang', 'achilles', 'convict', 'atlblue', 'yellowtail', 'masked', 'milletseed', 'foureye', 'copperband', 'barber', 'bannerfish', 'idol', 'queen', 'king', 'sergeant', 'sergeantP']) SPECIES[k].swim = 'lab';
+SPECIES.puffer.swim = 'tetra';
+const FOODK = { plankton: 1, omni: .85, inverts: .6, algae: .25, coral: .15, sponge: .15 };
+Object.entries({ chromis: 'plankton', anthias: 'plankton', gramma: 'plankton', milletseed: 'plankton', bannerfish: 'plankton', sergeant: 'omni', sergeantP: 'omni', clown: 'omni', redclown: 'omni', bluetang: 'omni', barber: 'omni',
+  yellowtang: 'algae', purpletang: 'algae', achilles: 'algae', convict: 'algae', atlblue: 'algae', yellowtail: 'algae', masked: 'coral', foureye: 'coral', copperband: 'inverts', puffer: 'inverts', idol: 'sponge', queen: 'sponge', king: 'sponge' })
+  .forEach(([k, d]) => { SPECIES[k].diet = d; });
+for (const k of ['chromis', 'anthias', 'gramma', 'sergeant', 'sergeantP']) SPECIES[k].shelter = true;
+SPECIES.barber.cleaner = true;
+function swimK(f) {
+  const sp = f.sp; if (!sp.swim) return 1;
+  const sn = f.speed / (sp.max * U);
+  return sp.swim === 'lab' ? .28 + .85 * sstep(.3, .75, sn) : .15 + .7 * sstep(.45, .9, sn);
+}
 
 // ── reef regions: each a cast of species that share an ocean
 const REGIONS = {
   aquarium: { name: 'Aquarium mix', sub: 'Favourites from reefs around the world, as in a home aquarium.',
-    fish: { chromis: 22, clown: 2, bluetang: 2, yellowtang: 3, gramma: 2, idol: 1, copperband: 1, puffer: 1 }, school: 'chromis', anem: 'anemone', shark: 'shark', ray: 'ray' },
+    fish: { chromis: 32, clown: 2, bluetang: 3, yellowtang: 4, gramma: 3, idol: 1, copperband: 1, puffer: 1 }, school: 'chromis', anem: 'anemone', shark: 'shark', ray: 'ray' },
   indopacific: { name: 'Coral Triangle & Indo-Pacific', sub: 'The richest reefs on Earth: clownfish, tangs and clouds of chromis.',
-    fish: { chromis: 22, clown: 2, bluetang: 2, anthias: 5, idol: 1, copperband: 1, puffer: 1 }, school: 'chromis', anem: 'anemone', shark: 'shark', ray: 'rayO',
-    reef: ['branch', 'branch', 'table', 'soft', 'fan', 'brain', 'leather', 'polyp', 'soft', 'branch'],
+    fish: { chromis: 34, clown: 2, bluetang: 3, anthias: 6, idol: 2, copperband: 1, puffer: 1 }, school: 'chromis', anem: 'anemone', shark: 'shark', ray: 'rayO',
+    reef: ['branch', 'stag', 'table', 'soft', 'massive', 'brain', 'leather', 'plate', 'soft', 'branch', 'massive', 'stag'],
     at: [[0, 125], [-8, 115], [10, 124], [-18, 147], [26, 128], [8, 100], [-17, -150], [-18, 178], [7, 134]] },
   redsea: { name: 'Red Sea & W. Indian Ocean', sub: 'Clear water, glowing anthias and fish found nowhere else.',
-    fish: { anthias: 22, redclown: 2, purpletang: 2, masked: 2, idol: 1, puffer: 1 }, school: 'anthias', anem: 'anemone', shark: 'shark', ray: 'rayO',
-    reef: ['table', 'table', 'branch', 'soft', 'soft', 'brain', 'fan', 'branch', 'leather'],
+    fish: { anthias: 32, redclown: 2, purpletang: 3, masked: 2, bannerfish: 2, puffer: 1 }, school: 'anthias', anem: 'anemone', shark: 'shark', ray: 'rayO',
+    reef: ['table', 'table', 'branch', 'soft', 'massive', 'fan', 'stag', 'leather', 'soft', 'massive', 'branch'],
     at: [[22, 38], [27, 34], [12, 44], [-5, 40], [4, 73], [-20, 57], [-27, 33], [-12, 49]] },
   hawaii: { name: 'Hawaiʻi', sub: 'Remote islands with many fish found nowhere else, and no clownfish at all.',
-    fish: { convict: 16, yellowtang: 3, achilles: 2, milletseed: 3, idol: 1, puffer: 1 }, school: 'convict', anem: null, shark: 'whitetip', ray: 'rayO',
+    fish: { convict: 24, yellowtang: 5, achilles: 2, milletseed: 5, idol: 1, puffer: 1 }, school: 'convict', anem: null, shark: 'whitetip', ray: 'rayO',
     reef: ['lobe', 'lobe', 'cauli', 'cauli', 'branch', 'pencil', 'lobe', 'urchin'],
     at: [[21, -157], [19.6, -155.9], [22, -159.5], [23, -164]] },
   caribbean: { name: 'Caribbean & W. Atlantic', sub: 'Sea fans and sponges, sergeant majors overhead, and no clownfish.',
-    fish: { sergeant: 16, gramma: 2, queen: 1, atlblue: 2, foureye: 2, puffer: 1 }, school: 'sergeant', anem: 'condy', shark: 'reefshark', ray: 'ray',
-    reef: ['fan', 'fan', 'rod', 'rod', 'barrel', 'tube', 'brain', 'elkhorn', 'fan', 'tube'],
+    fish: { sergeant: 24, gramma: 3, queen: 1, atlblue: 4, foureye: 2, puffer: 1 }, school: 'sergeant', anem: 'condy', shark: 'reefshark', ray: 'ray',
+    reef: ['fan', 'rod', 'barrel', 'tube', 'brain', 'elkhorn', 'massive', 'fan', 'brain', 'stag'],
     at: [[18, -77], [25, -80], [12, -68], [21, -87], [17, -62], [24, -76], [32, -64], [-17, -38], [27, -95]] },
   eastpacific: { name: 'Eastern Pacific', sub: 'Rocky reefs from the Gulf of California to the Galápagos.',
-    fish: { sergeantP: 16, king: 1, yellowtail: 3, barber: 2, idol: 1, puffer: 1 }, school: 'sergeantP', anem: null, shark: 'whitetip', ray: 'rayP',
+    fish: { sergeantP: 24, king: 1, yellowtail: 5, barber: 2, idol: 1, puffer: 1 }, school: 'sergeantP', anem: null, shark: 'whitetip', ray: 'rayP',
     reef: ['algae', 'algae', 'urchin', 'urchin', 'fan', 'cauli', 'polyp', 'algae', 'urchin'],
     at: [[24, -110], [20, -105], [9, -84], [5, -87], [0, -90], [27, -112]] },
 };
@@ -765,13 +799,13 @@ let scalePat = null;
 })();
 
 function drawFin(f, fin, L, amp, ph, k) {
-  const top = fin.side === 't', n = 8, cnt = 2 * n + 2;
+  const top = fin.side === 't', n = 8, cnt = 2 * n + 2, bal = (f.sp.swim === 'bal' || f.sp.swim === 'tetra') && fin.sweep < .8;
   for (let j = 0; j <= n; j++) {
     const s = fin.s0 + (fin.s1 - fin.s0) * j / n, fi = s * N; let i = fi | 0; if (i >= N) i = N - 1; const t = fi - i;
     const a = SA[i] + (SA[i + 1] - SA[i]) * t, c = SC[i] + (SC[i + 1] - SC[i]) * t;
     const he = top ? (ST[i] + (ST[i + 1] - ST[i]) * t) * .88 : -(SB[i] + (SB[i + 1] - SB[i]) * t) * .88;
     const hh = profAt(fin.h, j / n) * L;
-    const fl = Math.sin(ph - s * k - 1.1) * amp * hh * .8;
+    const fl = bal ? Math.sin(f.pecPh * 1.3 - j * 1.3) * hh * .6 : Math.sin(ph - s * k - 1.1) * amp * hh * .8;
     XS[j] = px(a, he, c); YS[j] = py(a, he);
     const ta = a - hh * fin.sweep, tb = he + (top ? hh : -hh), tc = c + fl;
     XS[cnt - 1 - j] = px(ta, tb, tc); YS[cnt - 1 - j] = py(ta, tb);
@@ -816,7 +850,7 @@ function drawFish(f) {
   setFog(f.z, f.y, f.dark || 0);
   const cy = Math.cos(f.yaw), sy = Math.sin(f.yaw), cp = Math.cos(f.pitch), sn = Math.sin(f.pitch);
   FX = cp * cy * sc; FY = -sn * sc; UX = -sn * cy * sc; UY = -cp * sc; LX = -sy * sc; OX = f.x; OY = f.y;
-  const amp = sp.wave * f.beat, ph = f.phase, k = sp.k || 5.2, ex = sp.ex || 2, infl = f.infl;
+  const amp = sp.wave * f.beat * swimK(f), ph = f.phase, k = sp.k || 5.2, ex = sp.ex || 2, infl = f.infl;
   // ── spine
   let a = L * .5, c = 0; const ds = L / N;
   for (let i = 0; i <= N; i++) {
@@ -971,7 +1005,7 @@ function drawFish(f) {
   const pe = sp.pec;
   if (pe) {
     mapSV(pe.s, pe.v); const bx = MX, by = MY;
-    const sw = .5 + .5 * Math.sin(f.pecPh), flp = pe.rigid ? .12 : 1, pl = pe.L * L * (1 - infl * .3);
+    const sw = .5 + .5 * Math.sin(f.pecPh), flp = pe.rigid ? .12 : sp.swim === 'lab' ? 1.55 - .6 * Math.min(1, f.speed / (sp.max * U)) : 1, pl = pe.L * L * (1 - infl * .3);
     const ang = (pe.ang || .5) + (sw - .5) * .5 * flp;
     const ta = -Math.cos(ang) * pl * (1 - .45 * sw * flp), tb = -Math.sin(ang) * pl, tc = pl * .8 * sw * flp;
     const tx = bx + ta * FX + tb * UX + tc * LX, ty = by + ta * FY + tb * UY;
@@ -1002,16 +1036,18 @@ class Fish {
     this.seed = R(0, 100); this.infl = 0; this.inflT = 0; this.sx = this.sy = this.sz = 0;
     this.off = [R(-70, 70), R(-35, 35), R(-90, 90)];
     this.curious = Math.random() < (sp.curious || 0);
-    this.dark = 0;
+    this.dark = 0; this.hideA = 0;
+    this.eats = Math.random() < (FOODK[sp.diet] === undefined ? .8 : FOODK[sp.diet]);
+    this.dispT = R(3, 12); this.chaseCd = R(2, 6);
   }
-  draw() { drawFish(this); }
+  draw() { if (this.hideA > .01) { ctx.globalAlpha = 1 - .82 * this.hideA; drawFish(this); ctx.globalAlpha = 1; } else drawFish(this); }
 }
 function pickTarget(f) {
   const sp = f.sp;
   f.wt = sp.dwell ? R(sp.dwell[0], sp.dwell[1]) : R(3, 9);
   f.pace = Math.random() < .15 ? R(1.3, 1.8) : R(.45, 1.05);
   if (sp.home === 'anemone' && anemone) {
-    f.tx = anemone.x + R(-50, 50) * U * depthScale(anemone.z); f.ty = anemone.topY() + R(-55, 0) * U; f.tz = anemone.z + R(-40, 30);
+    f.tx = anemone.x + R(-50, 50) * U * depthScale(anemone.z); f.ty = anemone.topY() + (Math.random() < .35 ? R(10, 34) : R(-55, 0)) * U * depthScale(anemone.z); f.tz = anemone.z + R(-40, 30);
     f.wt = R(.8, 2.5); f.pace = R(.35, 1); return;
   }
   if (sp.graze && grazeSpots.length && NIGHT < .5 && Math.random() < .45) {
@@ -1021,6 +1057,10 @@ function pickTarget(f) {
   f.grazing = null;
   const rest = NIGHT > .5 && !sp.nocturnal;   // at night most fish shelter low, near the rock
   if (rest) f.wt *= 1.8;
+  if (rest && Math.random() < .7 && (caveSpots.length || shelterSpots.length)) {   // asleep in a cave or among coral branches
+    const pool = caveSpots.length && Math.random() < .5 ? caveSpots : shelterSpots.length ? shelterSpots : caveSpots, h = pick(pool);
+    f.hide = { x: h.x + R(-14, 14) * U, y: h.y + R(-4, 6) * U, z: h.z - 12, t: R(12, 30), sleep: true }; return;
+  }
   const zp = rest ? [.6, 1] : sp.zPref || [0, 1], zn = rest ? [.68, .95] : sp.zone;
   const tz = lerp(30, ZMAX, lerp(zp[0], zp[1], Math.pow(Math.random(), 1.3)));
   const top = surfaceY + 30 * U, bot = floorY(tz) - 24 * U;
@@ -1048,7 +1088,45 @@ function updateFish(f, dt, foods) {
     // wander / home / school target
     f.wt -= dt;
     if (sp.school) { f.tx = school.tx + f.off[0] * U; f.ty = school.ty + f.off[1] * U; f.tz = school.tz + f.off[2]; f.pace = 1; }
-    else if (f.wt <= 0) pickTarget(f);
+    else if (f.wt <= 0 && !f.hide && !f.client && !f.chase) pickTarget(f);
+    if (sp.school && NIGHT > .5 && !sp.nocturnal && !f.hide && Math.random() < dt * .25 && shelterSpots.length) { const h = pick(shelterSpots); f.hide = { x: h.x + R(-14, 14) * U, y: h.y + R(-4, 6) * U, z: h.z - 12, t: R(12, 30), sleep: true }; }
+    if (f.hide) {
+      const h = f.hide; f.tx = h.x; f.ty = h.y; f.tz = h.z; f.pace = h.sleep ? .5 : 1.7; f.wt = 1;
+      const near = Math.hypot(h.x - f.x, h.y - f.y) < 26 * U;
+      f.hideA = clamp(f.hideA + (near ? dt * 1.5 : -dt * 2), 0, h.sleep ? .7 : 1);
+      h.t -= dt * (near || h.sleep ? 1 : .4);
+      if (h.t <= 0 || (h.sleep && NIGHT < .4)) { f.hide = null; f.wt = 0; }
+    } else f.hideA = Math.max(0, f.hideA - dt * 2);
+    // cleaning station: a client hangs head-up while the cleaner picks it over
+    if (f.client) {
+      const c = f.client; f.tx = station.x + c.ox * U; f.ty = station.y - 26 * U; f.tz = station.z - 8; f.pace = .6; f.wt = 1;
+      c.t -= dt; f.posing = Math.hypot(f.tx - f.x, f.ty - f.y) < 40 * U;
+      if (f.posing && Math.sin(time * 5 + f.seed) > .6) f.mouth = Math.max(f.mouth, .6);   // gills and mouth held open
+      if (c.t <= 0) { f.client = null; f.posing = false; f.wt = 0; station.client = null; }
+    }
+    if (sp.cleaner && station.on) {
+      const c = station.client;
+      if (c && c.posing) { const u = time * 1.3 + f.seed, Lc = c.sp.L * U * c.size * depthScale(c.z); f.tx = c.x + Math.cos(c.yaw) * Lc * .4 * Math.sin(u); f.ty = c.y + Math.sin(u * 1.7) * Lc * .18; f.tz = c.z - 6; f.pace = 1.1; f.wt = .5; if (Math.random() < dt * 3) f.mouth = 1; }
+      else if (f.wt <= 0 || Math.hypot(f.x - station.x, f.y - station.y) > 120 * U) { f.tx = station.x + R(-30, 30) * U; f.ty = station.y - R(4, 30) * U; f.tz = station.z - R(0, 15); f.wt = R(1, 3); f.pace = .6; }
+    }
+    // territory: clownfish guard their anemone; algae farmers guard their patch of turf
+    if (sp.home === 'anemone' || sp.territory) {
+      f.chaseCd -= dt;
+      if (f.chase) {
+        const o = f.chase.o; f.chase.t -= dt;
+        if (!fish.includes(o) || f.chase.t <= 0) { f.chase = null; f.chaseCd = R(3, 7); f.wt = 0; }
+        else { f.tx = o.x; f.ty = o.y; f.tz = o.z; f.pace = 1.8; if (Math.hypot(o.x - f.x, o.y - f.y) < 50 * U && o.startle <= 0) { o.startle = R(.5, .8); o.fleeX = Math.sign(o.x - f.x) || 1; o.fleeY = -.3; o.fleeZ = .3; } }
+      } else if (f.chaseCd <= 0) {
+        const hx = sp.home === 'anemone' && anemone ? anemone.x : f.homeSpot ? f.homeSpot.x : f.x, hy = sp.home === 'anemone' && anemone ? anemone.topY() : f.homeSpot ? f.homeSpot.y : f.y;
+        for (const o of fish) {
+          if (o === f || o.visitor || o.sp === sp || o.sp.isShark || o.hide) continue;
+          if (sp.territory === 'algae' && o.sp.diet !== 'algae') continue;
+          if (sp.home === 'anemone' && (o.sp.home === 'anemone' || o.sp.L > 70)) continue;
+          if (Math.hypot(o.x - hx, o.y - hy) < (sp.territory ? 150 : 95) * U && Math.abs(o.z - f.z) < 90) { f.chase = { o, t: R(1, 1.8) }; break; }
+        }
+        if (!f.chase) f.chaseCd = .5;
+      }
+    }
     // curious: come to the glass
     if (f.curious && ptr.on && ptr.mouse && ptr.still > .7 && !f.startle) {
       const ddx = ptr.x - f.x, ddy = ptr.y - f.y;
@@ -1062,11 +1140,11 @@ function updateFish(f, dt, foods) {
     if (td < arrive) spd *= td / arrive;
     dx += tx / td * spd; dy += ty / td * spd; dz += tz / td * spd;
     // schooling
-    if (sp.school) {
+    if (sp.school && !f.hide) {
       let cx = 0, cy = 0, cz = 0, ax = 0, ay = 0, az = 0, sx = 0, sy = 0, sz = 0, n = 0;
       const RR = 95 * U, SEP = 24 * U;
       for (const o of fish) {
-        if (o === f || o.sp !== sp) continue;
+        if (o === f || (o.sp.group || o.sp) !== (sp.group || sp)) continue;
         const ddx = o.x - f.x, ddy = o.y - f.y, ddz = (o.z - f.z) * .7, d2 = ddx * ddx + ddy * ddy + ddz * ddz;
         if (d2 > RR * RR) continue;
         n++; cx += ddx; cy += ddy; cz += ddz; ax += o.vx; ay += o.vy; az += o.vz;
@@ -1080,8 +1158,12 @@ function updateFish(f, dt, foods) {
         dz += cz / n * coh + az / n * .55 + sz * 140 * U;
       }
     }
+    if (sp.male && !f.hide) {
+      f.dispT -= dt; if (f.dispT < 0) { f.disp = 1.5; f.dispT = R(6, 14); }
+      if (f.disp > 0) { f.disp -= dt; const u = 1 - f.disp / 1.5; dy += Math.cos(u * Math.PI) * sp.max * U * 1.5; dx += Math.cos(f.yaw) * sp.max * U * .6; }
+    }
     // food
-    if (foods.length && f.full <= 0) {
+    if (foods.length && f.full <= 0 && f.eats && !f.hide && !f.client) {
       let best = null, bd = 420 * U;
       for (const fl of foods) { const d = Math.hypot(fl.x - f.x, fl.y - f.y, (fl.z - f.z) * .6); if (d < bd) { bd = d; best = fl; } }
       if (best) {
@@ -1115,7 +1197,7 @@ function updateFish(f, dt, foods) {
   const yr = clamp(angDiff(targetYaw, f.yaw) * 3.2, -turn, turn) * (hd > 3 * U ? 1 : .25);
   f.yawRate = lerp(f.yawRate, yr, Math.min(1, dt * 6));
   f.yaw += f.yawRate * dt;
-  const tp = clamp(Math.atan2(-dy, hd + 1e-3), -.55, .55);
+  const tp = f.posing ? .5 : clamp(Math.atan2(-dy, hd + 1e-3), -.55, .55);
   f.pitch += (tp - f.pitch) * Math.min(1, dt * 2.5);
   const ts = clamp(dsp, sp.min * U, sp.max * U * (f.startle > 0 ? 1.6 : 1));
   f.speed += (ts - f.speed) * Math.min(1, dt * (ts > f.speed ? 2.6 : 1.1));
@@ -1132,7 +1214,7 @@ function updateFish(f, dt, foods) {
   f.phase += dt * (sp.beatF * (.45 + sn * 1.7) + Math.abs(f.yawRate) * 1.6);
   f.beat = lerp(f.beat, .35 + sn * .9 + Math.min(.4, Math.abs(f.yawRate) * .18), Math.min(1, dt * 3));
   f.bend = lerp(f.bend, clamp(f.yawRate * .22, -.5, .5), Math.min(1, dt * 5));
-  f.pecPh += dt * (sp.pecF || 6) * (1.4 - sn * .7);
+  f.pecPh += dt * (sp.pecF || (sp.swim === 'lab' ? 7.5 : 6)) * (1.4 - sn * .7);
   f.mouth = Math.max(0, f.mouth - dt * 3);
   f.full -= dt;
   if (f.inflT > 0) { f.inflT -= dt; f.infl = Math.min(1, f.infl + dt * 3.5); } else f.infl = Math.max(0, f.infl - dt * .5);
@@ -1144,7 +1226,7 @@ function separation() {
   for (let i = 0; i < fish.length; i++) {
     const a = fish[i]; if (a.visitor) continue;
     for (let j = i + 1; j < fish.length; j++) {
-      const b = fish[j]; if (b.visitor || (a.sp.school && b.sp === a.sp)) continue;
+      const b = fish[j]; if (b.visitor || (a.sp.school && (b.sp.group || b.sp) === (a.sp.group || a.sp)) || a.hide || b.hide) continue;
       const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
       const md = (a.sp.L * a.size + b.sp.L * b.size) * U * .5;
       if (Math.abs(dz) > md * 1.4) continue;
@@ -1152,6 +1234,11 @@ function separation() {
       if (d < md) { const k = (md - d) / md; a.sx -= dx / d * k; a.sy -= dy / d * k; a.sz -= Math.sign(dz) * k * .5; b.sx += dx / d * k; b.sy += dy / d * k; b.sz += Math.sign(dz) * k * .5; }
     }
   }
+}
+function nearestSpot(list, f, max = 520) {
+  let best = null, bd = max * U;
+  for (const h of list) { const d = Math.hypot(h.x - f.x, h.y - f.y) + Math.abs(h.z - f.z) * .5; if (d < bd) { bd = d; best = h; } }
+  return best;
 }
 function startleAt(x, y, strength = 1) {
   ptr.lastStartle = time;
@@ -1162,6 +1249,7 @@ function startleAt(x, y, strength = 1) {
     const r = 260 * U * strength * (1 - f.z / DEPTH * .5);
     if (d > r) continue;
     f.startle = R(.7, 1.3); f.fleeX = dx / (d || 1); f.fleeY = dy / (d || 1) * .6; f.fleeZ = .8;
+    if (f.sp.shelter && shelterSpots.length && Math.random() < .8) { const h = nearestSpot(shelterSpots, f); if (h) { f.hide = { x: h.x + R(-12, 12) * U, y: h.y + R(-6, 6) * U, z: h.z - 10, t: R(3, 6) }; f.startle = .25; } }
     if (f.sp.key === 'puffer') { f.inflT = R(4, 6); f.startle = .5; }
     f.wt = 0;
   }
@@ -1314,7 +1402,7 @@ class Anemone {
     for (const t of this.t) {
       let x = bx + t.r * S * .62, y = discY - (t.back ? S * .06 : -S * .02) * (1 - Math.abs(t.r));
       let ang = t.a + .16 * Math.sin(time * 1.05 + t.ph) + current * .9;
-      for (const f of clown) { const ddx = x - f.x, ddy = y - S * .5 - f.y, d = Math.hypot(ddx, ddy); if (d < S * 1.3) ang += Math.sign(ddx || 1) * (1 - d / (S * 1.3)) * .55; }
+      for (const f of clown) { const ddx = x - f.x, ddy = y - S * .5 - f.y, d = Math.hypot(ddx, ddy); if (d < S * .55) ang -= Math.sign(ddx || 1) * (1 - d / (S * .55)) * .8; else if (d < S * 1.3) ang += Math.sign(ddx || 1) * (1 - d / (S * 1.3)) * .55; }
       const segs = 4, sl = S * .2 * t.len * (condy ? 1.45 : 1), dk = t.back ? .72 : 1;
       for (let i = 0; i < segs; i++) {
         const u = i / segs, a2 = ang * (1 + i * .1) + .1 * Math.sin(time * 1.7 + t.ph + i * .8) * i * .5;
@@ -1414,6 +1502,17 @@ function drawSnow(near) {
   }
 }
 const sparks = [];
+const puffs = [];
+function puff(x, y, z, n = 12, kind = 'sand') {
+  for (let i = 0; i < n && puffs.length < 300; i++) puffs.push({ x: x + R(-10, 10) * U, y: y + R(-3, 3) * U, z, vx: R(-22, 22) * U, vy: kind === 'sand' ? R(-26, -6) * U : R(-4, 8) * U, t: 0, life: R(1.6, 3.4), r: R(1, 2.6), kind });
+}
+function updatePuffs(dt) {
+  for (const p of puffs) { p.t += dt; p.vx *= 1 - dt * 1.2; p.vy += (p.kind === 'sand' ? 14 : 10) * U * dt; p.vy *= 1 - dt * .8; p.x += p.vx * dt; p.y += p.vy * dt; }
+  for (let i = puffs.length - 1; i >= 0; i--) if (puffs[i].t > puffs[i].life || puffs[i].y > floorY(puffs[i].z) + 6) puffs.splice(i, 1);
+}
+function drawPuffs() {
+  for (const p of puffs) { const a = (1 - p.t / p.life) * .5 * (1 - NIGHT * .6), s = depthScale(p.z) * U; ctx.fillStyle = `rgba(232,226,208,${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * s * (1 + p.t), 0, TAU); ctx.fill(); }
+}
 function spark(x, y, z) { if (sparks.length < 400) sparks.push({ x: x + R(-4, 4), y: y + R(-4, 4), z, t: 0, life: R(.8, 1.8), c: Math.random() < .85 ? [110, 235, 255] : [150, 255, 200] }); }
 function updateSparks(dt) { for (const s of sparks) s.t += dt; for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].t > sparks[i].life) sparks.splice(i, 1); }
 function drawSparks() {
@@ -1457,6 +1556,13 @@ class Turtle {
   get r() { return 110 * U * this.size * depthScale(this.z); }
   update(dt) {
     const sc = depthScale(this.z);
+    if (this.rest === undefined) { this.rest = Math.random() < .55 ? R(.3, .7) * W : -1; this.st = 0; }
+    if (this.rest > 0 && this.st === 0 && Math.abs(this.x - this.rest) < 30 * U) { this.st = 1; this.rt = R(7, 12); this.y0 = this.y; }
+    if (this.st === 1) {   // settles near the bottom and grazes for a while
+      const fy = floorY(this.z) - this.r * .55; this.y += (fy - this.y) * Math.min(1, dt * .7); this.ph += dt * .35; this.tilt = .12;
+      this.rt -= dt; if (this.rt <= 0) { this.st = 2; } return;
+    }
+    if (this.st === 2) { this.y += (this.y0 - this.y) * Math.min(1, dt * .4); if (Math.abs(this.y - this.y0) < 8 * U) this.st = 3; }
     this.ph += dt * 1.35;
     const thrust = Math.max(0, Math.sin(this.ph - .4));
     this.x += this.dir * (22 + thrust * 38) * U * sc * dt;
@@ -1544,14 +1650,22 @@ class Ray {
   halfW(x) { return x > 60 ? 10 : x > 40 ? 40 : 150 * clamp(1 - Math.abs(x + 15) / 75, 0, 1) + 14; }
   get r() { return 130 * U * this.size * depthScale(this.z); }
   update(dt) {
-    const sc = depthScale(this.z); this.ph += dt * 1.6;
+    const sc = depthScale(this.z);
+    if (this.settle === undefined) { this.settle = Math.random() < .6 ? R(.3, .7) * W : -1; this.st = 0; this.y0 = this.y; }
+    const fy = floorY(this.z) - 16 * U * sc;
+    if (this.settle > 0 && Math.abs(this.x - this.settle) < 40 * U && this.st === 0) this.st = 1;   // glide down and rest on the sand
+    this.flat = clamp((this.flat || 0) + (this.st === 1 || this.st === 2 ? dt * .6 : -dt * .5), 0, .92);
+    if (this.st === 1) { this.y += (fy - this.y) * Math.min(1, dt * .9); this.ph += dt * .5; if (Math.abs(fy - this.y) < 3 * U) { this.st = 2; this.rest = R(6, 11); puff(this.x, fy + 10 * U * sc, this.z, 26); } this.x += this.dir * 14 * U * sc * dt; return; }
+    if (this.st === 2) { this.ph += dt * .25; this.rest -= dt; if (this.rest <= 0) { this.st = 3; puff(this.x, fy + 10 * U * sc, this.z, 14); } return; }
+    if (this.st === 3) { this.y += (this.y0 - this.y) * Math.min(1, dt * .5); if (Math.abs(this.y0 - this.y) < 6 * U) this.st = 4; }
+    this.ph += dt * 1.6;
     this.x += this.dir * (46 + 14 * Math.max(0, Math.sin(this.ph))) * U * sc * dt; this.y += Math.sin(this.ph * .4) * 6 * U * sc * dt;
     if ((this.dir > 0 && this.x > W + 700 * U) || (this.dir < 0 && this.x < -700 * U)) this.done = true;
   }
   draw() {
     setFog(this.z, this.y);
     const s = depthScale(this.z) * U * this.size, d = this.dir, X = this.x, Y = this.y, ph = this.ph;
-    const lift = y => Math.sin(ph - Math.abs(y) / 150 * 1.6) * Math.pow(Math.abs(y) / 150, 1.5) * 52;
+    const fl = 1 - (this.flat || 0), lift = y => Math.sin(ph - Math.abs(y) / 150 * 1.6) * Math.pow(Math.abs(y) / 150, 1.5) * 52 * fl;
     const P = (x, y, h = 0) => [X + d * x * s, Y + (y * .36 - (h + lift(y)) * .9) * s];
     // tail
     ctx.strokeStyle = C([28, 36, 48]); ctx.lineCap = 'round';
@@ -1639,7 +1753,7 @@ function spawnVisitor(kind) {
   else if (kind === 'ray') visitors.push(new Ray());
   else if (kind === 'shark') {
     const dir = Math.random() < .5 ? 1 : -1, z = R(.66, .72) * DEPTH;
-    const f = new Fish(SPECIES[REGION.shark], dir > 0 ? -360 * U : W + 360 * U, lerp(surfaceY, floorY(z), R(.35, .6)), z);
+    const f = new Fish(SPECIES[REGION.shark], dir > 0 ? -360 * U : W + 360 * U, lerp(surfaceY, floorY(z), R(.58, .76)), z);
     f.yaw = dir > 0 ? 0 : Math.PI; f.size = R(.9, 1.1); f.speed = 50 * U; f.visitor = { dir, y: f.y, z };
     shark = f; fish.push(f);
   } else {
@@ -1689,32 +1803,39 @@ const HAB = {
     fg: ['branch', 'polyp', 'tube'], corner: 'fan', far: .7 },
   indopacific: { water: [[72, 196, 216], [16, 114, 150], [6, 50, 78]], sand: ['#c8bc9c', '#f6efdc'], turb: .95, clear: 1.05,
     rock: ['#857668', '#7a6c62', '#918070', '#6c625a', '#8c7a6a'],
-    tex: ['#d0508c', '#b35aa8', '#8f3f8f', '#e07aa8', '#6f9a3a', '#4d7a2e', '#22181a', '#d8c0a0', '#f0709a', '#5a8a8a', '#e09a50'],
-    coral: { branch: ['#c9a27a', '#8fc9d6', '#b88bd4', '#9fd0a2', '#d8b8e8', '#7ab8e0'], soft: ['#e05a9a', '#b24ad0', '#f07a3a', '#d83a5a', '#f0a0d0'] },
+    tex: ['#b07a86', '#9a6a7a', '#6e6a3c', '#7a7448', '#5a5a34', '#a89880', '#8c7e6a', '#c06a3a', '#7a5a8a', '#2a2220', '#b89a74'], texK: .55, coralK: 1.9,
+    coral: { branch: ['#b8905a', '#8f9a4a', '#c49a5e', '#7f9a5a', '#a8a050'], soft: ['#c8a860', '#a8a050', '#d0a878', '#b85a9a', '#d8743a'], table: ['#b08a58', '#8aa070', '#c0985e'],
+      brain: ['#b09848', '#8a9a40', '#c49a58'], fan: ['#b8543a', '#8a3a6a', '#c8843a'], massive: ['#c49a5a', '#b08850', '#d0aa66', '#a88a4a'], stag: ['#c0985a', '#a89a50', '#d0a860'], plate: ['#8a6a3a', '#9a7a44', '#7a7a40'] },
+    tips: ['#7ab0d8', '#9a86d0', '#88c8a0', '#d0a0c8'], hero: ['massive', 'table', 'stag', 'plate'],
     grass: ['#3f7a3a', '#4f8f3f', '#5c8c34', '#2f6a4a'], red: ['#8a3a3a', '#a04a3a'], gn: .8, gh: 1,
     fg: ['branch', 'soft', 'polyp', 'table'], corner: 'fan', far: .75 },
   redsea: { water: [[62, 178, 234], [12, 92, 172], [4, 34, 96]], sand: ['#d6ccb4', '#fbf6e8'], turb: .8, clear: 1.18,
     rock: ['#9a8670', '#8a7864', '#a8927a', '#7a6c5e', '#94806c'],
-    tex: ['#c85a8a', '#a84a9a', '#e07aa8', '#9a7a5a', '#6a8a4a', '#d8c0a0', '#2a1e1c', '#e8a060', '#c8b8a0'],
-    coral: { branch: ['#b89a7a', '#a8c0d0', '#c8a8c8', '#d0b890'], soft: ['#e8508a', '#c040a8', '#f06040', '#9a3ac8', '#ff8ab8'], table: ['#b0987a', '#a0b0a0', '#c4ac8a'], fan: ['#c83a4a', '#e07a3a', '#a83a8a'] },
+    tex: ['#c08a90', '#a87482', '#7a7444', '#8a8050', '#b8a88c', '#9a8a74', '#d07a50', '#2a2220', '#c8b8a0'], texK: .6,
+    coral: { branch: ['#b09c7a', '#a89a80', '#c0a888'], soft: ['#e8508a', '#c040a8', '#f06040', '#9a3ac8', '#ff8ab8'], table: ['#b0987a', '#a0a890', '#c4ac8a'], fan: ['#c83a4a', '#e07a3a', '#a83a8a'],
+      massive: ['#c4ae84', '#b8a07a', '#a89a78'], stag: ['#b8a47e', '#c4ae88'], brain: ['#b0a070', '#a89a68'], plate: ['#9a8a66', '#a89870'] },
+    tips: ['#8ab8d8', '#c0a0d8', '#a8d0b0'], hero: ['table', 'massive', 'table', 'stag'],
     grass: ['#4f8f3f', '#5c8c34'], red: ['#8a3a3a'],
     fg: ['soft', 'table', 'branch'], corner: 'soft', far: .8, land: 'wall', gn: 1, gh: 1 },
   hawaii: { water: [[60, 168, 228], [12, 80, 158], [4, 30, 84]], sand: ['#7e7a72', '#c4b8a0'], turb: .85, clear: 1.12,
     rock: ['#3e3a38', '#4a4441', '#35322f', '#55504a', '#423c38'],
-    tex: ['#c87a8a', '#8a6a7a', '#5a6a3a', '#6a7a4a', '#3a4a2a', '#1a1616', '#a89070', '#d8a0a8'],
-    coral: { cauli: ['#d8c0a8', '#c8a090', '#e0c8b0', '#b89878'], lobe: ['#c8c070', '#a8b070', '#d0b880', '#9aa868'], branch: ['#c8b080', '#b8a878', '#d0c090'], pencil: ['#a83a2a', '#c04a30', '#8a2a22'], urchin: ['#1a1420', '#2a1830'] },
+    tex: ['#8a6a6e', '#6a5a5e', '#5a6a3a', '#6a7a4a', '#3a4a2a', '#1a1616', '#a89070', '#b88a90'], texK: .6,
+    hero: ['massive', 'lobe', 'cauli'],
+    coral: { massive: ['#c8c070', '#b8b068', '#a8a860'], cauli: ['#d8c0a8', '#c8a090', '#e0c8b0', '#b89878'], lobe: ['#c8c070', '#a8b070', '#d0b880', '#9aa868'], branch: ['#c8b080', '#b8a878', '#d0c090'], pencil: ['#a83a2a', '#c04a30', '#8a2a22'], urchin: ['#1a1420', '#2a1830'] },
     grass: ['#6a3a3a', '#8a4a3a', '#4a6a3a', '#5a7a3a'], red: ['#7a2e3e', '#8a3a3a'], gn: 1, gh: 1,
     fg: ['lobe', 'cauli'], corner: 'cauli', far: .55, land: 'lava',
     pebbles: ['#3a3634', '#4a4440', '#2e2a28', '#6a625a', '#8a8070', '#55504a', '#c8bca8'] },
   caribbean: { water: [[88, 200, 200], [22, 124, 146], [8, 60, 80]], sand: ['#d2c8b0', '#faf4e2'], turb: 1.05, clear: 1,
     rock: ['#8c8070', '#7c7264', '#968876', '#6e665a'],
-    tex: ['#b85a8a', '#8a5a9a', '#d8a040', '#6f9a3a', '#4d7a2e', '#22181a', '#d8c0a0', '#c88a40'],
-    coral: { fan: ['#8e3fb0', '#a8429a', '#6a3a9a', '#c05a9a', '#d8a040'], tube: ['#e8c030', '#8a4fb8', '#4b8fd0', '#d9622b', '#c74b6b'], brain: ['#b8a86a', '#9fb36a', '#c8a070'] },
+    tex: ['#a07a86', '#8a6a7a', '#c8903a', '#6f8a3a', '#4d6a2e', '#22181a', '#b8a88c', '#8a5a4a'], texK: .65, coralK: 1.2,
+    coral: { fan: ['#8e3fb0', '#a8429a', '#6a3a9a', '#c05a9a', '#d8a040'], tube: ['#e8c030', '#8a4fb8', '#4b8fd0', '#d9622b', '#c74b6b'], brain: ['#b8a86a', '#9fb36a', '#c8a070'],
+      massive: ['#a89a62', '#9a9058', '#b8a46c', '#8a8a5a'], stag: ['#c8a868', '#b89860'] },
+    hero: ['brain', 'massive', 'elkhorn', 'massive'],
     grass: ['#4a7a3a', '#5a8a3a', '#3e6e34', '#6a9a3a', '#55843a'], red: ['#8a3a3a', '#a04a3a'], gn: 1, gh: 1,
     fg: ['rod', 'tube', 'fan'], corner: 'fan', far: .7, land: 'spur' },
   eastpacific: { water: [[84, 168, 160], [22, 98, 106], [8, 44, 54]], sand: ['#8a8070', '#b8ac94'], turb: 1.35, clear: .78,
     rock: ['#5e5a54', '#6a645c', '#4e4a46', '#726a60', '#585048'],
-    tex: ['#c87a8a', '#a85a6a', '#6a7a3a', '#4a5a2a', '#e0e0d0', '#1a1616', '#d87a40', '#8a6a4a'],
+    tex: ['#c87a8a', '#a85a6a', '#6a7a3a', '#4a5a2a', '#e0e0d0', '#1a1616', '#d87a40', '#8a6a4a'], texK: .8,
     coral: { cauli: ['#c8a890', '#b89880', '#d0b098'], fan: ['#e0a030', '#d8702a', '#c84a3a', '#e8c050'], polyp: ['#ff8a2a', '#f07020', '#ffa040'] },
     grass: ['#6a5a24', '#7a6a2a', '#5a4a1e', '#8a7030'], red: ['#7a3a2a', '#6a2e22'], gn: 1, gh: 1,
     fg: ['algae', 'urchin', 'fan'], corner: 'algae', far: .6, snow: 1.8, land: 'boulders',
@@ -1726,6 +1847,7 @@ const BASE_CORAL = Object.assign({}, CORAL, {
   urchin: ['#1a1420', '#2a1830', '#3a1a3a'].map(hex), pencil: ['#a83a2a', '#c04a30'].map(hex), algae: ['#6a5a24', '#7a6a2a', '#5a4a1e', '#8a7030'].map(hex),
   cauli: ['#d8c0a8', '#c8a090', '#e0c8b0'].map(hex), lobe: ['#c8c070', '#a8b070', '#d0b880'].map(hex), elkhorn: ['#c8a060', '#d0a870', '#b89058'].map(hex),
 });
+BASE_CORAL.massive = ['#b8a274', '#a89468', '#c4ae80'].map(hex); BASE_CORAL.stag = ['#c8a878', '#a8c0d0', '#c8a8c8'].map(hex); BASE_CORAL.plate = ['#8a7a56', '#9a8a62', '#7a8a6a'].map(hex);
 const PEBBLES = ['#d9cfbf', '#bfb3a0', '#8c8478', '#e8e0d0', '#a89a8a', '#c8b9a6', '#6f6a62'];
 let HABN = HAB.aquarium;
 const GLH = { wt: [0, 0, 0], wm: [0, 0, 0], wd: [0, 0, 0], sa: [0, 0, 0], sb: [0, 0, 0] };
@@ -1735,6 +1857,7 @@ function applyHabitat() {
   TURB = h.turb; CLEAR = h.clear;
   ROCK = h.rock.map(hex); TEX = h.tex.map(hex);
   CORAL = Object.assign({}, BASE_CORAL); for (const k in h.coral) CORAL[k] = h.coral[k].map(hex);
+  TIPS = (h.tips || []).map(hex);
   const f = (c, k) => c.map(v => v / 255 * k);
   GLH.wt = f(h.water[0], .92); GLH.wm = f(h.water[1], .88); GLH.wd = f(h.water[2], .62);
   GLH.sa = f(hex(h.sand[0]), 1); GLH.sb = f(hex(h.sand[1]), 1);
@@ -1773,7 +1896,8 @@ const LANDS = {
     { x: .5, z: .88, w: .3, h: .18, style: 'boulder', coral: .5 }, { x: .32, z: .82, w: .14, h: .1, style: 'boulder', coral: .4 },
   ],
 };
-let RSTYLE = null;
+let RSTYLE = null, TIPS = [];
+const shelterSpots = [], caveSpots = [], SHELTER_T = new Set(['branch', 'stag', 'cauli', 'elkhorn', 'table', 'soft']);
 function grade(r, g, b) {
   const l = .299 * r + .587 * g + .114 * b;
   return [((l + (r - l) * GRADE_S) - 128) * GRADE_C + 128, ((l + (g - l) * GRADE_S) - 128) * GRADE_C + 128, ((l + (b - l) * GRADE_S) - 128) * GRADE_C + 128];
@@ -1798,11 +1922,11 @@ function rockBlob(c, b, base, fog, rnd, s, dark = 1) {
   g.addColorStop(0, bake(col, fog, yc, 1, 1.2 * dark)); g.addColorStop(.4, bake(col, fog, yc, 1, .85 * dark)); g.addColorStop(1, bake(col, fog, yc, 1, .3 * dark));
   c.fillStyle = g; c.fill(path);
   c.save(); c.clip(path);
-  const cnt = clamp(b.rx * b.ry / 28, 40, 1400) * (RSTYLE ? RSTYLE.tex : 1);
+  const cnt = clamp(b.rx * b.ry / 28, 40, 1400) * (RSTYLE ? RSTYLE.tex : 1) * (HABN.texK || 1), ta = HABN.texK ? .7 : 1;
   for (let i = 0; i < cnt; i++) {
     const x = b.x + (rnd() * 2 - 1) * b.rx * 1.2, y = b.y + (rnd() * 2 - 1) * b.ry * 1.2, t = TEX[(rnd() * TEX.length) | 0];
     const shade = clamp(1.3 - (y - (b.y - b.ry)) / (2 * b.ry), .4, 1.3);
-    c.fillStyle = bake(t, fog, y, .3 + rnd() * .45, shade * dark); c.beginPath(); c.arc(x, y, (.5 + rnd() * rnd() * 4) * s, 0, TAU); c.fill();
+    c.fillStyle = bake(t, fog, y, (.3 + rnd() * .45) * ta, shade * dark); c.beginPath(); c.arc(x, y, (.5 + rnd() * rnd() * 4) * s, 0, TAU); c.fill();
   }
   for (let i = 0; i < 10; i++) {
     const x = b.x + (rnd() * 2 - 1) * b.rx * .8, y = b.y + (rnd() * 1.6 - 1) * b.ry * .8, r = (6 + rnd() * 20) * s;
@@ -1813,6 +1937,12 @@ function rockBlob(c, b, base, fog, rnd, s, dark = 1) {
     const x = b.x + (rnd() * 2 - 1) * b.rx * .7, y = b.y + (rnd() * 1.4 - .6) * b.ry * .7, r = (3 + rnd() * 7) * s;
     const hg = c.createRadialGradient(x, y, 0, x, y, r); hg.addColorStop(0, `rgba(8,4,8,${.75 * (1 - fog)})`); hg.addColorStop(1, 'rgba(8,4,8,0)');
     c.fillStyle = hg; c.beginPath(); c.ellipse(x, y, r * 1.3, r, 0, 0, TAU); c.fill();
+  }
+  if (b.rx > 55 * s && b.row === 0 && rnd() < .7) {
+    const x = b.x + (rnd() - .5) * b.rx * .7, y = Math.min(base - 4 * s, b.y + b.ry * .45), rx = b.rx * (.2 + rnd() * .12), ry = Math.max(6 * s, rx * .42);
+    const cg = c.createRadialGradient(x, y, 0, x, y, rx); cg.addColorStop(0, `rgba(3,8,14,${.9 * (1 - fog)})`); cg.addColorStop(.6, `rgba(3,8,14,${.6 * (1 - fog)})`); cg.addColorStop(1, 'rgba(3,8,14,0)');
+    c.save(); c.translate(x, y); c.scale(1, ry / rx); c.fillStyle = cg; c.beginPath(); c.arc(0, 0, rx, 0, TAU); c.fill(); c.restore();
+    if (buildReef.z !== undefined) caveSpots.push({ x, y, z: buildReef.z });
   }
   if (RSTYLE && RSTYLE.shine) {  // smooth stone: a broad sheen up top, shade underneath
     const sg = c.createRadialGradient(b.x - b.rx * .3, b.y - b.ry * .5, 0, b.x - b.rx * .3, b.y - b.ry * .5, b.rx * 1.1);
@@ -1833,14 +1963,54 @@ function rockBlob(c, b, base, fog, rnd, s, dark = 1) {
 function coral(c, type, x, y, s, fog, rnd, dark = 1) {
   const pal = CORAL[type] || BASE_CORAL[type], col = pal[(rnd() * pal.length) | 0];
   const B = (k = 1, a = 1) => bake(col, fog, y, a, k * dark);
+  const tipK = TIPS.length && rnd() < .55 ? 1 + ((rnd() * TIPS.length) | 0) : 0;
   c.lineCap = 'round'; c.lineJoin = 'round';
+  if (type === 'massive') {
+    // a Porites-style boulder colony: one broad dome built of rounded lobes, finely pitted
+    const rx = (34 + rnd() * 26) * s, ry = rx * (.5 + rnd() * .22);
+    c.fillStyle = `rgba(0,12,20,${.35 * (1 - fog)})`; c.beginPath(); c.ellipse(x, y + 2 * s, rx * 1.1, rx * .12, 0, 0, TAU); c.fill();
+    const lobes = [[x, y, rx, ry]];
+    for (let i = 0; i < 6; i++) { const u = (rnd() * 2 - 1) * .75, lr = rx * (.28 + rnd() * .2); lobes.push([x + u * rx, y - ry * Math.sqrt(Math.max(0, 1 - u * u)) * .62, lr, lr * (.6 + rnd() * .25)]); }
+    lobes.sort((a, q) => q[1] - a[1] || q[2] - a[2]);
+    for (const [lx, ly, lrx, lry] of lobes) {
+      const g = c.createRadialGradient(lx - lrx * .3, ly - lry * .85, 1, lx, ly - lry * .35, lrx * 1.2); g.addColorStop(0, B(1.32)); g.addColorStop(.55, B(.95)); g.addColorStop(1, B(.5));
+      c.fillStyle = g; c.beginPath(); c.ellipse(lx, ly, lrx, lry, 0, Math.PI, TAU); c.closePath(); c.fill();
+    }
+    c.fillStyle = B(.5, .3); for (let k = 0; k < 90; k++) { const a = Math.PI + rnd() * Math.PI, d = Math.sqrt(rnd()); c.beginPath(); c.arc(x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d * .95, (.5 + rnd() * .6) * s, 0, TAU); c.fill(); }
+    if (TIPS.length && rnd() < .4) { c.fillStyle = bake(TIPS[(rnd() * TIPS.length) | 0], fog, y, .35, dark); for (let k = 0; k < 4; k++) { const u = rnd() * 2 - 1; c.beginPath(); c.ellipse(x + u * rx * .7, y - ry * (.3 + rnd() * .4), rx * .12, ry * .06, 0, 0, TAU); c.fill(); } }
+    return;
+  }
+  if (type === 'stag') {
+    // staghorn thicket: long, sparsely forked antlers with pale growing tips
+    const n = 6 + (rnd() * 5 | 0);
+    const br = (x0, y0, ang, len, w, d) => {
+      const mx = x0 + Math.cos(ang) * len * .5 + (rnd() - .5) * 3 * s, my = y0 + Math.sin(ang) * len * .5, x1 = x0 + Math.cos(ang) * len, y1 = y0 + Math.sin(ang) * len;
+      c.strokeStyle = B(.7 + (2 - d) * .18); c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, my, x1, y1); c.stroke();
+      if (d > 0 && rnd() < .75) for (let i = 0; i < (rnd() < .4 ? 2 : 1); i++) br(lerp(x0, x1, .55 + rnd() * .3), lerp(y0, y1, .55 + rnd() * .3), ang + (rnd() < .5 ? -1 : 1) * (.35 + rnd() * .35), len * (.55 + rnd() * .2), w * .78, d - 1);
+      c.strokeStyle = tipK ? bake(TIPS[tipK - 1], fog, y, 1, 1.1 * dark) : B(1.55); c.lineWidth = w * .9; c.beginPath(); c.moveTo(lerp(x0, x1, .86), lerp(y0, y1, .86)); c.lineTo(x1, y1); c.stroke();
+    };
+    for (let i = 0; i < n; i++) br(x + (rnd() - .5) * 30 * s, y, -Math.PI / 2 + (rnd() - .5) * 1.5, (24 + rnd() * 26) * s, (3 + rnd()) * s, 2);
+    return;
+  }
+  if (type === 'plate') {
+    // foliose plates in an overlapping whorl, each edge catching the light
+    const n = 4 + (rnd() * 4 | 0), R0 = (20 + rnd() * 14) * s;
+    for (let i = 0; i < n; i++) {
+      const t = i / n, px2 = x + Math.cos(t * TAU * 1.3) * R0 * .45, py2 = y - t * R0 * .9 - 2 * s, w = R0 * (.9 - t * .35), h = w * (.2 + rnd() * .08), rot = (rnd() - .5) * .5;
+      c.fillStyle = B(.55); c.beginPath(); c.ellipse(px2, py2 + h * .5, w, h, rot, 0, TAU); c.fill();
+      const g = c.createLinearGradient(0, py2 - h, 0, py2 + h); g.addColorStop(0, B(1.3)); g.addColorStop(1, B(.75));
+      c.fillStyle = g; c.beginPath(); c.ellipse(px2, py2, w, h, rot, 0, TAU); c.fill();
+      c.strokeStyle = tipK ? bake(TIPS[tipK - 1], fog, y, .8, dark) : B(1.6, .8); c.lineWidth = 1.2 * s; c.beginPath(); c.ellipse(px2, py2, w, h, rot, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+    }
+    return;
+  }
   if (type === 'branch' || type === 'fan') {
     const fan = type === 'fan';
     const br = (x0, y0, ang, len, w, d) => {
       const x1 = x0 + Math.cos(ang) * len, y1 = y0 + Math.sin(ang) * len;
       c.strokeStyle = B(.7 + (fan ? 6 - d : 4 - d) * .12); c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
       if (d > 0) { const nb = fan ? 2 : 2 + (rnd() < .4 ? 1 : 0); for (let i = 0; i < nb; i++) br(x1, y1, ang + (fan ? (i - .5) * .55 + (rnd() - .5) * .3 : (rnd() - .5) * 1.2), len * (.7 + rnd() * .18), w * .72, d - 1); }
-      else if (!fan) { c.fillStyle = B(1.5); c.beginPath(); c.arc(x1, y1, w * .9, 0, TAU); c.fill(); }
+      else if (!fan) { c.fillStyle = TIPS.length && tipK ? bake(TIPS[tipK - 1], fog, y, 1, 1.15 * dark) : B(1.5); c.beginPath(); c.arc(x1, y1, w * .9, 0, TAU); c.fill(); }
     };
     if (fan) br(x, y, -Math.PI / 2 + (rnd() - .5) * .3, 16 * s, 3 * s, 6);
     else for (let i = 0; i < 3; i++) br(x + (rnd() - .5) * 10 * s, y, -Math.PI / 2 + (rnd() - .5) * .9, 15 * s, 5 * s, 4);
@@ -1972,7 +2142,15 @@ function buildReef() {
     { x: .11, z: 1, w: .34, h: .3 }, { x: .9, z: 1, w: .36, h: .34 }, { x: .5, z: 1, w: .55, h: .09 },
     { x: .27, z: .9, w: .2, h: .15 }, { x: .73, z: .88, w: .22, h: .2 }, { x: .02, z: .82, w: .13, h: .24 }, { x: .99, z: .8, w: .14, h: .27 },
   ];
-  grazeSpots.length = 0;
+  grazeSpots.length = 0; shelterSpots.length = 0; caveSpots.length = 0; buildReef.z = undefined;
+  // the far reef: two rows of shapes fading into the blue
+  { const z = DEPTH * 1.6, s = depthScale(z) * U, base = floorY(z) + 4 * s;
+    for (let x = -80 * s; x < W + 80 * s; x += (110 + rnd() * 140) * s) {
+      if (rnd() < .3) continue;
+      RSTYLE = { wob: .35, tex: .15, shine: 0 };
+      rockBlob(c, { x, y: base - (12 + rnd() * 40) * s, rx: (90 + rnd() * 90) * s, ry: (22 + rnd() * 50) * s }, base, Math.min(.94, HABN.far + .16), rnd, s, .75);
+    }
+    RSTYLE = null; }
   // a distant reef, half lost in the blue
   { const z = DEPTH * 1.28, s = depthScale(z) * U, base = floorY(z) + 4 * s;
     for (let x = -60 * s; x < W + 60 * s; x += (70 + rnd() * 90) * s) {
@@ -1983,6 +2161,7 @@ function buildReef() {
   for (const fm of forms) {
     const z = fm.z * DEPTH, s = depthScale(z) * U, base = floorY(z) + 6 * s, fog = fogOf(z) * .8;
     const cx = fm.x * W, fw = fm.w * W, fh = fm.h * H, rows = fm.rows || 3, taper = fm.taper === undefined ? .3 : fm.taper, blobs = [];
+    buildReef.z = fm.z * DEPTH;
     RSTYLE = fm.style === 'boulder' ? { wob: .3, tex: .3, shine: 1 } : fm.style ? { wob: .55, tex: .8, shine: 0 } : null;
     if (fm.style === 'boulder' || fm.style === 'lava') {
       // a row of rounded boulders with smaller ones resting in the gaps above
@@ -1997,14 +2176,16 @@ function buildReef() {
         const r = a.rx * (.55 + rnd() * .2); blobs.push({ x: a.x + (rnd() - .5) * a.rx * .6, y: a.y - a.ry * .9, rx: r, ry: r * .78, row: 2 });
       }
     } else if (fm.style === 'arch') {
-      // two lava pillars bridged by a slab, open water showing through
-      // pillars built from stacked lumps, a ragged slab across the top
-      for (const side of [-1, 1]) for (let k = 0; k < 4; k++) {
-        const t = k / 3, w = fw * (.17 - t * .04) * (.85 + rnd() * .3);
-        blobs.push({ x: cx + side * fw * (.34 - t * .05) + (rnd() - .5) * fw * .04, y: base - fh * (.12 + t * .58), rx: w, ry: fh * .2, row: 2 });
+      // one continuous mass of lava bent over a ragged, off-centre hole, thicker on one side
+      const hx = cx + (rnd() - .5) * fw * .1, hr = fw * .3, hh = fh * .6, lean = rnd() < .5 ? -1 : 1;
+      for (let k = 0; k <= 16; k++) {
+        const th = Math.PI * k / 16, side = Math.cos(th), thick = 1 + (side * lean > 0 ? .55 : 0) * Math.abs(side);
+        const r = fw * (.1 + .06 * (1 - Math.sin(th)) + rnd() * .035) * thick;
+        const x = hx - side * (hr + r * .55) + (rnd() - .5) * fw * .03, y = base - Math.sin(th) * (hh + r * .45) - r * .25 * (1 - Math.sin(th));
+        blobs.push({ x, y, rx: r * (1 + rnd() * .3), ry: r * (.8 + rnd() * .2), row: k % 3 === 0 ? 2 : 1 });
       }
-      for (let k = 0; k < 4; k++) blobs.push({ x: cx + (k - 1.5) * fw * .26 + (rnd() - .5) * fw * .06, y: base - fh * (.84 + (rnd() - .5) * .08), rx: fw * (.2 + rnd() * .08), ry: fh * (.13 + rnd() * .06), row: 1 });
-      blobs.push({ x: cx - fw * .55, y: base - fh * .08, rx: fw * .14, ry: fh * .12, row: 0 }, { x: cx + fw * .6, y: base - fh * .06, rx: fw * .1, ry: fh * .09, row: 0 });
+      for (let k = 0; k < 4; k++) blobs.push({ x: hx + (rnd() - .5) * fw * .5, y: base - hh - fh * (.28 + rnd() * .14), rx: fw * (.12 + rnd() * .07), ry: fh * (.1 + rnd() * .06), row: 2 });
+      blobs.push({ x: cx - fw * .6, y: base - fh * .08, rx: fw * .15, ry: fh * .13, row: 0 }, { x: cx + fw * .62, y: base - fh * .06, rx: fw * .11, ry: fh * .1, row: 0 });
     } else for (let r = 0; r < rows; r++) {
       const rowW = fw * (1 - r * taper), nIn = Math.max(1, Math.round(rowW / (110 * s)));
       for (let k = 0; k < nIn; k++) {
@@ -2019,7 +2200,7 @@ function buildReef() {
       if (fm.z <= .92) for (let i = 0; i < tops.length; i += 3) if (tops[i][0] > 50 && tops[i][0] < W - 50) grazeSpots.push({ x: tops[i][0], y: tops[i][1], z: fm.z * DEPTH });
       // colonies cover the rock: some crown the ridge, the rest grow out of the faces
       if (!tops.length) continue;
-      const nc = Math.round(clamp(Math.round(b.rx * b.ry / (s * s * 700)), 3, 13) * (fm.coral || 1)), spots = [];
+      const nc = Math.round(clamp(Math.round(b.rx * b.ry / (s * s * 700)), 3, 13) * (fm.coral || 1) * (HABN.coralK || 1)), spots = [];
       for (let i = 0; i < nc; i++) {
         if (i < Math.min(3, nc)) { const p = tops[(rnd() * tops.length) | 0]; spots.push([p[0], p[1] + 3 * s, 1]); continue; }
         for (let t = 0; t < 6; t++) {
@@ -2028,10 +2209,14 @@ function buildReef() {
         }
       }
       spots.sort((a, q) => a[1] - q[1]);
-      for (const [x, y, d] of spots) coral(c, types[(rnd() * types.length) | 0], x, y, s * (1.05 + rnd() * .85), fog, rnd, d);
+      for (const [x, y, d] of spots) {
+        const ty = types[(rnd() * types.length) | 0];
+        coral(c, ty, x, y, s * (d === 1 ? 1.45 + rnd() * .9 : .95 + rnd() * .7), fog, rnd, d);
+        if (SHELTER_T.has(ty) && fm.z <= .95) shelterSpots.push({ x, y: y - 8 * s, z: fm.z * DEPTH });
+      }
     }
   }
-  RSTYLE = null;
+  RSTYLE = null; buildReef.z = undefined;
   // pebbles, rubble and shells on the sand
   const np = Math.round(90 * AF);
   for (let i = 0; i < np; i++) {
@@ -2042,6 +2227,10 @@ function buildReef() {
       const r = (5 + rnd() * 4) * s; c.fillStyle = bake([236, 220, 200], fog, y, 1, 1.05); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, Math.PI * 1.1, Math.PI * 1.9); c.closePath(); c.fill();
       c.strokeStyle = bake([170, 140, 120], fog, y, .8); c.lineWidth = .7 * s; c.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI * (1.15 + k * .14); c.moveTo(0, 0); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.stroke();
       c.restore();
+    } else if (rnd() < .22 && HABN.land !== 'boulders') {
+      // coral rubble: bleached broken branch tips, the raw material of reef sand
+      c.strokeStyle = bake([226, 216, 196], fog, y, .95, 1.05); c.lineCap = 'round'; c.lineWidth = (1.6 + rnd() * 1.6) * s;
+      c.beginPath(); for (let k = 0; k < 2 + (rnd() * 3 | 0); k++) { const a = (rnd() - .5) * .8 + (rnd() < .5 ? 0 : Math.PI), l = (4 + rnd() * 9) * s, ox = (rnd() - .5) * 8 * s; c.moveTo(x + ox, y); c.lineTo(x + ox + Math.cos(a) * l, y + Math.sin(a) * l * .3); } c.stroke();
     } else {
       const r = (1.5 + rnd() * rnd() * 7) * s;
       const g = c.createRadialGradient(x - r * .3, y - r * .4, 0, x, y, r * 1.2); g.addColorStop(0, bake(col, fog, y, 1, 1.25)); g.addColorStop(1, bake(col, fog, y, 1, .6));
@@ -2050,13 +2239,16 @@ function buildReef() {
     }
   }
   // a few big colonies standing alone on the sand, the region's signature growths
-  { const big = types.filter(t => t !== 'polyp'), nb = portrait ? 3 : 5, xs = [];
+  { const big = types.filter(t => t !== 'polyp' && t !== 'urchin' && t !== 'pencil'), hero = HABN.hero || big, nb = portrait ? 3 : 5, xs = [];
     for (let i = 0; i < nb; i++) xs.push((i + .5 + (rnd() - .5) * .6) / nb);
+    let heroN = 0;
     xs.map(x => [x, DEPTH * (.42 + rnd() * .3)]).sort((a, q) => q[1] - a[1]).forEach(([fx, z]) => {
       if (Math.abs(fx - .5) < .12) return;
       const s = depthScale(z) * U, y = floorY(z) + 2 * s, x = fx * W, fog = fogOf(z) * .9;
-      c.fillStyle = `rgba(0,15,25,${.3 * (1 - fog)})`; c.beginPath(); c.ellipse(x, y + 2 * s, 34 * s, 7 * s, 0, 0, TAU); c.fill();
-      coral(c, big[(rnd() * big.length) | 0], x, y, s * (1.5 + rnd() * .6), fog, rnd, .92);
+      const isHero = hero !== big && heroN++ < (portrait ? 2 : 3), ty = isHero ? hero[(heroN - 1) % hero.length] : big[(rnd() * big.length) | 0];
+      c.fillStyle = `rgba(0,15,25,${.3 * (1 - fog)})`; c.beginPath(); c.ellipse(x, y + 2 * s, (isHero ? 60 : 34) * s, (isHero ? 10 : 7) * s, 0, 0, TAU); c.fill();
+      coral(c, ty, x, y, s * (isHero ? 2.1 + rnd() * .5 : 1.5 + rnd() * .6), fog, rnd, .92);
+      if (SHELTER_T.has(ty)) shelterSpots.push({ x, y: y - 14 * s, z });
       if (rnd() < .6) coral(c, big[(rnd() * big.length) | 0], x + (rnd() - .5) * 50 * s, y + 3 * s, s * (.9 + rnd() * .4), fog, rnd, .85);
     }); }
   if (glOK) uploadRock();
@@ -2099,7 +2291,7 @@ let glOK = false, prog = null, uni = {}, rockTex = null, glScale = 1;
 const VS = `attribute vec2 p;varying vec2 vUv;void main(){vUv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
 const FS = `precision highp float;
 varying vec2 vUv;
-uniform vec2 uRes;uniform float uTime,uNight,uFB,uFF,uHz,uSurf,uSun,uClear;uniform vec3 uWT,uWM,uWD,uSA,uSB;uniform sampler2D uRock;
+uniform vec2 uRes;uniform float uTime,uNight,uFB,uFF,uHz,uSurf,uSun,uClear,uWarm;uniform vec3 uWT,uWM,uWD,uSA,uSB;uniform sampler2D uRock;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 hash2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
@@ -2122,12 +2314,14 @@ void main(){
  // a spotlight of sun under a drifting source
  float cone=exp(-pow((uv.x-uSun-y*.1)*asp*1.15,2.));
  col*=mix(1.,.66+.5*cone,1.-uNight*.6);
+ col*=1.-.22*uWarm;
+ float cloud=.8+.2*smoothstep(.3,.72,fbm(vec2(uv.x*asp*1.1+t*.022,uv.y*1.4-t*.008)));
  vec3 water=col;
  // god rays fan out from the sun above the surface
  vec2 dv=vec2((uv.x-uSun)*asp,y+.35);float ang=atan(dv.x,dv.y);
  float rays=1.1*pow(noise(vec2(ang*7.,t*.1)),2.5)+.8*pow(noise(vec2(ang*19.+5.,t*.17)),4.)+.5*pow(noise(vec2(ang*41.+11.,t*.23)),6.);
  rays*=smoothstep(1.,0.,y)*smoothstep(0.,.07,y)*(.3+.7*cone);
- col+=rays*mix(vec3(.62,.9,1.),vec3(.3,.45,.75),uNight)*mix(.46*uClear,.16,uNight);
+ col+=rays*cloud*mix(mix(vec3(.62,.9,1.),vec3(1.,.8,.52),uWarm*.7),vec3(.3,.45,.75),uNight)*mix(.46*uClear,.16,uNight);
  // sand floor
  if(y>uFB-.02){
   float d=max(y-uHz,.001);
@@ -2135,10 +2329,12 @@ void main(){
   float n=fbm(fp*2.6);
   float rip=sin(fp.y*10.+fbm(fp*1.3)*7.+fp.x*1.3);
   vec3 sand=mix(uSA,uSB,n);
-  sand*=.86+.1*rip;
+  float near=smoothstep(uFB,1.,y);
+  sand*=.84+.15*rip*(.35+.65*near);
   sand*=.93+.07*hash(floor(uv*uRes));
   float lit=mix(1.,.3,uNight);
   vec3 ca=caust(fp*6.5,t*.85);
+  ca=mix(vec3(dot(ca,vec3(.333)))*.5,ca,near)*(.3+.7*near)*cloud;
   float pool=exp(-pow((uv.x-uSun-(y-uHz)*.3)*asp*.8,2.));
   sand=sand*(.44+.26*lit)*mix(1.,.6+.75*pool,lit)*mix(vec3(1.),vec3(.45,.6,1.),uNight)+ca*(.18+.5*pool)*lit*uClear*mix(vec3(1.,.98,.9),vec3(.5,.75,1.),uNight);
   float fog=smoothstep(uFB+.2,uFB,y);
@@ -2158,17 +2354,21 @@ void main(){
   rc*=mix(1.,.7+.5*cone,1.-uNight);
   vec2 rp=vec2(uv.x*asp,uv.y)*24.;rp+=(vec2(noise(rp*.6+t*.12),noise(rp*.6-t*.1+5.2))-.5)*1.2;
   float ca=cl(rp,t*.8);
-  rc+=vec3(1.,.97,.9)*ca*lum*(.08+.2*cone)*uClear*mix(1.,.15,uNight);
+  rc+=vec3(1.,.97,.9)*ca*lum*(.06+.16*cone)*uClear*cloud*mix(1.,.15,uNight);
   rc*=mix(vec3(1.),vec3(.22,.32,.55),uNight);
   col=mix(col,rc,rk.a);
  }
- // underside of the surface
- if(y<uSurf+.05){
+ // underside of the surface: the sky squeezed into a bright window overhead (Snell's window),
+ // and beyond it a dim mirror of the water below (total internal reflection)
+ if(y<uSurf+.08){
   float wv=fbm(vec2(uv.x*asp*4.+t*.3,t*.2));
-  float bandm=smoothstep(uSurf+.045,uSurf-.01+wv*.02,y);
-  float sh=fbm(vec2(uv.x*asp*14.,t*.6+y*40.));
-  vec3 surf=mix(cT*1.3,vec3(.85,.97,1.),.45*(1.-uNight))*(.7+.55*sh);
-  col=mix(col,surf,bandm*mix(.85,.55,uNight));
+  float bandm=smoothstep(uSurf+.075,uSurf-.01+wv*.025,y);
+  float sh=fbm(vec2(uv.x*asp*14.,t*.6+y*40.)),sh2=fbm(vec2(uv.x*asp*30.-t*.4,y*60.+t*.9));
+  float win=exp(-pow((uv.x-uSun)*asp*1.9,2.))*(1.-uNight*.75);
+  vec3 sky=mix(vec3(.9,.98,1.),vec3(1.,.88,.7),uWarm*.6)*(.72+.5*sh);
+  vec3 mirror=mix(cD*1.5,cM*1.25,.4+.6*sh2);
+  vec3 surf=mix(mirror,sky,smoothstep(.15,.7,win+(sh2-.5)*.25));
+  col=mix(col,surf,bandm*mix(.9,.6,uNight));
  }
  col+=(hash(uv*uRes+fract(t)*91.)-.5)/180.;
  col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,1.1);col=(col-.5)*1.1+.5;
@@ -2183,7 +2383,7 @@ function initGL() {
   gl.useProgram(prog);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  for (const n of ['uRes', 'uTime', 'uNight', 'uFB', 'uFF', 'uHz', 'uSurf', 'uSun', 'uClear', 'uWT', 'uWM', 'uWD', 'uSA', 'uSB', 'uRock']) uni[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uTime', 'uNight', 'uFB', 'uFF', 'uHz', 'uSurf', 'uSun', 'uClear', 'uWarm', 'uWT', 'uWM', 'uWD', 'uSA', 'uSB', 'uRock']) uni[n] = gl.getUniformLocation(prog, n);
   rockTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, rockTex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -2199,7 +2399,7 @@ let glQuality = 1;
 function renderGL() {
   gl.viewport(0, 0, glc.width, glc.height);
   gl.uniform2f(uni.uRes, glc.width, glc.height); gl.uniform1f(uni.uTime, time); gl.uniform1f(uni.uNight, NIGHT);
-  gl.uniform1f(uni.uFB, floorBack / H); gl.uniform1f(uni.uFF, floorFront / H); gl.uniform1f(uni.uHz, horizonY / H); gl.uniform1f(uni.uSurf, surfaceY / H); gl.uniform1f(uni.uSun, SUN); gl.uniform1f(uni.uClear, CLEAR);
+  gl.uniform1f(uni.uFB, floorBack / H); gl.uniform1f(uni.uFF, floorFront / H); gl.uniform1f(uni.uHz, horizonY / H); gl.uniform1f(uni.uSurf, surfaceY / H); gl.uniform1f(uni.uSun, SUN); gl.uniform1f(uni.uClear, CLEAR); gl.uniform1f(uni.uWarm, WARM * (1 - NIGHT));
   gl.uniform3fv(uni.uWT, GLH.wt); gl.uniform3fv(uni.uWM, GLH.wm); gl.uniform3fv(uni.uWD, GLH.wd); gl.uniform3fv(uni.uSA, GLH.sa); gl.uniform3fv(uni.uSB, GLH.sb);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rockTex);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -2267,15 +2467,32 @@ function buildScenery() {
   scenery = scenery.filter(Boolean);
   streams = [new Bubbles(W * (portrait ? .8 : .84), DEPTH * .62)];
 }
+const station = { x: 0, y: 0, z: 0, on: false, client: null, t: 6 };
+function updateStation(dt) {
+  if (!station.on || NIGHT > .5) return;
+  station.t -= dt;
+  if (station.client || station.t > 0) return;
+  station.t = R(10, 20);
+  const pool = fish.filter(o => !o.visitor && !o.sp.school && !o.sp.cleaner && !o.sp.isShark && o.sp.home !== 'anemone' && o.sp.L >= 40 && !o.hide && !o.chase);
+  if (!pool.length) return;
+  const c = pick(pool); c.client = { t: R(7, 11), ox: R(-20, 20) }; station.client = c;
+}
 function populate() {
   fish.length = 0; shark = null;
+  station.on = Object.keys(REGION.fish).some(k => SPECIES[k].cleaner); station.client = null; station.t = R(4, 8);
+  if (station.on) {
+    const cand = grazeSpots.filter(g => g.x > W * .2 && g.x < W * .8 && g.z > DEPTH * .5) , g = cand.length ? pick(cand) : grazeSpots.length ? pick(grazeSpots) : { x: W * .4, y: floorY(DEPTH * .6) - 60 * U, z: DEPTH * .6 };
+    Object.assign(station, { x: g.x, y: g.y, z: g.z });
+  }
   for (const k in REGION.fish) {
     const sp = SPECIES[k], cnt = REGION.fish[k];
-    const n = sp.school ? Math.max(8, Math.round(cnt * AF)) : cnt;
+    const n = sp.school && !sp.male ? Math.max(8, Math.round(cnt * AF)) : cnt;
     for (let i = 0; i < n; i++) {
       const z = R(40, ZMAX), f = new Fish(sp, R(.1, .9) * W, lerp(surfaceY + 40 * U, floorY(z) - 30 * U, R(sp.zone[0], sp.zone[1])), z);
       if (sp.school) { f.x = W * .5 + R(-120, 120) * U; f.y = H * .35 + R(-50, 50) * U; }
       if (sp.home === 'anemone' && anemone) { f.x = anemone.x + R(-40, 40) * U; f.y = anemone.topY() - R(0, 40) * U; f.z = anemone.z + R(-20, 20); }
+      if (sp.cleaner && station.on) { f.x = station.x + R(-30, 30) * U; f.y = station.y - R(10, 30) * U; f.z = station.z; }
+      if (sp.territory && grazeSpots.length) { f.homeSpot = pick(grazeSpots); f.x = f.homeSpot.x; f.y = f.homeSpot.y - 30 * U; f.z = f.homeSpot.z; }
       fish.push(f);
     }
   }
@@ -2295,20 +2512,20 @@ function frame(now) {
   if (glOK) { frames++; slowT += dt > .03 ? dt : -dt * .5; slowT = Math.max(0, slowT); if (slowT > 2 && glQuality > .55) { glQuality *= .8; sizeGL(); slowT = 0; } }
   NIGHT += (nightTarget - NIGHT) * Math.min(1, dt * 1.2);
   current = .1 * Math.sin(time * .13) + .04 * Math.sin(time * .41);
-  SUN = .41 + .05 * Math.sin(time * .021);
+  SUN = SUN0 + .04 * Math.sin(time * .021);
   ptr.still += dt;
   const t0 = performance.now(); update(dt); const t1 = performance.now(); render(dt); drawPortrait(dt); const t2 = performance.now();
   perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05); perf.dt = lerp(perf.dt, dt * 1000, .05);
 }
 const perf = { u: 0, r: 0, dt: 16 };
 function update(dt) {
-  updateSchool(dt);
+  updateSchool(dt); updateStation(dt);
   separation();
   for (const f of fish) updateFish(f, dt, foods);
   for (const fl of foods) fl.update(dt);
   for (let i = foods.length - 1; i >= 0; i--) if (foods[i].dead) foods.splice(i, 1);
   for (const s of streams) s.update(dt);
-  updateVisitors(dt); updateSnow(dt); updateSparks(dt);
+  updateVisitors(dt); updateSnow(dt); updateSparks(dt); updateFar(dt); updatePuffs(dt);
   if (rec) { rec.t += dt; toastMsg(`<span class="dot"></span>Recording · ${Math.ceil(rec.dur - rec.t)}s`, true); if (rec.t >= rec.dur) stopRec(); }
   updateTag();
 }
@@ -2318,6 +2535,7 @@ function render(dt) {
   // soft shadows on the sand
   for (const f of fish) shadow(f.x, f.y, f.z, f.sp.L * U * f.size * depthScale(f.z));
   for (const v of visitors) if (v.kind !== 'jelly') shadow(v.x, v.y, v.z, v.r * 1.6);
+  drawFar();
   drawSnow(false);
   sceneList.length = 0;
   for (const s of scenery) sceneList.push(s);
@@ -2327,6 +2545,7 @@ function render(dt) {
   for (const fl of foods) sceneList.push(fl);
   sceneList.sort((a, b) => b.z - a.z);
   for (const o of sceneList) o.draw();
+  drawPuffs();
   drawBeams();
   drawSparks();
   drawRing(dt);
@@ -2336,6 +2555,32 @@ function render(dt) {
   drawRipples(dt);
   ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = glare; ctx.fillRect(0, 0, W, H);
+}
+const farFish = [], farT = { x: 0, y: 0, t: 0 };
+function makeFar() {
+  farFish.length = 0; farT.x = R(.25, .75) * W; farT.y = lerp(H * .2, horizonY, .6); farT.t = R(6, 12);
+  const n = Math.round(18 + 22 * AF);
+  for (let i = 0; i < n; i++) farFish.push({ x: farT.x + R(-90, 90) * U, y: farT.y + R(-30, 30) * U, vx: R(-5, 5), vy: 0, o: [R(-70, 70), R(-24, 24)], ph: R(0, TAU) });
+}
+function updateFar(dt) {
+  farT.t -= dt;
+  if (farT.t <= 0) { farT.t = R(9, 18); farT.x = farT.x < W / 2 ? R(.55, .92) * W : R(.08, .45) * W; farT.y = lerp(H * .16, horizonY + (floorBack - horizonY) * .25, Math.random()); }
+  for (const f of farFish) {
+    const tx = farT.x + f.o[0] * U, ty = farT.y + f.o[1] * U + Math.sin(time * .7 + f.ph) * 6 * U;
+    f.vx += ((tx - f.x) * .35 - f.vx) * Math.min(1, dt * .8); f.vy += ((ty - f.y) * .35 - f.vy) * Math.min(1, dt * .8);
+    const sp = Math.hypot(f.vx, f.vy), mx = 26 * U; if (sp > mx) { f.vx *= mx / sp; f.vy *= mx / sp; }
+    f.x += f.vx * dt; f.y += f.vy * dt; f.ph += dt * 9;
+  }
+}
+function drawFar() {
+  if (!farFish.length || NIGHT > .95) return;
+  const w = waterAt(farT.y), a = .5 * (1 - NIGHT);
+  ctx.fillStyle = `rgba(${w[0] * .5 | 0},${w[1] * .55 | 0},${w[2] * .62 | 0},${a})`;
+  for (const f of farFish) {
+    const d = f.vx >= 0 ? 1 : -1, l = 5.5 * U, h = 1.7 * U, wag = Math.sin(f.ph) * h * .6;
+    ctx.beginPath(); ctx.ellipse(f.x, f.y, l, h, 0, 0, TAU); ctx.moveTo(f.x - d * l * .8, f.y);
+    ctx.lineTo(f.x - d * l * 1.7, f.y - h * 1.2 + wag); ctx.lineTo(f.x - d * l * 1.7, f.y + h * 1.2 + wag); ctx.fill();
+  }
 }
 function shadow(x, y, z, L) {
   const fy = floorY(z), h = fy - y; if (h < 0 || NIGHT > .95) return;
@@ -2524,6 +2769,11 @@ const FACTS = {
       'Males clear a patch of sand or rubble for a nest, mate with several females and guard the eggs.',
       'During spawning the males turn yellowish.'],
     here: 'The shoal follows boids rules. Each fish keeps its distance, matches its neighbours and stays with the group.' },
+  bannerfish: { status: 'LC', size: 'Up to 18 cm', diet: 'Plankton & small invertebrates', home: 'Red Sea & Gulf of Aden only',
+    facts: ['It lives only in the Red Sea and the Gulf of Aden, one of many reef fish found nowhere else.',
+      'It looks like a Moorish idol but is a butterflyfish, a separate family. Look for its shorter snout and yellow tail.',
+      'Pairs and small groups hover above the reef, picking plankton from the water.'],
+    here: 'It hovers mid-water with its white pennant trailing behind.' },
   idol: { status: 'LC', size: 'Up to 23 cm', diet: 'Mostly sponges', home: 'Indo-Pacific & E. Pacific',
     facts: ['It is the only living member of its family, Zanclidae.',
       'Its larvae drift in open water for a long time, which explains why it is found from East Africa to Mexico.',
@@ -2901,7 +3151,7 @@ function applyRegion(id, boot) {
   const lo = !document.body.classList.contains('clean') && !rec;
   if (lo) showLoader('Moving the tank to');
   visitors.length = 0; nextVisit = 20;
-  buildReef(); buildScenery(); populate(); makeSnow();
+  buildReef(); buildScenery(); makeFar(); populate(); makeSnow();
   if (lo) loaderDone(2300);
 }
 
@@ -2999,7 +3249,7 @@ glc.addEventListener('webglcontextrestored', () => { glOK = initGL(); if (glOK) 
 let resizeT = 0, lastW = 0, lastH = 0;
 function rebuild(initial) {
   const ow = W, oh = H;
-  layout(); buildReef(); buildScenery();
+  layout(); buildReef(); buildScenery(); makeFar();
   if (initial) { populate(); makeSnow(); }
   else {
     for (const f of fish) { f.x = f.x / ow * W; f.y = f.y / oh * H; }

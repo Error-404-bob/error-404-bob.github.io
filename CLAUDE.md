@@ -1,6 +1,6 @@
 # Dailies — a new web artwork every day
 
-Static site on GitHub Pages. One self-contained piece per day, shown as an art piece, plus Instagram posts.
+Static site on GitHub Pages at https://dailies-art.github.io/ (repo `dailies-art/dailies-art.github.io`, a separate personal account; `werth-code` pushes as a collaborator). One self-contained piece per day, shown as an art piece, plus Instagram posts.
 
 ## Layout
 - `index.html` — gallery. New pieces go at the **top** of the `PIECES` array (and set `INSTAGRAM` once the account exists).

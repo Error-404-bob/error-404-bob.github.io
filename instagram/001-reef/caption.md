@@ -22,4 +22,4 @@ Made with: canvas, a WebGL caustics shader, boids flocking and steering behaviou
 - **Handle ideas:** `dailies.web` · `web.dailies` · `dailies.art` · `onepage.everyday`
 - **Name:** Dailies
 - **Bio:** A new web artwork every day. Tap the link and play. ↓
-- **Link:** https://werth-code.github.io/dailies/
+- **Link:** https://dailies-art.github.io/

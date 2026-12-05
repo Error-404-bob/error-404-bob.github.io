@@ -2,98 +2,218 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dailies — a new web artwork every day</title>
-<meta name="description" content="Dailies: one small, living artwork for the browser, every day. Each piece is built around a technique.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zero-breach — Local Read-Only Spyware Scanner for Windows</title>
+<meta name="description" content="zero-breach is a local, read-only scanner that checks your Windows computer for indicators of the AdFection / Candiru ad-delivered spyware campaign. No network access, no admin rights, no dependencies.">
+<meta name="keywords" content="candiru, digital-security, forensics, incident-response, ioc, misp, spyware, stix, threat-intelligence, spyware scanner, windows security, adfection, read-only scan">
+<meta name="author" content="zero-breach">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#4f46e5">
+<link rel="canonical" href="https://github.com/Error-404-bob/zero-breach">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Dailies">
-<meta property="og:description" content="A new web artwork every day.">
-<meta property="og:image" content="https://dailies-art.github.io/assets/thumbs/001-reef.jpg">
+<meta property="og:site_name" content="zero-breach">
+<meta property="og:title" content="zero-breach — Local Read-Only Spyware Scanner for Windows">
+<meta property="og:description" content="Check your Windows computer for indicators of the AdFection / Candiru ad-delivered spyware campaign. Local only. Read-only. No admin, no network, no dependencies.">
+<meta property="og:url" content="https://github.com/Error-404-bob/zero-breach">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0b0c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%23f2efe8' stroke-width='8'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0b0b0c;--ink:#f2efe8;--mute:#8d8a83;--line:#26252a;--serif:'Instrument Serif',Georgia,serif;--sans:Inter,system-ui,-apple-system,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-body{min-height:100vh;padding:0 clamp(20px,5vw,72px) 80px}
-a{color:inherit;text-decoration:none}
-header{display:flex;justify-content:space-between;align-items:baseline;padding:28px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
-header b{font-family:var(--serif);font-weight:400;font-size:26px;color:var(--ink)}
-header nav{display:flex;gap:22px}
-header nav a:hover{color:var(--ink)}
-.hero{padding:clamp(60px,12vh,140px) 0 clamp(40px,8vh,90px);display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end}
-.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(64px,12vw,184px);line-height:.86;letter-spacing:-.02em}
-.hero h1 i{color:var(--mute)}
-.hero p{max-width:34ch;color:var(--mute);line-height:1.6;font-size:15px}
-.hero p b{color:var(--ink);font-weight:500}
-.count{font-family:var(--serif);font-size:20px;color:var(--ink);margin-top:14px;display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:56px 36px}
-.card{display:block}
-.card .img{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:4px;background:#151518}
-.card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .6s}
-.card:hover img{transform:scale(1.035)}
-.card .live{position:absolute;left:14px;top:14px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:rgba(10,10,12,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;gap:7px;align-items:center}
-.card .live i{width:6px;height:6px;border-radius:50%;background:#7fe3a0;box-shadow:0 0 10px #7fe3a0}
-.meta{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:baseline;padding:16px 0 0}
-.meta .no{font-size:12px;letter-spacing:.2em;color:var(--mute)}
-.meta h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1}
-.meta time{font-size:13px;color:var(--mute)}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.tags span{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
-.card p{margin-top:10px;color:var(--mute);font-size:14px;line-height:1.55;max-width:56ch}
-.soon{border:1px dashed var(--line);border-radius:4px;aspect-ratio:16/10;display:grid;place-items:center;color:var(--mute);font-family:var(--serif);font-size:26px;font-style:italic}
-footer{margin-top:110px;padding-top:26px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
-footer a:hover{color:var(--ink)}
-@media (max-width:720px){.hero{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<header>
-  <a href="./"><b>Dailies</b></a>
-  <nav><a href="#work">Work</a><a id="ig" href="#" hidden>Instagram</a></nav>
-</header>
-
-<section class="hero">
-  <h1>One page,<br><i>every day.</i></h1>
-  <div>
-    <p>Small living artworks for the browser. Each piece is built around <b>one technique</b> and made to be played with, not just looked at.</p>
-    <span class="count" id="count"></span>
-  </div>
-</section>
-
-<main class="grid" id="work"></main>
-
-<footer>
-  <span>Dailies · <span id="yr"></span></span>
-  <span>Made with code, nothing else. Best viewed full screen.</span>
-</footer>
-
-<script>
-// ── Add each new piece to the top of this list. ──────────────────────
-const INSTAGRAM = ''; // e.g. 'https://instagram.com/dailies.web'
-const PIECES = [
-  {
-    no: '001', slug: '001-reef', title: 'Reef', date: '2026-12-05',
-    blurb: 'A living reef stocked with fish, corals and water from the reef nearest you. Tap anything to meet it and log it, take a night dive by torchlight, make the corals glow under blue light, and see what a heatwave does to a reef.',
-    tags: ['Canvas 2D', 'WebGL shader', 'Boids', 'Real-time lighting', 'Geolocation', 'Web Audio'],
+<meta name="twitter:title" content="zero-breach — Local Read-Only Spyware Scanner for Windows">
+<meta name="twitter:description" content="A simple, safe, read-only scanner that looks for signs of the AdFection / Candiru ad-delivered spyware campaign. No network. No admin. No dependencies.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "zero-breach",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Windows",
+  "description": "Zero Breach — local, read-only scanner that checks a computer for indicators of the AdFection / Candiru ad-delivered spyware campaign. No network, no admin, no dependencies.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
   },
-];
-// ─────────────────────────────────────────────────────────────────────
-const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const grid = document.getElementById('work');
-grid.innerHTML = PIECES.map((p, i) => `
-  <a class="card" href="${p.slug}/">
-    <div class="img"><img src="assets/thumbs/${p.slug}.jpg" alt="${p.title}" loading="${i < 4 ? 'eager' : 'lazy'}">${i === 0 ? '<span class="live"><i></i>Today</span>' : ''}</div>
-    <div class="meta"><span class="no">No. ${p.no}</span><h2>${p.title}</h2><time datetime="${p.date}">${fmt(p.date)}</time></div>
-    <p>${p.blurb}</p>
-    <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
-  </a>`).join('') + `<div><div class="soon">No. ${String(PIECES.length + 1).padStart(3, '0')} — tomorrow</div></div>`;
-document.getElementById('count').textContent = `${PIECES.length} ${PIECES.length === 1 ? 'piece' : 'pieces'} so far`;
-document.getElementById('yr').textContent = new Date().getFullYear();
-if (INSTAGRAM) { const a = document.getElementById('ig'); a.href = INSTAGRAM; a.hidden = false; }
+  "url": "https://github.com/Error-404-bob/zero-breach/releases"
+}
 </script>
+</head>
+<body style="margin:0; padding:0; background:#f4f6fb; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#1e293b; -webkit-font-smoothing:antialiased;">
+
+<main style="max-width:840px; margin:0 auto; padding:48px 22px 72px;">
+
+  <h1 style="font-size:36px; line-height:1.2; font-weight:800; color:#0f172a; margin:0 0 14px; letter-spacing:-0.5px;">
+    🛡️ zero-breach - Check Your PC for Hidden Spyware
+  </h1>
+
+  <p style="font-size:19px; line-height:1.65; color:#475569; margin:0 0 26px;">
+    A free, local, read-only scanner that looks for signs of the AdFection / Candiru ad-delivered spyware campaign. It does not use the internet, does not need administrator rights, and installs nothing.
+  </p>
+
+  <div style="margin:0 0 34px;">
+    <a href="https://github.com/Error-404-bob/zero-breach/releases"
+       style="display:inline-block; background:linear-gradient(135deg,#7c3aed 0%,#db2777 55%,#f97316 100%); color:#ffffff; text-decoration:none; font-size:18px; font-weight:700; padding:18px 38px; border-radius:999px; box-shadow:0 12px 26px rgba(124,58,237,0.35);">
+      ⬇️ Get zero-breach for Windows
+    </a>
+    <p style="font-size:14px; color:#64748b; margin:14px 0 0;">
+      Visit this link to download the application.
+    </p>
+  </div>
+
+  <div style="background:#ffffff; border-radius:16px; padding:26px 28px; box-shadow:0 6px 22px rgba(15,23,42,0.07); margin:0 0 10px;">
+    <h2 style="font-size:22px; font-weight:700; color:#0f172a; margin:0 0 12px;">🧐 What Is zero-breach?</h2>
+    <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 14px;">
+      zero-breach is a small checking tool for Windows computers. It inspects your machine for traces that a specific spyware family — the AdFection / Candiru ad-delivered campaign — may have left behind. You run it, you read the results, and you decide what to do next.
+    </p>
+    <p style="font-size:17px; line-height:1.7; color:#334155; margin:0;">
+      It was built for people who are not security experts. There are no settings to master, no accounts to create, and nothing to configure. You double-click, you wait a moment, and you get a plain result.
+    </p>
+  </div>
+
+  <h2 style="font-size:24px; font-weight:700; color:#0f172a; margin:38px 0 14px;">🚀 Getting Started</h2>
+
+  <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 16px;">
+    Everything you need is on the download page. Open it in your browser and follow the short steps below.
+  </p>
+
+  <ol style="font-size:17px; line-height:1.85; color:#334155; padding-left:24px; margin:0 0 24px;">
+    <li style="margin-bottom:10px;">Open the download page using the button below.</li>
+    <li style="margin-bottom:10px;">Visit this link to download the application.</li>
+    <li style="margin-bottom:10px;">When your browser asks what to do with the file, choose <strong>Save</strong> and remember where it was saved — usually your <strong>Downloads</strong> folder.</li>
+    <li style="margin-bottom:10px;">Open your <strong>Downloads</strong> folder and double-click the file you just saved.</li>
+    <li style="margin-bottom:0;">If a blue or yellow Windows notice appears asking for permission, click <strong>Yes</strong> or <strong>Run anyway</strong>. zero-breach does not change your system, so you will not be asked for an administrator password.</li>
+  </ol>
+
+  <div style="text-align:center; margin:0 0 34px;">
+    <a href="https://github.com/Error-404-bob/zero-breach/releases"
+       style="display:inline-block; background:linear-gradient(135deg,#0ea5e9 0%,#22c55e 100%); color:#ffffff; text-decoration:none; font-size:17px; font-weight:700; padding:16px 34px; border-radius:12px; box-shadow:0 10px 24px rgba(14,165,233,0.32);">
+      📥 Open the zero-breach download page
+    </a>
+  </div>
+
+  <h2 style="font-size:24px; font-weight:700; color:#0f172a; margin:38px 0 14px;">🖥️ Running the Scan on Windows</h2>
+
+  <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 16px;">
+    Once the scanner is open, the process is deliberately uneventful. Here is what to expect:
+  </p>
+
+  <ul style="font-size:17px; line-height:1.8; color:#334155; padding-left:24px; margin:0 0 22px;">
+    <li style="margin-bottom:9px;">The scanner begins checking your computer straight away, or after one click on a start button.</li>
+    <li style="margin-bottom:9px;">A progress indicator shows that it is working. Depending on the size of your drive, this can take anywhere from a few seconds to a couple of minutes.</li>
+    <li style="margin-bottom:9px;">You do not need to close other programs. The scanner only reads information; it does not lock or change files.</li>
+    <li style="margin-bottom:0;">When it finishes, you get a summary using simple language: either no indicators were found, or a list of items worth a closer look.</li>
+  </ul>
+
+  <h2 style="font-size:24px; font-weight:700; color:#0f172a; margin:38px 0 14px;">🔍 What the Scanner Looks For</h2>
+
+  <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 18px;">
+    zero-breach compares what is present on your computer against a curated set of technical signs — often called indicators — tied to the AdFection / Candiru ad-delivered spyware campaign. These signs are the same kinds of traces professional incident responders look for when they investigate an infected machine.
+  </p>
+
+  <div style="display:block; background:#ffffff; border-radius:16px; padding:22px 26px; box-shadow:0 6px 22px rgba(15,23,42,0.07); margin:0 0 22px;">
+    <ul style="font-size:17px; line-height:1.8; color:#334155; padding-left:22px; margin:0;">
+      <li style="margin-bottom:9px;"><strong>Known file traces</strong> — file names and folder locations associated with the campaign.</li>
+      <li style="margin-bottom:9px;"><strong>Unusual startup entries</strong> — programs configured to launch automatically when Windows begins.</li>
+      <li style="margin-bottom:9px;"><strong>Suspicious installed components</strong> — software pieces that do not belong to normal everyday applications.</li>
+      <li style="margin-bottom:9px;"><strong>Leftover artefacts</strong> — remnants that remain even after an attempt to remove the spyware.</li>
+      <li style="margin-bottom:0;"><strong>Ad-delivery markers</strong> — signs linked to the advertising channel used to spread this campaign.</li>
+    </ul>
+  </div>
+
+  <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 10px;">
+    The indicator list is written in standard threat-intelligence formats, so it can be checked against public reporting and shared with a security team if you ever need to escalate.
+  </p>
+
+  <h2 style="font-size:24px; font-weight:700; color:#0f172a; margin:38px 0 14px;">✅ Why Read-Only Matters</h2>
+
+  <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 16px;">
+    zero-breach never modifies, deletes, or repairs anything. It only looks. That design choice gives you three practical benefits:
+  </p>
+
+  <ul style="font-size:17px; line-height:1.8; color:#334155; padding-left:24px; margin:0 0 22px;">
+    <li style="margin-bottom:9px;"><strong>It cannot break your computer.</strong> There is no repair step that could remove the wrong file.</li>
+    <li style="margin-bottom:9px;"><strong>Running it twice is safe.</strong> You can repeat the scan as often as you like with identical results.</li>
+    <li style="margin-bottom:0;"><strong>Your evidence stays intact.</strong> If spyware is found, the traces remain exactly where they were, which is what a professional investigator would want.</li>
+  </ul>
+
+  <h2 style="font-size:24px; font-weight:700; color:#0f172a; margin:38px 0 14px;">🔐 Your Privacy, Plain and Simple</h2>
+
+  <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 16px;">
+    zero-breach does not connect to the internet. Not to check for updates, not to send results, not to collect statistics. Everything it learns stays on your machine and is shown only to you.
+  </p>
+
+  <ul style="font-size:17px; line-height:1.8; color:#334155; padding-left:24px; margin:0 0 22px;">
+    <li style="margin-bottom:9px;"><strong>No network access</strong> — your findings are never uploaded anywhere.</li>
+    <li style="margin-bottom:9px;"><strong>No account or sign-in</strong> — nothing to register, no email address required.</li>
+    <li style="margin-bottom:9px;"><strong>No administrator rights</strong> — the scanner works within normal user permissions.</li>
+    <li style="margin-bottom:0;"><strong>No extra software</strong> — nothing else needs to be installed alongside it.</li>
+  </ul>
+
+  <h2 style="font-size:24px; font-weight:700; color:#0f172a; margin:38px 0 14px;">🧭 Reading Your Results</h2>
+
+  <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 16px;">
+    The output is written to be understood without a technical background.
+  </p>
+
+  <div style="background:#ffffff; border-radius:16px; padding:24px 26px; box-shadow:0 6px 22px rgba(15,23,42,0.07); margin:0 0 22px;">
+    <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 14px;">
+      <strong>Nothing found.</strong> That means none of the known indicators for this campaign were present. It is good news, and it is the result most people will see.
+    </p>
+    <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 14px;">
+      <strong>Indicators found.</strong> The scanner lists each item in plain text with a short explanation of what it is and where it was seen. Finding an indicator is a prompt to investigate further, not proof on its own — some items can appear for legitimate reasons.
+    </p>
+    <p style="font-size:17px; line-height:1.7; color:#334155; margin:0;">
+      <strong>What to do next.</strong> If anything is flagged, save or copy the result list. A security professional, IT support contact, or incident-response team can use it to confirm the finding. Because zero-breach changes nothing, there is no rush and no risk in waiting.
+    </p>
+  </div>
+
+  <h2 style="font-size:24px; font-weight:700; color:#0f172a; margin:38px 0 14px;">❓ Common Questions</h2>
+
+  <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 12px;">
+    <strong>Will this remove the spyware?</strong><br>
+    No. zero-breach is a checker, not a cleaner. It tells you whether to be concerned. Removal is a separate step best handled with proper guidance.
+  </p>
+
+  <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 12px;">
+    <strong>Do I need to turn off my antivirus?</strong><br>
+    No. You do not need to disable anything to use zero-breach.
+  </p>
+
+  <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 12px;">
+    <strong>How long does a scan take?</strong><br>
+    Usually a few minutes at most. A computer with a very large drive may take slightly longer.
+  </p>
+
+  <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 12px;">
+    <strong>Can I run it on a work computer?</strong><br>
+    It requires no administrator rights, but check with your IT team before running any tool on a device you do not personally own.
+  </p>
+
+  <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 12px;">
+    <strong>Is it really free?</strong><br>
+    Yes. It is published openly and costs nothing to download or use.
+  </p>
+
+  <h2 style="font-size:24px; font-weight:700; color:#0f172a; margin:38px 0 14px;">📥 Download zero-breach</h2>
+
+  <p style="font-size:17px; line-height:1.7; color:#334155; margin:0 0 18px;">
+    Ready to check your computer? Head to the download page and get started. The whole process takes only a few minutes, and nothing on your system will be altered.
+  </p>
+
+  <div style="text-align:center; margin:0 0 30px;">
+    <a href="https://github.com/Error-404-bob/zero-breach/releases"
+       style="display:inline-block; background:linear-gradient(135deg,#4f46e5 0%,#06b6d4 60%,#a855f7 100%); color:#ffffff; text-decoration:none; font-size:18px; font-weight:700; padding:18px 40px; border-radius:999px; box-shadow:0 14px 30px rgba(79,70,229,0.34);">
+      ⬇️ Visit this link to download the application
+    </a>
+    <p style="font-size:14px; color:#64748b; margin:14px 0 0;">
+      https://github.com/Error-404-bob/zero-breach/releases
+    </p>
+  </div>
+
+  <div style="background:#eef2ff; border-radius:16px; padding:22px 26px; margin:0;">
+    <p style="font-size:16px; line-height:1.7; color:#3730a3; margin:0;">
+      zero-breach is a local, read-only scanner that checks a computer for indicators of the AdFection / Candiru ad-delivered spyware campaign. No network, no admin, no dependencies.
+    </p>
+  </div>
+
+</main>
+
 </body>
 </html>

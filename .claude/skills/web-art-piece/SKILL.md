@@ -1,0 +1,259 @@
+---
+name: web-art-piece
+description: How to build, render and publish a self-contained interactive web artwork (canvas 2D + WebGL, one HTML file) — the page skeleton, the rendering patterns that keep it at 60 fps, photo/clip capture, headless screenshots for checking work and for thumbnails and Instagram stills, and publishing to GitHub Pages. Use when making a new Dailies piece or any similar generative/interactive art page, or when you need to screenshot a canvas/WebGL page without a visible browser.
+---
+
+# Web art piece: build, render, publish
+
+Distilled from Dailies No. 001 "Reef" (https://dailies-art.github.io/001-reef/), a procedural aquarium in one 3,000-line HTML file. Read that file for a full worked example of everything below.
+
+The loop that worked: **build a section → screenshot it headless at desktop and phone sizes → look at the PNGs → fix → repeat**, then capture the thumbnail and Instagram stills with the same script, then publish and check the live URL with it too.
+
+## 1. One self-contained file
+
+`NNN-slug/index.html`: inline CSS and JS, no build step, no images unless essential. Google Fonts (Instrument Serif + Inter) is the only external request. Everything runs inside one IIFE with `'use strict'`.
+
+### Page skeleton
+
+```html
+<div id="frame"><canvas id="scene" role="img" aria-label="…what it is and how to play…"></canvas></div>
+<div id="loader" class="on">…</div>                        <!-- optional: shown while heavy setup runs -->
+<a id="brand" class="ui auto" href="../"><b>Dailies</b><span>No. 001 — Reef</span></a>
+<section id="title" class="ui">                             <!-- title card: number · date, big serif title, one line, one hint -->
+  <div class="no">No. 001 · 5 December 2026</div><h1>Reef</h1><p>One-line description.</p>
+  <div class="hint"><i></i>Tap the glass to feed them</div>
+</section>
+<nav id="dock" class="ui auto">…round icon buttons with data-tip…</nav>   <!-- frosted pill, bottom centre -->
+<div id="toast"></div>
+<aside id="info">…About: what you're seeing, how to play, keys, techniques used…</aside>
+```
+
+UI state lives in three `body` classes, so CSS does all the showing and hiding:
+
+| class | set when | effect |
+|---|---|---|
+| `started` | first interaction, or after 7 s | title card fades and drops 12 px |
+| `idle` | 3.2 s with no pointer movement (not while About is open or the dock is hovered) | `.ui.auto` fades out |
+| `clean` | `H` key, `?clean`, or while recording | every `.ui` hidden |
+
+```css
+.ui{transition:opacity .7s ease}
+body.idle .ui.auto{opacity:0;pointer-events:none}
+body.clean .ui{opacity:0!important;pointer-events:none}
+body.started #title{opacity:0;transform:translateY(12px)}
+```
+
+Phones: `viewport-fit=cover`, `env(safe-area-inset-*)` on the brand and dock, `touch-action:none` on body, a smaller dock under 440 px, and tooltips hidden with `@media (hover:none)`.
+
+### URL parameters (read once with `new URLSearchParams(location.search)`)
+
+- `?clean`: start with the UI hidden and `started` set; skip the loader and any prompts.
+- `?frame=4x5` / `?frame=9x16`: letterbox the canvas to that ratio inside the window (Instagram feed / Reel).
+- `?hd`: force device pixel ratio 2.
+- Piece-specific switches make captures reproducible. Reef has `?region=redsea`, `?night=1` and `?visitor=…`. Add the same kind of switch for any random or stateful choice you'll want to screenshot.
+
+### Keys
+
+`H` hide UI · `P` photo · `R` 15 s clip · `I` About · `F` fullscreen · `S` sound · `Esc` close panels, plus the piece's own keys. Ignore keys pressed with ⌘/Ctrl/Alt. Any handled key also counts as the first interaction.
+
+### Debug hook
+
+End the script with `window.__reef = { … }` (name it after the piece). Expose the state and actions a screenshot needs: `perf`, the main entity arrays, and `select()` / `feed()` / `applyRegion()` / `loaderOn()`. The headless script drives the page through it.
+
+## 2. Rendering patterns that kept it fast and good-looking
+
+**Sizing.** Put a `layout()` on resize that:
+- sets `W, H` in CSS pixels. With `?frame=a x b`, fit the largest a:b box inside the window and size `#frame` to it.
+- sets `DPR = min(devicePixelRatio, 2)`, or `max(…, 2)` with `?hd`. Make the canvas `W*DPR × H*DPR` and draw with `ctx.setTransform(DPR,0,0,DPR,0,0)`.
+- derives a unit scale `U = clamp(sqrt(W*H)/960, .58, 1.5)`, so sizes and speeds look the same on a phone and a 4K screen.
+- checks `portrait = H > W*1.1` and rearranges the composition for it. Don't just let it squash.
+
+**Main loop.**
+
+```js
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = (now - last) / 1000; last = now;
+  if (dt > .25) dt = .016;          // returning from a background tab
+  dt = Math.min(dt, .05);           // never take a huge step
+  update(dt); render(dt);
+  perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05);  // smoothed ms, read headless
+}
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+```
+
+**Bake what doesn't move.** Draw static scenery once into an offscreen canvas (Reef's rock and coral canvas `RC`), then `drawImage` it every frame. Re-bake only when the layout or region changes.
+
+**Expensive filters once, not per item.** Foreground depth-of-field: draw every near object sharp onto one scratch canvas, then apply a single `ctx.filter = 'blur(…)'` pass into the target. This took a region switch from 10.5 s to 0.15 s. Per-object `filter` blur is the slowest thing in canvas 2D.
+
+**WebGL for light, 2D for shapes.**
+- An **offscreen** WebGL canvas (`document.createElement('canvas')`, never added to the page) holds one fragment shader for water, caustics, sun shafts and fog.
+- Each frame, `renderGL(); ctx.drawImage(glc, 0, 0, W, H)` draws it into the visible 2D canvas, then the 2D shapes go on top. There is only one visible canvas, so photos and recordings capture everything.
+- Render it at a `glQuality` fraction of full resolution. That fraction drops by 20% whenever frames run slow for 2 s.
+- Always handle context loss:
+
+```js
+glc.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = false; });
+glc.addEventListener('webglcontextrestored', () => { glOK = initGL(); if (glOK) { sizeGL(); uploadTextures(); } });
+```
+
+  Everything must still draw, plainer, when `glOK` is false.
+
+**Deterministic variety.**
+- Use a seeded RNG (`mulberry32(seed)`) for layouts, so a region always looks the same and screenshots are comparable.
+- Use `Math.random()` only for live behaviour.
+- Drive variants from data tables. Reef has `REGIONS` (species), `HAB` (water colour, clarity, sand, rock style, land form) and `LANDS` (layout shapes). A new variant is then mostly a new table row.
+
+**One colour grade everywhere.** A global saturation/contrast (`GRADE_S = GRADE_C = 1.1`) is applied in three places:
+- the colour helper used by 2D drawing
+- the baked canvases
+- the shader, just before `gl_FragColor`
+
+Declare those constants before anything that runs at load uses them. Otherwise `const` throws a TDZ error.
+
+**Loader for heavy setup.**
+- Show the loader, then start the work with `requestAnimationFrame(() => setTimeout(boot, 30))` so the loader actually paints first.
+- Keep it up for a minimum time so it doesn't flash.
+- Skip it under `?clean` / `?frame`.
+- Make it worth looking at. Reef's loader shows the creatures that live in the chosen region.
+
+**Realism came from layering.** Each element got several cheap layers rather than one clever one:
+- creatures: body silhouette, a gradient for volume, an elliptical shading falloff, a rim light, a caustic ripple
+- scenery: depth fog, near objects blurred, far objects desaturated
+- motion: everything sways a little
+
+## 3. Photo and clip capture (in the page)
+
+```js
+function photo() { canvas.toBlob(b => b && download(b, `dailies-001-reef-${stamp()}.png`), 'image/png'); }
+function startRec() {
+  const stream = canvas.captureStream(30);
+  if (audio.on) audio.dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));   // WebAudio → MediaStreamDestination
+  const mime = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E', 'video/mp4',
+                'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 14e6 });
+  // collect chunks; onstop → download .mp4/.webm; add body.clean while recording; stop after 15 s; show a countdown toast
+}
+```
+
+Photos only come out right if everything visible is drawn into `canvas`, which is why the WebGL layer is composited in rather than stacked on top. DOM overlays never appear in photos or clips.
+
+## 4. Rendering headless: the screenshot script
+
+The built-in browser pane can lose WebGL for the whole session after a few GPU context losses. Use real headless Chrome over the DevTools protocol instead. The script is bundled: [scripts/shoot.mjs](scripts/shoot.mjs). It needs Node 22+ and Google Chrome.
+
+```bash
+node scripts/shoot.mjs <outdir> <w> <h> <dpr> "<url>" <name> ["<js before shot>"] [wait-ms]
+```
+
+- It uses software WebGL (`--use-angle=swiftshader`). That is slower than a GPU, but it always works and never loses context.
+- It turns off GPU 2D canvas (`--disable-accelerated-2d-canvas`). Without that, `drawImage` from offscreen canvases comes back blank or garbled headless.
+- A width under 600 emulates a touch phone.
+- The page's errors and warnings are printed, so it doubles as a smoke test.
+
+Serve the repo first (`python3 -m http.server 8731` from the root, in the background), then:
+
+```bash
+# desktop + phone of every variant, in parallel
+for r in redsea hawaii caribbean; do node shoot.mjs shots 1280 800 1 "http://localhost:8731/001-reef/?region=$r&clean" d-$r "" 5000 & done; wait
+node shoot.mjs shots 390 844 2 "http://localhost:8731/001-reef/?region=hawaii&clean" m-hawaii "" 5000
+
+# drive the page, then read state back: the JS's return value is printed
+node shoot.mjs shots 1280 800 1 "http://localhost:8731/001-reef/?region=hawaii" switch \
+  "(async()=>{await new Promise(r=>setTimeout(r,3500)); __reef.applyRegion('eastpacific'); return __reef.loaderOn()})()" 1000
+
+# frame-time budget (swiftshader is slower than a real GPU; compare runs, don't read the absolute numbers)
+node shoot.mjs shots 1280 800 1 "http://localhost:8731/001-reef/?clean" perf \
+  "(async()=>{await new Promise(r=>setTimeout(r,4000)); return JSON.stringify(__reef.perf)})()" 3000
+```
+
+Then **look at the PNGs** with the Read tool. Shrink them first so they're cheap to view, and crop to inspect detail:
+
+```bash
+sips -Z 760 shots/d-hawaii.png --out shots/s-d-hawaii.png
+sips -c 700 1100 shots/big.png --cropOffset 200 500 --out shots/crop.png
+# several variants on one contact sheet
+python3 -c "from PIL import Image; ims=[Image.open(f'shots/d-{r}.png').resize((640,400)) for r in ['redsea','hawaii','caribbean','eastpacific']]; S=Image.new('RGB',(1280,800)); [S.paste(im,((k%2)*640,(k//2)*400)) for k,im in enumerate(ims)]; S.save('shots/sheet.jpg',quality=88)"
+```
+
+To check a before/after, copy the old file to `_before.html` next to the new one, shoot both with the same URL parameters, and compare.
+
+Keep screenshots in a scratch folder, never in the repo.
+
+## 5. Thumbnail and Instagram stills
+
+Shoot at half size with dpr 2. You get exactly the target pixels and the layout of a real-size screen.
+
+```bash
+P="http://localhost:8731/001-reef/?region=indopacific&clean"
+node shoot.mjs shots 1200 750 2 "$P" cap-thumb "" 7000 &
+node shoot.mjs shots 540 675 2 "$P&frame=4x5" cap-ig-day \
+  "(async()=>{const r=__reef; r.feed(r.W*.45,r.H*.3); await new Promise(f=>setTimeout(f,4000)); return 'fed'})()" 5000 &
+node shoot.mjs shots 540 675 2 "$P&frame=4x5" cap-ig-night \
+  "(async()=>{document.getElementById('bNight').click(); await new Promise(f=>setTimeout(f,7000)); document.getElementById('toast').classList.remove('on'); return 'night'})()" 5000 &
+wait
+sips -s format jpeg -s formatOptions 88 -z 750 1200 shots/cap-thumb.png --out assets/thumbs/001-reef.jpg           # 1200×750 gallery + og:image
+sips -s format jpeg -s formatOptions 92 shots/cap-ig-day.png   --out instagram/001-reef/001-reef-instagram-day.jpg   # 1080×1350
+sips -s format jpeg -s formatOptions 92 shots/cap-ig-night.png --out instagram/001-reef/001-reef-instagram-night.jpg
+```
+
+- Set up the moment before the shot: feed the fish, switch to night, select a creature. Then clear any toast.
+- Use `?clean` so no UI is in frame.
+- Check every image's size with `sips -g pixelWidth -g pixelHeight`.
+
+`instagram/NNN-slug/caption.md` holds:
+- which images go in the post, and in what order
+- how to record a Reel: `?frame=9x16&clean`, sound on, press R, then interact
+- the caption: two or three short paragraphs, how to play, "link in bio", "made with" techniques, and about 10 hashtags
+
+## 6. Editing a big single file safely
+
+Make many exact replacements in one pass with a Python script that insists each anchor is unique. A wrong anchor then fails loudly instead of editing the wrong place:
+
+```bash
+python3 -I - <<'EOF'
+p='001-reef/index.html'; s=open(p).read()
+def rep(a, b):
+    global s
+    assert s.count(a) == 1, (s.count(a), a[:90]); s = s.replace(a, b)
+rep("old exact text", "new text")
+open(p, 'w').write(s); print('ok')
+EOF
+```
+
+## 7. Before publishing
+
+- [ ] Every variant screenshotted at 1280×800 and at 390×844@2, with no errors printed.
+- [ ] Portrait composition looks deliberate, and nothing overlaps the dock or the brand mark.
+- [ ] `perf` stays comfortably inside the 16 ms frame budget.
+- [ ] `?clean`, `?frame=4x5`, `?frame=9x16` and `?hd` work. `H`, `P` and `R` work.
+- [ ] The About panel names the techniques.
+- [ ] The WebGL-off path still draws.
+- [ ] Title card fades on first interaction, and the dock auto-hides.
+- [ ] `og:image` is an **absolute** URL to the thumbnail.
+
+## 8. Publish (GitHub Pages)
+
+1. Add the piece to the **top** of `PIECES` in the gallery `index.html` (no, slug, title, date, blurb, tags). Add a row to `README.md`.
+2. Commit and push to `main`. Pages serves from the branch root. A `.nojekyll` file stops Jekyll from processing the site.
+3. Wait for the build, then check the live site:
+
+   ```bash
+   h=$(git rev-parse HEAD); for i in $(seq 30); do s=$(gh api repos/OWNER/REPO/pages/builds/latest --jq '.status+" "+.commit'); [ "$s" = "built $h" ] && break; sleep 10; done
+   for u in "" NNN-slug/ assets/thumbs/NNN-slug.jpg; do curl -s -o /dev/null -w "%{http_code} $u\n" "https://SITE/$u"; done
+   node shoot.mjs shots 1280 800 1 "https://SITE/NNN-slug/?clean" live "JSON.stringify(__reef.perf)" 6000
+   ```
+
+For Dailies specifically:
+- Repo: `dailies-art/dailies-art.github.io`. Site: https://dailies-art.github.io/.
+- `werth-code` pushes as a collaborator.
+- Repo settings and the Pages API need `GH_TOKEN=$(gh auth token --user dailies-art) gh api …`.
+- The repo's `CLAUDE.md` has the house conventions.
+
+## Pitfalls we hit
+
+- A helper that scaled positions by depth (`DEPTH * z`) also scaled negative "in front of the glass" values, which drew giant blades. Guard sentinel values: `z < 0 ? z : DEPTH * z`.
+- Shapes meant to be natural looked man-made (an arch read as Stonehenge). Use lumpy outlines, irregular spacing and a rough texture style for natural rock. Keep the smooth style with a sheen for boulders only.
+- Small or thin, dark features vanish under fog and blur (Red Sea sea fans). Make them bigger, nearer and brighter than seems right, and give branching fans a translucent fill between the branches.
+- A variant needs a different **layout**, not just a different palette. Users notice the composition first.
+- To rename a GitHub repo you need admin rights on it. Pushing as a collaborator is not enough.

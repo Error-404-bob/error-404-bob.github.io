@@ -18,5 +18,8 @@ Static site on GitHub Pages at https://dailies-art.github.io/ (repo `dailies-art
 - Fonts: Instrument Serif + Inter. Must work on phones (touch, portrait) and keep 60 fps.
 - Each day should use a *different* interesting technique and be interactive and fun.
 
+## How pieces are built, rendered and published
+See the `web-art-piece` skill: `.claude/skills/web-art-piece/SKILL.md` (page skeleton, rendering patterns, headless screenshots with `scripts/shoot.mjs`, thumbnail + Instagram capture, publish checks).
+
 ## Local preview
 `python3 -m http.server 8731` from the repo root, then open http://localhost:8731/.
